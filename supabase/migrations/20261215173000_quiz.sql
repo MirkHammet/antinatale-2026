@@ -154,6 +154,7 @@ begin
     join conteggi d on d.brano_id = c.brano_id and d.riga_l = lower(c.dopo) and d.volte = 1
     where char_length(c.riga) between 15 and 90 and char_length(c.dopo) between 15 and 90
       and lower(c.riga) <> lower(c.dopo)
+      and c.riga !~* '^[\[(]?\s*(rit|strofa|coro|bridge|special|intro|outro|finale|parlato|x\s*[0-9])[a-z]*\s*[0-9]*\s*[:.)\]-]' and c.dopo !~* '^[\[(]?\s*(rit|strofa|coro|bridge|special|intro|outro|finale|parlato|x\s*[0-9])[a-z]*\s*[0-9]*\s*[:.)\]-]'
     order by (c.brano_id in (select s.brano_id from public.quiz_soluzioni s
                              join public.quiz_round r on r.id = s.round_id
                              where r.tipo = 'verso' and s.brano_id is not null)),
@@ -174,6 +175,7 @@ begin
         where b.votabile and b.id <> v_brano
           and char_length(btrim(r)) between greatest(15, char_length(v_giusta) - 20) and least(90, char_length(v_giusta) + 20)
           and lower(btrim(r)) <> lower(v_giusta)
+          and btrim(r) !~* '^[\[(]?\s*(rit|strofa|coro|bridge|special|intro|outro|finale|parlato|x\s*[0-9])[a-z]*\s*[0-9]*\s*[:.)\]-]'
       ) x
       order by random()
       limit 3
@@ -245,7 +247,7 @@ begin
   if now() > r.scade_il + interval '3 seconds' then
     raise exception 'Tempo scaduto';
   end if;
-  if p_scelta not between 0 and 3 then
+  if p_scelta is null or p_scelta not between 0 and 3 then
     raise exception 'Risposta non valida';
   end if;
   insert into public.quiz_risposte (round_id, profilo_id, scelta, tempo_ms)
