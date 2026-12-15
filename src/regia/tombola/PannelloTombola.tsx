@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../comune/supabase'
-import { useRicaricaSu } from '../../comune/usaDati'
 import { ICONE_CATEGORIA, TESTO_STATO, TIPI_PREMIO, nomeDi, ora, useTombola, type TipoPremio } from '../../comune/tombola'
 
 type Voce = { id: number; testo: string; dettaglio: string | null; categoria: string; attiva: boolean }
@@ -21,7 +20,7 @@ export function leggiVoci(testo: string): { testo: string; dettaglio: string | n
 
 // Pannello regia della tombola: avvia/ferma, premi (con annullamento), registro, voci e valori.
 export default function PannelloTombola() {
-  const { stato, valori, premi, registro } = useTombola(12)
+  const { stato, valori, premi, registro, ricarica } = useTombola(12)
   const [errore, setErrore] = useState<string | null>(null)
   const [conferma, setConferma] = useState<string | null>(null)
   const [voci, setVoci] = useState<Voce[]>([])
@@ -33,7 +32,10 @@ export default function PannelloTombola() {
     const { data } = await supabase.from('tombola_voci').select('id, testo, dettaglio, categoria, attiva').order('categoria').order('id')
     setVoci((data as Voce[]) ?? [])
   }, [])
-  useRicaricaSu(['tombola_voci'], caricaVoci)
+  // tombola_voci e tombola_valori non sono in Realtime: si ricaricano dopo ogni modifica fatta da qui.
+  useEffect(() => {
+    caricaVoci()
+  }, [caricaVoci])
 
   useEffect(() => {
     if (!conferma) return
@@ -66,11 +68,13 @@ export default function PannelloTombola() {
   async function cambiaValore(tipo: TipoPremio, punti: number) {
     const { error } = await supabase.from('tombola_valori').update({ punti }).eq('tipo', tipo)
     setErrore(error ? error.message : null)
+    ricarica()
   }
 
   async function attiva(v: Voce) {
     const { error } = await supabase.from('tombola_voci').update({ attiva: !v.attiva }).eq('id', v.id)
     setErrore(error ? error.message : null)
+    caricaVoci()
   }
 
   // Importa l'elenco: le voci elencate restano o diventano attive, le altre si disattivano (non si cancellano,

@@ -79,7 +79,8 @@ export function useTombola(limiteRegistro = 40) {
     setCaricato(true)
   }, [limiteRegistro])
 
-  useRicaricaSu(['tombola_stato', 'tombola_premi', 'tombola_caselle', 'tombola_valori'], carica)
+  // tombola_valori non è in Realtime (cambia di rado): si rilegge insieme al resto a ogni evento.
+  useRicaricaSu(['tombola_stato', 'tombola_premi', 'tombola_caselle'], carica)
   return { stato, valori, premi, registro, caricato, ricarica: carica }
 }
 
