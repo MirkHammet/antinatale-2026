@@ -1,0 +1,133 @@
+import { useEffect, useRef } from 'react'
+import type { Giro, Spicchio } from '../../comune/ruota'
+import { DURATA_GIRO_MS } from '../../comune/ruota'
+
+// Ruota disegnata in SVG: spicchi in senso orario dall'alto, lancetta fissa in alto.
+// Quando arriva un giro nuovo gira (animazione in JS, con il tic degli spicchi) fino allo spicchio deciso dal database.
+
+const R = 500
+
+function punto(angoloGradi: number, raggio: number): [number, number] {
+  const a = ((angoloGradi - 90) * Math.PI) / 180
+  return [R + raggio * Math.cos(a), R + raggio * Math.sin(a)]
+}
+
+// Scarto deterministico dentro lo spicchio, uguale su tutti gli schermi per lo stesso giro.
+function scarto(id: number): number {
+  const x = Math.sin(id * 12.9898) * 43758.5453
+  return (x - Math.floor(x)) * 0.7 - 0.35
+}
+
+export function angoloPerGiro(spicchi: Spicchio[], giro: Giro): number {
+  const i = Math.max(0, spicchi.findIndex((s) => s.id === giro.spicchio_id))
+  const a = 360 / spicchi.length
+  return -((i + 0.5 + scarto(giro.id)) * a)
+}
+
+const facile = (t: number) => 1 - Math.pow(1 - t, 4)
+
+let audio: AudioContext | null = null
+function tic() {
+  try {
+    audio ??= new AudioContext()
+    if (audio.state === 'suspended') void audio.resume()
+    const o = audio.createOscillator()
+    const g = audio.createGain()
+    o.type = 'square'
+    o.frequency.value = 1400
+    g.gain.setValueAtTime(0.08, audio.currentTime)
+    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.04)
+    o.connect(g).connect(audio.destination)
+    o.start()
+    o.stop(audio.currentTime + 0.05)
+  } catch {
+    // niente audio: pazienza
+  }
+}
+
+export default function Ruota({ spicchi, giro, anima }: { spicchi: Spicchio[]; giro: Giro | null; anima: boolean }) {
+  const gruppo = useRef<SVGGElement>(null)
+  const angolo = useRef(0)
+  const giroMostrato = useRef<number | null>(null)
+  const raf = useRef(0)
+  const n = spicchi.length || 1
+  const a = 360 / n
+
+  useEffect(() => {
+    if (!giro || !spicchi.length || giro.id === giroMostrato.current) return
+    giroMostrato.current = giro.id
+    const base = angoloPerGiro(spicchi, giro)
+    const imposta = (deg: number) => {
+      angolo.current = deg
+      gruppo.current?.setAttribute('transform', `rotate(${deg} ${R} ${R})`)
+    }
+    if (!anima) {
+      imposta(base)
+      return
+    }
+    // da dove si trova ora, 5-9 giri completi (più forte la leva, più giri), fino allo spicchio giusto
+    const partenza = angolo.current
+    const giri = 5 + Math.round((giro.forza ?? 0.5) * 4)
+    let arrivo = base + 360 * Math.ceil((partenza - base) / 360) + 360 * giri
+    if (arrivo - partenza < 360 * 5) arrivo += 360
+    const inizio = performance.now()
+    let ultimoSpicchio = Math.floor(partenza / a)
+    cancelAnimationFrame(raf.current)
+    const passo = (ora: number) => {
+      const t = Math.min((ora - inizio) / (DURATA_GIRO_MS - 400), 1)
+      const deg = partenza + (arrivo - partenza) * facile(t)
+      imposta(deg)
+      const s = Math.floor(deg / a)
+      if (s !== ultimoSpicchio) {
+        ultimoSpicchio = s
+        tic()
+      }
+      if (t < 1) raf.current = requestAnimationFrame(passo)
+    }
+    raf.current = requestAnimationFrame(passo)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [giro?.id, spicchi.length, anima])
+
+  useEffect(() => () => cancelAnimationFrame(raf.current), [])
+
+  return (
+    <svg viewBox={`-20 -60 ${2 * R + 40} ${2 * R + 80}`} className="ruota-svg" role="img" aria-label="Ruota della fortuna">
+      <defs>
+        <radialGradient id="ruota-luce" cx="50%" cy="50%" r="50%">
+          <stop offset="70%" stopColor="rgba(0,0,0,0)" />
+          <stop offset="100%" stopColor="rgba(0,0,0,0.35)" />
+        </radialGradient>
+      </defs>
+      <circle cx={R} cy={R} r={R + 14} fill="#000" />
+      <circle cx={R} cy={R} r={R + 8} fill="#b8860b" />
+      <g ref={gruppo}>
+        {spicchi.map((s, i) => {
+          const [x1, y1] = punto(i * a, R)
+          const [x2, y2] = punto((i + 1) * a, R)
+          const [tx, ty] = punto((i + 0.5) * a, R * 0.62)
+          const chiaro = s.tipo === 'premio'
+          return (
+            <g key={s.id}>
+              <path d={`M${R},${R} L${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2} Z`} fill={s.colore} stroke="#000" strokeWidth="5" />
+              <text x={tx} y={ty} transform={`rotate(${(i + 0.5) * a - 90} ${tx} ${ty})`}
+                textAnchor="middle" dominantBaseline="central" className="ruota-etichetta"
+                fill={chiaro ? '#111' : '#fff'} stroke={chiaro ? 'none' : '#000'} strokeWidth="3" paintOrder="stroke"
+                fontSize={s.etichetta.length > 6 ? 54 : 86}>
+                {s.etichetta}
+              </text>
+            </g>
+          )
+        })}
+        {spicchi.map((_, i) => {
+          const [x, y] = punto(i * a, R - 18)
+          return <circle key={i} cx={x} cy={y} r="11" fill="#ffe066" stroke="#000" strokeWidth="3" />
+        })}
+      </g>
+      <circle cx={R} cy={R} r={R} fill="url(#ruota-luce)" pointerEvents="none" />
+      <circle cx={R} cy={R} r="90" fill="#0b1a3a" stroke="#000" strokeWidth="8" />
+      <text x={R} y={R} textAnchor="middle" dominantBaseline="central" fontSize="110">🍆</text>
+      {/* lancetta */}
+      <path d={`M${R - 44},-50 L${R + 44},-50 L${R},70 Z`} fill="#e0201b" stroke="#000" strokeWidth="7" strokeLinejoin="round" />
+    </svg>
+  )
+}

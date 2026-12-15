@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import GiocoRuota from './ruota/GiocoRuota'
 
 // Registro dei giochi lato ospite. Ogni sotto task aggiunge UNA riga con il suo gioco
 // (cartella src/ospiti/giochi/<gioco>/), così i rami non si pestano i piedi.
@@ -6,4 +7,5 @@ export type GiocoOspite = { id: 'tombola' | 'quiz' | 'ruota'; nome: string; Comp
 
 export const GIOCHI_OSPITE: GiocoOspite[] = [
   // { id: 'tombola', nome: 'Tombola', Componente: Tombola },
+  { id: 'ruota', nome: 'Ruota', Componente: GiocoRuota },
 ]
