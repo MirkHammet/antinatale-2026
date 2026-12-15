@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { PostgrestError } from '@supabase/supabase-js'
 import { supabase } from '../../comune/supabase'
 import { useSerata } from '../../comune/usaDati'
 import { useSessione } from '../../comune/sessione'
 import type { Peso } from '../../comune/tipi'
+import Preservativo, { type TipoPreservativo } from '../../comune/Preservativo'
 
 type BranoVoto = {
   id: string
@@ -16,15 +18,26 @@ type BranoVoto = {
 
 const GRUPPI = ['Tutti', 'Prophilax', 'San Culamo', 'Pizza e Fichi', 'I miei voti'] as const
 
+const PULSANTI: { peso: Peso; tipo: TipoPreservativo; nome: string }[] = [
+  { peso: 1, tipo: 'bianco', nome: 'Preservativo normale, vale 1' },
+  { peso: 3, tipo: 'argento', nome: 'Preservativo d’argento, vale 3' },
+  { peso: 5, tipo: 'oro', nome: 'Preservativo d’oro, vale 5' },
+]
+const TIPO_DI: Record<Peso, TipoPreservativo> = { 1: 'bianco', 3: 'argento', 5: 'oro' }
+
+// L'elenco dei brani non cambia durante la serata: lo tengo in memoria tra un cambio di scheda e l'altro.
+let braniInMemoria: BranoVoto[] | null = null
+
 export default function Voto() {
   const { profilo } = useSessione()
   const serata = useSerata()
-  const [brani, setBrani] = useState<BranoVoto[]>([])
+  const [brani, setBrani] = useState<BranoVoto[]>(braniInMemoria ?? [])
   const [voti, setVoti] = useState<Record<string, Peso>>({})
   const [filtro, setFiltro] = useState<(typeof GRUPPI)[number]>('Tutti')
   const [cerca, setCerca] = useState('')
   const [avviso, setAvviso] = useState<string | null>(null)
-  const [occupato, setOccupato] = useState(false)
+  // Le scritture partono una dopo l'altra, ma lo schermo si aggiorna subito (aggiornamento ottimista).
+  const coda = useRef<Promise<void>>(Promise.resolve())
 
   const caricaVoti = useCallback(async () => {
     const { data } = await supabase.from('voti').select('brano_id, peso').eq('profilo_id', profilo!.id)
@@ -32,11 +45,16 @@ export default function Voto() {
   }, [profilo])
 
   useEffect(() => {
-    supabase
-      .from('brani')
-      .select('id, titolo, gruppo, gruppi, anno, traccia, album:album_id (id, titolo, anno)')
-      .eq('votabile', true)
-      .then(({ data }) => setBrani((data as unknown as BranoVoto[]) ?? []))
+    if (!braniInMemoria) {
+      supabase
+        .from('brani')
+        .select('id, titolo, gruppo, gruppi, anno, traccia, album:album_id (id, titolo, anno)')
+        .eq('votabile', true)
+        .then(({ data }) => {
+          if (data?.length) braniInMemoria = data as unknown as BranoVoto[]
+          setBrani((data as unknown as BranoVoto[]) ?? [])
+        })
+    }
     caricaVoti()
   }, [caricaVoti])
 
@@ -49,7 +67,7 @@ export default function Voto() {
   const aperto = !!serata && serata.voto_aperto && new Date(serata.voto_chiude_il) > new Date()
   const conta = useMemo(() => {
     const v = Object.values(voti)
-    return { oro: v.filter((p) => p === 5).length, argento: v.filter((p) => p === 3).length, totale: v.length }
+    return { oro: v.filter((p) => p === 5).length, argento: v.filter((p) => p === 3).length, base: v.filter((p) => p === 1).length }
   }, [voti])
 
   const gruppiAlbum = useMemo(() => {
@@ -80,32 +98,42 @@ export default function Voto() {
     return error
   }
 
-  async function premi(branoId: string, tipo: Peso) {
-    if (!aperto || occupato) return
-    const attuale = voti[branoId] ?? 0
-    let errore = null
-    setOccupato(true)
-    try {
-      if (tipo === 1) {
-        errore = await scrivi(branoId, attuale === 1 ? 0 : 1)
-      } else if (tipo === 3) {
-        if (attuale === 3) errore = await scrivi(branoId, 1)
-        else if (conta.argento >= 3) setAvviso('Hai già usato i 3 argenti: toglilo da un altro brano')
-        else errore = await scrivi(branoId, 3)
-      } else {
-        if (attuale === 5) errore = await scrivi(branoId, 1)
-        else {
-          const vecchioOro = Object.entries(voti).find(([, p]) => p === 5)?.[0]
-          if (vecchioOro) errore = await scrivi(vecchioOro, 1)
-          if (!errore) errore = await scrivi(branoId, 5)
-          if (!errore && vecchioOro) setAvviso('Preservativo d’oro spostato')
-        }
+  // Aggiorna subito lo schermo e mette in coda le scritture; se il database rifiuta, rilegge i voti veri.
+  function cambia(nuovi: Record<string, Peso | 0>, avvisoOk?: string) {
+    setVoti((prima) => {
+      const dopo = { ...prima }
+      for (const [id, peso] of Object.entries(nuovi)) {
+        if (peso) dopo[id] = peso
+        else delete dopo[id]
       }
-      if (errore) setAvviso(errore.message.includes('argento') ? 'Hai già usato i 3 argenti' : 'Voto non salvato, riprova')
-    } finally {
-      await caricaVoti()
-      setOccupato(false)
+      return dopo
+    })
+    if (avvisoOk) setAvviso(avvisoOk)
+    const scritture = Object.entries(nuovi)
+    coda.current = coda.current.then(async () => {
+      let errore: PostgrestError | null = null
+      for (const [id, peso] of scritture) {
+        errore = await scrivi(id, peso)
+        if (errore) break
+      }
+      if (errore) {
+        setAvviso(errore.message.includes('argento') ? 'Hai già usato i 3 argenti' : 'Voto non salvato, riprova')
+        await caricaVoti()
+      }
+    })
+  }
+
+  function premi(branoId: string, peso: Peso) {
+    if (!aperto) return
+    const attuale = voti[branoId] ?? 0
+    if (attuale === peso) return cambia({ [branoId]: 0 }) // secondo tocco: tolgo il voto
+    if (peso === 3 && conta.argento >= 3) return setAvviso('Hai già usato i 3 argenti: toglilo da un altro brano')
+    if (peso === 5) {
+      const vecchioOro = Object.entries(voti).find(([, p]) => p === 5)?.[0]
+      // L'oro è uno solo: il brano che lo aveva resta con un preservativo normale (prima lo declasso, poi assegno).
+      if (vecchioOro) return cambia({ [vecchioOro]: 1, [branoId]: 5 }, 'Oro spostato: il brano di prima resta con un preservativo normale')
     }
+    cambia({ [branoId]: peso })
   }
 
   const chiude = serata ? new Date(serata.voto_chiude_il) : null
@@ -119,9 +147,9 @@ export default function Voto() {
           : 'Il voto è chiuso: la scaletta è decisa.'}
       </p>
       <div className="contatori">
-        <div className="contatore oro">{1 - conta.oro} / 1<small>oro, vale 5</small></div>
-        <div className="contatore argento">{3 - conta.argento} / 3<small>argento, vale 3</small></div>
-        <div className="contatore base">{conta.totale}<small>brani votati</small></div>
+        <Contatore tipo="oro" usati={conta.oro} totale={1} etichetta="oro, vale 5" />
+        <Contatore tipo="argento" usati={conta.argento} totale={3} etichetta="argento, vale 3" />
+        <Contatore tipo="bianco" usati={conta.base} totale={null} etichetta="normali, vale 1" />
       </div>
       <div className="filtri">
         <input placeholder="Cerca un titolo" value={cerca} onChange={(e) => setCerca(e.target.value)} />
@@ -138,15 +166,25 @@ export default function Voto() {
           {a.brani.map((b) => {
             const p = voti[b.id] ?? 0
             return (
-              <div key={b.id} className={`brano ${p ? 'votato' : ''}`}>
+              <div key={b.id} className={`brano ${p ? `votato votato-${TIPO_DI[p]}` : ''}`}>
                 <div>
                   <div className="titolo">{b.titolo}</div>
                   <div className="info">{b.gruppo}</div>
                 </div>
                 <div className="pulsanti-voto">
-                  <button className={`pv ${p >= 1 ? 'si base' : ''}`} disabled={!aperto} aria-pressed={p >= 1} onClick={() => premi(b.id, 1)} title="Preservativo, vale 1">+1</button>
-                  <button className={`pv ${p === 3 ? 'si argento' : ''}`} disabled={!aperto} aria-pressed={p === 3} onClick={() => premi(b.id, 3)} title="Argento, vale 3">ARG</button>
-                  <button className={`pv ${p === 5 ? 'si oro' : ''}`} disabled={!aperto} aria-pressed={p === 5} onClick={() => premi(b.id, 5)} title="Oro, vale 5">ORO</button>
+                  {PULSANTI.map((pu) => (
+                    <button
+                      key={pu.peso}
+                      className={`pv pv-${pu.tipo} ${p === pu.peso ? 'si' : ''}`}
+                      disabled={!aperto}
+                      aria-pressed={p === pu.peso}
+                      aria-label={pu.nome}
+                      title={pu.nome}
+                      onClick={() => premi(b.id, pu.peso)}
+                    >
+                      <Preservativo tipo={pu.tipo} aperto={p === pu.peso} dimensione={34} />
+                    </button>
+                  ))}
                 </div>
               </div>
             )
@@ -155,5 +193,21 @@ export default function Voto() {
       ))}
       {avviso && <p className="errore avviso">{avviso}</p>}
     </section>
+  )
+}
+
+// Contatore in alto: le bustine chiuse sono i preservativi ancora da usare, quelle sbiadite quelli già dati.
+function Contatore({ tipo, usati, totale, etichetta }: { tipo: TipoPreservativo; usati: number; totale: number | null; etichetta: string }) {
+  const bustine = totale ?? 1
+  return (
+    <div className={`contatore ${tipo}`}>
+      <div className="bustine">
+        {Array.from({ length: bustine }, (_, i) => (
+          <Preservativo key={i} tipo={tipo} dimensione={totale === 3 ? 27 : 32} spento={totale !== null && i >= totale - usati} />
+        ))}
+      </div>
+      <div className="numeri">{usati}/{totale ?? '∞'}</div>
+      <small>{etichetta}</small>
+    </div>
   )
 }
