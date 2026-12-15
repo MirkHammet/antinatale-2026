@@ -1,0 +1,128 @@
+import { useEffect, useState } from 'react'
+import { supabase } from '../../comune/supabase'
+import { useSessione } from '../../comune/sessione'
+import { urlFacce } from '../../comune/grafica'
+
+const GRUPPI = ['Prophilax', 'San Culamo', 'Dark Polo Gang'] as const
+
+async function ridimensiona(file: File, lato = 640): Promise<Blob> {
+  const img = await createImageBitmap(file)
+  const scala = Math.min(1, lato / Math.max(img.width, img.height))
+  const tela = document.createElement('canvas')
+  tela.width = Math.round(img.width * scala)
+  tela.height = Math.round(img.height * scala)
+  tela.getContext('2d')!.drawImage(img, 0, 0, tela.width, tela.height)
+  return new Promise((ok, ko) => tela.toBlob((b) => (b ? ok(b) : ko(new Error('foto'))), 'image/jpeg', 0.85))
+}
+
+export default function Profilo() {
+  const { profilo, ricaricaProfilo, esci } = useSessione()
+  const [soprannome, setSoprannome] = useState(profilo?.soprannome ?? '')
+  const [bestemmia, setBestemmia] = useState(profilo?.bestemmia_preferita ?? '')
+  const [anni, setAnni] = useState(profilo?.anni_odio_gesu?.toString() ?? '')
+  const [gruppo, setGruppo] = useState(profilo?.gruppo_preferito ?? '')
+  const [foto, setFoto] = useState<string | null>(null)
+  const [nuovaPassword, setNuovaPassword] = useState('')
+  const [messaggio, setMessaggio] = useState<{ ok: boolean; testo: string } | null>(null)
+  const [attesa, setAttesa] = useState(false)
+
+  useEffect(() => {
+    if (profilo?.foto_path) urlFacce([profilo.foto_path]).then((m) => setFoto(m[profilo.foto_path!] ?? null))
+  }, [profilo?.foto_path])
+
+  if (!profilo) return null
+  const incompleto = !profilo.bestemmia_preferita || !profilo.gruppo_preferito || !profilo.foto_path
+
+  async function salva(e: React.FormEvent) {
+    e.preventDefault()
+    setAttesa(true)
+    const { error } = await supabase
+      .from('profili')
+      .update({
+        soprannome: soprannome.trim() || null,
+        bestemmia_preferita: bestemmia.trim() || null,
+        anni_odio_gesu: anni === '' ? null : Number(anni),
+        gruppo_preferito: gruppo || null,
+      })
+      .eq('id', profilo!.id)
+    setAttesa(false)
+    setMessaggio(error ? { ok: false, testo: 'Non salvato, riprova' } : { ok: true, testo: 'Profilo salvato' })
+    if (!error) ricaricaProfilo()
+  }
+
+  async function caricaFoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setAttesa(true)
+    try {
+      const blob = await ridimensiona(file)
+      const percorso = `${profilo!.id}/faccia-${Date.now()}.jpg`
+      const { error } = await supabase.storage.from('facce').upload(percorso, blob, { contentType: 'image/jpeg' })
+      if (error) throw error
+      if (profilo!.foto_path) await supabase.storage.from('facce').remove([profilo!.foto_path])
+      await supabase.from('profili').update({ foto_path: percorso }).eq('id', profilo!.id)
+      await ricaricaProfilo()
+      setMessaggio({ ok: true, testo: 'Che faccia! Salvata.' })
+    } catch {
+      setMessaggio({ ok: false, testo: 'Foto non caricata, riprova' })
+    }
+    setAttesa(false)
+  }
+
+  async function cambiaPassword() {
+    if (nuovaPassword.length < 6) {
+      setMessaggio({ ok: false, testo: 'Almeno 6 caratteri' })
+      return
+    }
+    const { error } = await supabase.auth.updateUser({ password: nuovaPassword })
+    setMessaggio(error ? { ok: false, testo: 'Password non cambiata' } : { ok: true, testo: 'Password cambiata' })
+    if (!error) setNuovaPassword('')
+  }
+
+  return (
+    <section className="modulo">
+      <h2 className="sezione">Ciao {profilo.nome}</h2>
+      {incompleto && <p className="marker">Completa il profilo: la regia ti giudicherà.</p>}
+
+      <div className="faccia">{foto ? <img src={foto} alt="La tua faccia" className="faccia" /> : '🤡'}</div>
+      <label className="secondario" style={{ textAlign: 'center', padding: 12, borderRadius: 10, border: '2px solid #000', cursor: 'pointer' }}>
+        {foto ? 'Rifai la faccia brutta' : 'Scatta la tua faccia più brutta'}
+        <input type="file" accept="image/*" capture="user" onChange={caricaFoto} hidden />
+      </label>
+
+      <form className="modulo" onSubmit={salva}>
+        <label>
+          Soprannome
+          <input value={soprannome} onChange={(e) => setSoprannome(e.target.value)} maxLength={40} placeholder="Come ti chiamano al bar" />
+        </label>
+        <label>
+          Bestemmia preferita
+          <input value={bestemmia} onChange={(e) => setBestemmia(e.target.value)} maxLength={120} placeholder="Sii creativo" />
+        </label>
+        <label>
+          Da quanti anni odi Gesù?
+          <input type="number" min={0} max={120} inputMode="numeric" value={anni} onChange={(e) => setAnni(e.target.value)} />
+        </label>
+        <label>
+          Gruppo preferito
+          <select value={gruppo} onChange={(e) => setGruppo(e.target.value)}>
+            <option value="">Scegli...</option>
+            {GRUPPI.map((g) => <option key={g} value={g}>{g}</option>)}
+          </select>
+        </label>
+        <button className="primario" disabled={attesa}>Salva il profilo</button>
+      </form>
+
+      {messaggio && <p className={messaggio.ok ? 'ok' : 'errore'}>{messaggio.testo}</p>}
+
+      <details>
+        <summary>Cambia password</summary>
+        <div className="riga" style={{ marginTop: 8 }}>
+          <input type="password" value={nuovaPassword} onChange={(e) => setNuovaPassword(e.target.value)} minLength={6} placeholder="Nuova password" autoComplete="new-password" />
+          <button type="button" className="secondario" onClick={cambiaPassword}>Cambia</button>
+        </div>
+      </details>
+      <button className="pericolo" onClick={esci}>Esci</button>
+    </section>
+  )
+}

@@ -1,0 +1,56 @@
+.app-ospiti { min-height: 100dvh; display: flex; flex-direction: column; }
+.intestazione {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; background: rgba(11, 26, 58, 0.92);
+  border-bottom: 2px solid #000; backdrop-filter: blur(6px);
+}
+.intestazione .logo { height: 40px; width: auto; filter: drop-shadow(0 0 8px rgba(255, 140, 26, 0.7)); }
+.titolo-bangers.piccolo { font-size: 1.7rem; text-shadow: 3px 3px 0 var(--rosso); -webkit-text-stroke: 1.5px #000; margin: 0; }
+.contenuto { flex: 1; position: relative; z-index: 1; padding: 14px 12px calc(84px + env(safe-area-inset-bottom)); max-width: 720px; width: 100%; margin: 0 auto; }
+.schede {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr);
+  background: #050d20; border-top: 2px solid #000; padding-bottom: env(safe-area-inset-bottom);
+}
+.schede a { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; color: var(--testo-tenue); text-decoration: none; font-size: 0.75rem; font-weight: 600; }
+.schede a span { font-size: 1.3rem; }
+.schede a.attiva { color: var(--oro); }
+h2.sezione { font-family: 'Anton', Impact, sans-serif; letter-spacing: 1px; font-weight: 400; font-size: 1.6rem; margin: 6px 0 10px; }
+
+/* Voto */
+.contatori { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.contatore { text-align: center; padding: 8px 4px; border-radius: 10px; border: 2px solid #000; font-weight: 700; }
+.contatore small { display: block; font-weight: 500; font-size: 0.75rem; }
+.contatore.oro { background: var(--oro); color: #111; }
+.contatore.argento { background: var(--argento); color: #111; }
+.contatore.base { background: var(--notte-3); }
+.filtri { display: grid; gap: 8px; margin-bottom: 12px; }
+.chip-riga { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.chip { white-space: nowrap; padding: 6px 12px; border-radius: 999px; border: 2px solid #000; background: var(--notte-2); color: #fff; font-weight: 600; font-size: 0.85rem; }
+.chip.attivo { background: var(--oro); color: #111; }
+.album-titolo { font-family: 'Anton', Impact, sans-serif; font-weight: 400; letter-spacing: 0.5px; margin: 18px 0 6px; color: var(--giallo); }
+.brano { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 10px; border-radius: 12px; background: rgba(19, 40, 90, 0.85); border: 2px solid #000; margin-bottom: 8px; }
+.brano.votato { box-shadow: 0 0 0 2px var(--oro-scuro); }
+.brano .titolo { font-weight: 700; }
+.brano .info { color: var(--testo-tenue); font-size: 0.8rem; }
+.pulsanti-voto { display: flex; gap: 4px; }
+.pv { padding: 8px 9px; font-size: 0.8rem; border-radius: 8px; background: var(--notte-3); color: #fff; min-width: 44px; }
+.pv.si.base { background: #2fa84f; }
+.pv.si.argento { background: var(--argento); color: #111; }
+.pv.si.oro { background: var(--oro); color: #111; }
+.avviso { position: fixed; left: 12px; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 6; text-align: center; }
+.chiusura { text-align: center; color: var(--testo-tenue); margin: 0 0 10px; }
+
+/* Classifica */
+.riga-classifica { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.riga-classifica .pos { font-family: 'Anton', Impact, sans-serif; font-size: 1.3rem; text-align: center; }
+.riga-classifica .punti { font-family: 'Anton', Impact, sans-serif; font-size: 1.3rem; color: var(--oro); }
+.riga-classifica.podio-1 .pos { color: var(--oro); }
+.riga-classifica.podio-2 .pos { color: var(--argento); }
+.riga-classifica.podio-3 .pos { color: #cd7f32; }
+.medaglie { color: var(--testo-tenue); font-size: 0.8rem; }
+.selettore { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+
+/* Profilo */
+.modulo { display: grid; gap: 14px; }
+.faccia { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 3px solid #000; box-shadow: 0 0 0 3px var(--oro); justify-self: center; background: var(--notte-3); display: grid; place-items: center; font-size: 3rem; }
+.ok { color: #111; background: #8fe3a5; padding: 8px 12px; border-radius: 8px; margin: 0; font-weight: 600; }

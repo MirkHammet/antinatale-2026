@@ -1,0 +1,79 @@
+@font-face { font-family: 'Bangers'; src: url('/fonts/Bangers-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Anton'; src: url('/fonts/Anton-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Permanent Marker'; src: url('/fonts/PermanentMarker-Regular.ttf') format('truetype'); font-display: swap; }
+
+:root {
+  --notte: #0b1a3a;
+  --notte-2: #13285a;
+  --notte-3: #1d3a7a;
+  --neve: #ffffff;
+  --oro: #f5c542;
+  --oro-scuro: #b8860b;
+  --argento: #c9d3e0;
+  --fuoco: linear-gradient(180deg, #ffe066 0%, #ff8c1a 55%, #e0201b 100%);
+  --rosso: #e0201b;
+  --giallo: #ffe066;
+  --testo: #f2f5ff;
+  --testo-tenue: #a9b6d8;
+  --raggio: 14px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--testo);
+  background: var(--notte);
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; }
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 50% -10%, var(--notte-3) 0%, transparent 60%),
+    var(--notte);
+}
+
+.neve {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.55;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90px 120px, #fff 50%, transparent 51%),
+    radial-gradient(2.5px 2.5px at 160px 60px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 230px 170px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 300px 90px, #fff 50%, transparent 51%);
+  background-size: 320px 200px;
+  animation: nevica 18s linear infinite;
+}
+@keyframes nevica { from { background-position: 0 0; } to { background-position: 40px 400px; } }
+@media (prefers-reduced-motion: reduce) { .neve { animation: none; } }
+
+.titolo-bangers {
+  font-family: 'Bangers', Impact, sans-serif; font-style: italic; letter-spacing: 2px;
+  color: #fff; -webkit-text-stroke: 2px #000; text-shadow: 4px 4px 0 var(--rosso);
+  font-size: 3.2rem; line-height: 0.95; margin: 0.2em 0; text-align: center;
+}
+.titolo-bangers .anno { font-size: 1.25em; }
+.anton { font-family: 'Anton', Impact, sans-serif; letter-spacing: 0.5px; }
+.marker { font-family: 'Permanent Marker', cursive; color: var(--giallo); text-align: center; margin: 0.3em 0; }
+.fuoco { background: var(--fuoco); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.schermo-centrale { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; position: relative; }
+.scheda {
+  position: relative; z-index: 1; background: rgba(19, 40, 90, 0.88); border: 2px solid #000;
+  box-shadow: 0 0 0 2px var(--oro-scuro), 0 10px 30px rgba(0, 0, 0, 0.5);
+  border-radius: var(--raggio); padding: 18px;
+}
+.accesso { width: min(420px, 100%); display: grid; gap: 14px; }
+label { display: grid; gap: 6px; font-weight: 600; }
+input, select, textarea {
+  font: inherit; font-size: 16px; padding: 12px; border-radius: 10px; border: 2px solid #000;
+  background: #fff; color: #111; width: 100%;
+}
+.riga { display: flex; gap: 8px; align-items: center; }
+button { font: inherit; cursor: pointer; border-radius: 10px; border: 2px solid #000; padding: 12px 16px; font-weight: 700; }
+button:disabled { opacity: 0.5; cursor: default; }
+.primario { background: var(--oro); color: #111; font-family: 'Anton', Impact, sans-serif; font-size: 1.3rem; letter-spacing: 1px; }
+.secondario { background: var(--notte-3); color: #fff; }
+.pericolo { background: var(--rosso); color: #fff; }
+.nota { color: var(--testo-tenue); font-size: 0.9rem; margin: 0; }
+.errore { color: #fff; background: var(--rosso); padding: 8px 12px; border-radius: 8px; margin: 0; font-weight: 600; }
+.vuoto { color: var(--testo-tenue); text-align: center; padding: 24px 8px; }
+.testo-brano { white-space: pre-line; font-size: 1.15rem; line-height: 1.55; }

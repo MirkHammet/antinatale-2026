@@ -1,0 +1,9 @@
+.regia { padding: 12px; max-width: 1100px; margin: 0 auto; }
+.regia-testa { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.pannelli { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.pannello { background: rgba(19, 40, 90, 0.9); border: 2px solid #000; border-radius: 14px; padding: 14px; display: grid; gap: 10px; align-content: start; }
+.sezione { font-family: 'Anton', Impact, sans-serif; font-weight: 400; letter-spacing: 1px; margin: 0; }
+.modulo-regia { display: grid; gap: 8px; }
+.registro { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.registro li { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.registro button { padding: 6px 10px; font-size: 0.8rem; }
