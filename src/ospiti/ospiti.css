@@ -131,7 +131,8 @@ h2.sezione { font-family: 'Anton', Impact, sans-serif; letter-spacing: 1px; font
 .votante.segreti { grid-template-columns: 36px 1fr auto; }
 
 /* Installazione dell'app */
-.icona-app { display: inline-block; width: 34px; height: 34px; flex: none; border-radius: 9px; border: 2px solid #000; background: url('/icona-192.png') center / cover; vertical-align: middle; }
+/* icone nel bucket pubblico "icone" di Supabase: niente immagini dei Prophilax nel repository */
+.icona-app { display: inline-block; width: 34px; height: 34px; flex: none; border-radius: 9px; border: 2px solid #000; background: url('https://ndttyxncyucmqmplwlwb.supabase.co/storage/v1/object/public/icone/mentulatore-192.png') center / cover; vertical-align: middle; }
 .striscia-installa {
   display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 8px 8px 8px 10px;
   border-radius: 12px; border: 2px solid #000; background: #050d20; box-shadow: 0 0 0 2px var(--notte-3);
