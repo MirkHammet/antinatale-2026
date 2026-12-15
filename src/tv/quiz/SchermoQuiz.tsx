@@ -1,4 +1,5 @@
 import { LETTERE, NOMI_TIPO, nomeDi, secondi, useChiusuraAutomatica, useClassificaQuiz, useRoundQuiz, useSecondiRimasti } from '../../comune/quiz'
+import DomandaVerso from '../../comune/DomandaVerso'
 import '../../comune/quiz.css'
 
 // Schermata TV del quiz: domanda e conto alla rovescia mentre il round è aperto, poi soluzione e più veloci.
@@ -36,7 +37,7 @@ export default function SchermoQuiz() {
 
       {round.tipo === 'brano'
         ? <p className="marker tv-quiz-domanda">{aperto ? '🎧 Che brano è?' : soluzione?.brano?.titolo ?? ''}</p>
-        : <p className="tv-quiz-domanda verso">{round.domanda}</p>}
+        : <DomandaVerso className="tv-quiz-domanda verso" testo={round.domanda ?? ''} />}
 
       <ol className="tv-quiz-opzioni">
         {round.opzioni.map((o, i) => {

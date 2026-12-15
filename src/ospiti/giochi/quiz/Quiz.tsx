@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { supabase } from '../../../comune/supabase'
 import { useSessione } from '../../../comune/sessione'
 import { LETTERE, NOMI_TIPO, nomeDi, secondi, useClassificaQuiz, useRoundQuiz, type RoundQuiz } from '../../../comune/quiz'
+import DomandaVerso from '../../../comune/DomandaVerso'
 import '../../../comune/quiz.css'
 
 // Quiz lato ospite: 4 opzioni grandi, una risposta per round. Il tempo lo misura il telefono
@@ -31,7 +32,7 @@ export default function Quiz() {
       {round && round.stato === 'chiuso' && (
         <section>
           <h2 className="sezione">Round {round.numero} · {NOMI_TIPO[round.tipo]}</h2>
-          {round.domanda && <p className="quiz-domanda piccola">{round.domanda}</p>}
+          {round.domanda && <DomandaVerso className="quiz-domanda piccola" testo={round.domanda} />}
           <ol className="quiz-opzioni esito">
             {round.opzioni.map((o, i) => (
               <li key={i} className={`${soluzione?.corretta === i ? 'giusta' : ''} ${mia?.scelta === i && soluzione?.corretta !== i ? 'sbagliata' : ''}`}>
@@ -127,7 +128,7 @@ function Domanda({ round }: { round: RoundQuiz }) {
       </div>
       {round.tipo === 'brano'
         ? <p className="marker quiz-domanda">🎧 Ascolta l’estratto! Che brano è?</p>
-        : <p className="quiz-domanda">{round.domanda}</p>}
+        : <DomandaVerso className="quiz-domanda" testo={round.domanda ?? ''} />}
       <ol className="quiz-opzioni">
         {round.opzioni.map((o, i) => (
           <li key={i}>

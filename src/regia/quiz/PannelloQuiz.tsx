@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../../comune/supabase'
 import { useSerata } from '../../comune/usaDati'
 import { LETTERE, NOMI_TIPO, nomeDi, secondi, useChiusuraAutomatica, useRoundQuiz, useSecondiRimasti } from '../../comune/quiz'
+import DomandaVerso from '../../comune/DomandaVerso'
 import '../../comune/quiz.css'
 
 // Pannello regia del quiz: lancia i round, li chiude, mostra soluzione e risultati.
@@ -71,7 +72,7 @@ export default function PannelloQuiz() {
             <strong>Round {round.numero} · {NOMI_TIPO[round.tipo]} · {round.stato}</strong>
             {aperto && <span className={`quiz-conto ${(rimasti ?? 0) <= 5 ? 'urgente' : ''}`}>{rimasti}</span>}
           </div>
-          {round.domanda && <p className="quiz-domanda piccola">{round.domanda}</p>}
+          {round.domanda && <DomandaVerso className="quiz-domanda piccola" testo={round.domanda} />}
           <ol className="quiz-opzioni esito">
             {round.opzioni.map((o, i) => (
               <li key={i} className={soluzione?.corretta === i ? 'giusta' : ''}>

@@ -47,3 +47,6 @@
 .tv-quiz-risultati h2 { font-weight: 400; font-size: 2.6vw; color: var(--giallo); margin: 0 0 1vh; }
 .tv-quiz-risultati ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8vh; }
 .tv-quiz-risultati li { display: flex; justify-content: space-between; font-size: 2vw; font-weight: 700; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 0.5vh; }
+.domanda-titolo { font-size: 0.75em; font-weight: 400; margin-bottom: 0.3em; }
+.domanda-verso { white-space: pre-line; }
+.quiz-domanda.piccola .domanda-titolo { text-align: left; }
