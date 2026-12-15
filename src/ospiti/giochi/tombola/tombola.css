@@ -26,11 +26,12 @@
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .casella .cat { font-size: 0.85rem; line-height: 1; }
+.casella .voce, .casella .cat { position: relative; z-index: 1; }
 .casella .voce { text-align: center; }
 .casella.segnata { background: #ffe9a8; }
 .casella .timbro {
   position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
-  font-family: 'Permanent Marker', cursive; font-size: 3.4rem; color: rgba(224, 32, 27, 0.72); transform: rotate(-12deg);
+  font-family: 'Permanent Marker', cursive; font-size: 3.4rem; color: rgba(224, 32, 27, 0.38); transform: rotate(-12deg); z-index: 0;
 }
 .casella.conferma { background: var(--rosso); color: #fff; }
 .casella.conferma .timbro { display: none; }

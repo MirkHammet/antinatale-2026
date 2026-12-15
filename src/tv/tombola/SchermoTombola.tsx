@@ -79,7 +79,7 @@ export default function SchermoTombola() {
             <div key={v.id} className="tv-vicino">
               <span className="nome">{v.nome}</span>
               <span className="barra"><span style={{ width: `${(v.totale / 15) * 100}%` }} /></span>
-              <span className="num">{v.totale}/15 · riga {v.rigaMax}</span>
+              <span className="num">{v.totale}/15 · {v.rigaMax} in una riga</span>
             </div>
           ))}
         </section>
