@@ -47,7 +47,25 @@ export type Serata = {
   proiezione_id: string | null
   in_riproduzione: boolean
   gioco_attivo: string | null
+  scaletta_id: number | null
+  iniziato_il: string | null
   aggiornato_il: string
+}
+
+export type VoceScaletta = {
+  id: number
+  posizione: number
+  brano_id: string
+  versione_id: number | null
+  suonato_il: string | null
+}
+
+export type Proiezione = {
+  id: string
+  titolo: string
+  percorso: string
+  durata_s: number | null
+  disponibile: boolean
 }
 
 export const PESI = { preservativo: 1, argento: 3, oro: 5 } as const

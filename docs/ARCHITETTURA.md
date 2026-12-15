@@ -35,3 +35,20 @@ edge `importa-catalogo` (token in `impostazioni.token_import`). `versioni.percor
 Voti illimitati, uno per brano (peso 1); un oro (5) e tre argenti (3) a testa. Trigger e indice unico fanno rispettare
 le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chiusura: `serata.voto_chiude_il`
 (sabato 19 dicembre 2026, 15:00) o `serata.voto_aperto = false`.
+
+## Regia, player e TV
+
+- `tv.html` gira sul Mac collegato alla TV, aperta dal server locale `player/server.mjs` (doppio clic su
+  `player/Antinatale Player.command`), che serve l'app e `/media/<percorso>` dalla cartella antinatale. Vedi `player/LEGGIMI.md`.
+- La regia (tablet, telefono) scrive in `comandi_regia`; il player li esegue in ordine e segna `eseguito_il` ed `errore`.
+  All'avvio i comandi più vecchi di 60 secondi vengono scartati. Comandi: `play {brano_id | versione_id | scaletta_id}`,
+  `play_pausa`, `pausa`, `riprendi`, `stop`, `prossimo`, `precedente`, `volume {valore | delta}`, `cerca {posizione_s | delta_s}`,
+  `proiezione {proiezione_id}`, `estratto {versione_id, percorso, inizio_s, durata_s, round_id}`, `auto {attivo}`,
+  `vista {auto | testo | classifica | logo}`, `ricarica`, `rileggi_proiezioni` (tipi in `src/comune/player.ts`).
+- L'estratto del quiz non tocca `serata.brano_id`: la risposta resta segreta. Mette in pausa il brano in corso.
+- Il player aggiorna `serata` (media, brano, versione, `scaletta_id`, `in_riproduzione`, `iniziato_il`) e manda ogni secondo
+  lo stato istantaneo (posizione, volume, prossimo) in broadcast sul canale Realtime `player-antinatale`, senza scrivere nel database.
+- `scaletta`: creata dalla classifica del voto, riordinata dalla regia. Con l'automatico acceso, a fine brano la TV mostra le
+  classifiche per 10 secondi e poi parte il prossimo.
+- TV: proiezione a tutto schermo > schermo del gioco attivo (`SCHERMI_TV[serata.gioco_attivo]`) > vista scelta dalla regia >
+  testo del brano in corso > classifiche.

@@ -1,0 +1,68 @@
+/* TV a schermo intero (1920×1080 sul televisore): tutto in vh/vw, leggibile dal divano. */
+body:has(.tv) { overflow: hidden; }
+.tv { position: fixed; inset: 0; overflow: hidden; }
+.tv.senza-cursore, .tv.senza-cursore * { cursor: none; }
+.tv .titolo-bangers { -webkit-text-stroke: 0.25vh #000; text-shadow: 0.6vh 0.6vh 0 var(--rosso); }
+
+.video-tv { display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; background: #000; object-fit: contain; z-index: 20; }
+body.proiezione-attiva .video-tv { display: block; }
+
+/* ------------------------------------------------ brano */
+.tv-brano { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; padding: 2.5vh 3vw 2vh; gap: 1.5vh; }
+.tv-brano-testa { text-align: center; }
+.tv-titolo { font-size: 8vh; margin: 0; }
+.tv-sottotitolo { margin: 0.6vh 0 0; font-size: 3.2vh; color: var(--giallo); letter-spacing: 0.15vh; }
+.tv-testo-contenitore { min-height: 0; overflow: hidden; position: relative; }
+.tv-testo {
+  height: 100%; line-height: 1.28; column-gap: 4vw; column-fill: auto;
+  column-rule: 0.3vh dashed rgba(245, 197, 66, 0.35); font-weight: 600; color: #fff;
+  text-shadow: 0 0.3vh 0.6vh rgba(0, 0, 0, 0.8); overflow: hidden;
+}
+.tv-testo .verso { white-space: nowrap; overflow: hidden; break-inside: avoid; }
+.tv-testo.a-capo .verso { white-space: normal; padding-left: 1em; text-indent: -1em; }
+.tv-testo .verso.vuoto { height: 0.6em; }
+.tv-senza-testo { display: grid; place-items: center; font-size: 6vh; }
+.tv-brano-piede { display: flex; align-items: center; gap: 1.5vw; font-size: 2.6vh; color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+.tv-barra { flex: 1; height: 1vh; background: rgba(255, 255, 255, 0.15); border-radius: 1vh; overflow: hidden; }
+.tv-barra > div { height: 100%; background: var(--fuoco); transition: width 1s linear; }
+.tv-prossimo { color: var(--giallo); max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ------------------------------------------------ classifica */
+.tv-classifica { position: absolute; inset: 0; padding: 3vh 4vw; display: grid; grid-template-rows: auto auto 1fr; gap: 1.5vh; }
+.tv-annuncio { text-align: center; font-size: 4.5vh; margin: 0; }
+.tv-colonne { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; min-height: 0; }
+.tv-colonne .sezione { font-size: 4.2vh; color: var(--giallo); margin-bottom: 1.5vh; }
+.tv-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 1vh; }
+.tv-lista li {
+  display: grid; grid-template-columns: 6vh auto 1fr auto; align-items: center; gap: 1.2vw;
+  background: rgba(19, 40, 90, 0.85); border: 0.25vh solid #000; border-radius: 1.2vh; padding: 0.8vh 1.2vw; font-size: 3.2vh;
+}
+.tv-lista li:not(:has(.faccia)) { grid-template-columns: 6vh 1fr auto; }
+.tv-lista .pos { font-family: 'Anton', Impact, sans-serif; font-size: 4vh; text-align: center; }
+.tv-lista .nome { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv-lista .nome small { display: block; font-weight: 500; font-size: 2vh; color: var(--testo-tenue); }
+.tv-lista .punti { font-family: 'Anton', Impact, sans-serif; font-size: 4vh; color: var(--giallo); }
+.tv-lista .faccia { width: 6vh; height: 6vh; border-radius: 50%; object-fit: cover; border: 0.25vh solid #000; display: grid; place-items: center; font-size: 3.5vh; background: var(--notte-3); }
+.tv-lista .podio-1 { box-shadow: 0 0 0 0.35vh var(--oro); }
+.tv-lista .podio-2 { box-shadow: 0 0 0 0.35vh var(--argento); }
+.tv-lista .podio-3 { box-shadow: 0 0 0 0.35vh #cd7f32; }
+
+/* ------------------------------------------------ logo */
+.tv-logo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2vh; }
+.tv-logo img { max-height: 40vh; max-width: 70vw; filter: drop-shadow(0 0 3vh rgba(255, 140, 26, 0.7)); }
+.tv-titolo-grande { font-size: 14vh; }
+.tv-logo .marker { font-size: 4vh; }
+
+/* ------------------------------------------------ sovrapposizioni */
+.tv-estratto {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 15; font-family: 'Bangers', Impact, sans-serif;
+  font-size: 10vh; background: rgba(11, 26, 58, 0.9); padding: 3vh 5vw; border: 0.4vh solid #000; border-radius: 3vh; box-shadow: 0 0 0 0.4vh var(--oro);
+}
+.tv-sblocca { position: absolute; inset: 0; z-index: 30; display: grid; place-content: center; text-align: center; background: rgba(0, 0, 0, 0.75); cursor: pointer; }
+.tv-sblocca .titolo-bangers { font-size: 14vh; }
+.tv-sblocca .marker { font-size: 4vh; }
+.tv-spie { position: absolute; top: 0.8vh; right: 0.8vw; z-index: 25; display: flex; gap: 0.4vw; font-size: 1.4vh; opacity: 0.6; }
+.tv-spie .ok { color: #2fa84f; }
+.tv-spie .ko { color: var(--rosso); opacity: 1; }
+.tv-avvisi { position: absolute; left: 2vw; right: 2vw; bottom: 8vh; z-index: 26; display: grid; gap: 1vh; font-size: 2.6vh; }
+.tv-aiuto { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 27; width: min(90vw, 1200px); font-size: 2.6vh; }
