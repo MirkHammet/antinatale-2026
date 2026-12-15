@@ -30,8 +30,11 @@ export function useRuota(): StatoRuota {
   const [animazione, setAnimazione] = useState(false)
   const visti = useRef<Set<number> | null>(null)
   const timer = useRef<number | undefined>(undefined)
+  const ultimaRichiesta = useRef(0)
 
   const carica = useCallback(async () => {
+    // più eventi Realtime arrivano insieme: vale solo la risposta dell'ultima richiesta
+    const richiesta = ++ultimaRichiesta.current
     const [sp, tu, pr, pe, pf] = await Promise.all([
       supabase.from('ruota_spicchi').select('*').eq('attivo', true).order('ordine'),
       supabase.from('ruota_turni').select('*').order('id', { ascending: false }).limit(1).maybeSingle(),
@@ -45,6 +48,7 @@ export function useRuota(): StatoRuota {
       const g = await supabase.from('ruota_giri').select('*').eq('turno_id', t.id).order('numero')
       giri = (g.data as Giro[]) ?? []
     }
+    if (richiesta !== ultimaRichiesta.current) return
     setSpicchi((sp.data as Spicchio[]) ?? [])
     setTurno(t)
     setGiriTurno(giri)

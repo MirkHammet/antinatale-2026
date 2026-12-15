@@ -47,6 +47,14 @@ export default function GiocoRuota() {
     <div className="ruota-ospite">
       <h2 className="sezione">Ruota della fortuna</h2>
 
+      {esito && ultimo && turno && (
+        <div className={`scheda ruota-esito esito-${ultimo.tipo}`} key={ultimo.id}>
+          <div className="nota">{mio ? 'A te' : `A ${nomeChi}`}, giro {ultimo.numero}</div>
+          <div className="titolo-bangers ruota-esito-titolo">{esito.titolo}</div>
+          <div className="ruota-esito-dettaglio">{esito.dettaglio}</div>
+        </div>
+      )}
+
       {mio && inCorso && (
         <div className="scheda ruota-turno">
           <p className="anton ruota-tocca">TOCCA A TE!</p>
@@ -70,13 +78,6 @@ export default function GiocoRuota() {
         </p>
       )}
 
-      {esito && ultimo && turno && (
-        <div className={`scheda ruota-esito esito-${ultimo.tipo}`} key={ultimo.id}>
-          <div className="nota">{mio ? 'A te' : `A ${nomeChi}`}, giro {ultimo.numero}</div>
-          <div className="titolo-bangers ruota-esito-titolo">{esito.titolo}</div>
-          <div className="ruota-esito-dettaglio">{esito.dettaglio}</div>
-        </div>
-      )}
 
       {mioPremio && (
         <p className="ok">

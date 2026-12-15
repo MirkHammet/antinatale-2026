@@ -55,13 +55,13 @@ export default function SchermoRuota() {
         )}
 
         {r.giriTurno.length > 0 && (
-          <ol className="tv-ruota-storia">
+          <ul className="tv-ruota-storia">
             {r.giriTurno.map((g) => {
               if (g.id === ultimo?.id && r.animazione) return <li key={g.id}>Giro {g.numero}: ...</li>
               const e = descriviEsito(g, r.premi, r.penitenze)
               return <li key={g.id}>Giro {g.numero}: {g.tipo === 'penitenza' ? 'penitenza' : e.titolo.toLowerCase()}</li>
             })}
-          </ol>
+          </ul>
         )}
         <p className="tv-ruota-premi">Premi rimasti: {rimasti}</p>
       </div>

@@ -4,7 +4,7 @@
 .ruota-attesa { text-align: center; }
 .ruota-guarda { font-size: 1.4rem; }
 .leva { touch-action: none; user-select: none; -webkit-user-select: none; display: grid; justify-items: center; }
-.leva svg { width: min(88vw, 380px); height: auto; overflow: visible; }
+.leva svg { width: 100%; max-width: 380px; max-height: 42dvh; height: auto; }
 .leva.spenta { opacity: 0.45; filter: grayscale(0.6); }
 .leva-freccia { font-size: 64px; fill: var(--giallo); }
 .leva.spenta .leva-freccia { display: none; }

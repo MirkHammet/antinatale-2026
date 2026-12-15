@@ -78,8 +78,9 @@ export default function PannelloRuota() {
         </div>
       )}
 
-      {r.giriTurno.length > 0 && (
+      {r.giriTurno.length > 0 && r.turno && (
         <ul className="registro">
+          {!inCorso && <li className="nota">Ultimo turno: {nome(r.turno.profilo_id)}</li>}
           {r.giriTurno.map((g) => {
             const e = descriviEsito(g, r.premi, r.penitenze)
             return <li key={g.id}><span>{g.numero}. {e.titolo}: {e.dettaglio}</span></li>

@@ -9,7 +9,7 @@ export function useSerata(): Serata | null {
     let vivo = true
     supabase.from('serata').select('*').eq('id', 1).single().then(({ data }) => vivo && setSerata(data as Serata))
     const canale = supabase
-      .channel('serata')
+      .channel(`serata-${Math.random().toString(36).slice(2)}`) // nome unico: più componenti usano useSerata insieme
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'serata' }, (p) => setSerata(p.new as Serata))
       .subscribe()
     return () => {
