@@ -1,0 +1,56 @@
+.tombola { display: grid; gap: 10px; }
+.tombola .sezione { margin-bottom: 0; }
+.tombola-stato { margin: 0; text-align: center; font-weight: 700; padding: 6px 10px; border-radius: 10px; border: 2px solid #000; background: var(--notte-3); }
+.tombola-stato.in_corso { background: #2fa84f; }
+.tombola-stato.finita { background: var(--rosso); }
+
+.tombola-premi { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.tombola-premi .premio {
+  display: grid; text-align: center; gap: 2px; padding: 6px 2px; border-radius: 8px; border: 2px solid #000;
+  background: var(--notte-2); min-width: 0;
+}
+.tombola-premi .premio strong { font-family: 'Anton', Impact, sans-serif; font-weight: 400; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px; }
+.tombola-premi .premio small { font-size: 0.68rem; color: var(--testo-tenue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tombola-premi .premio.vinto { background: var(--oro); color: #111; }
+.tombola-premi .premio.vinto small { color: #111; font-weight: 700; }
+.tombola-premi .premio.mio { box-shadow: 0 0 0 3px var(--rosso); }
+
+.cartella {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px; border-radius: 12px;
+  background: #f7f1df; border: 3px solid #000; box-shadow: 0 0 0 2px var(--oro-scuro);
+}
+.casella {
+  position: relative; min-height: 84px; padding: 4px 3px; border-radius: 6px; border: 2px solid #1d3a7a;
+  background: #fff; color: #111; font-weight: 700; font-size: 0.7rem; line-height: 1.15; display: grid;
+  align-content: center; justify-items: center; gap: 2px; overflow: hidden; word-break: break-word; hyphens: auto;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.casella .cat { font-size: 0.85rem; line-height: 1; }
+.casella .voce { text-align: center; }
+.casella.segnata { background: #ffe9a8; }
+.casella .timbro {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  font-family: 'Permanent Marker', cursive; font-size: 3.4rem; color: rgba(224, 32, 27, 0.72); transform: rotate(-12deg);
+}
+.casella.conferma { background: var(--rosso); color: #fff; }
+.casella.conferma .timbro { display: none; }
+
+.piccolo-btn { padding: 8px 12px; font-size: 0.85rem; justify-self: start; }
+.spiegazioni { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.9rem; color: var(--testo-tenue); }
+.spiegazioni strong { color: var(--testo); }
+
+.registro-tombola { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 0.9rem; }
+.registro-tombola li { display: grid; grid-template-columns: 44px 1fr; gap: 6px; padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.registro-tombola li.mio { color: var(--giallo); }
+.registro-tombola .ora { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+
+.tombola-avviso {
+  background: var(--oro); color: #111; border: 3px solid #000; border-radius: 12px; padding: 12px;
+  font-family: 'Anton', Impact, sans-serif; font-size: 1.3rem; letter-spacing: 0.5px;
+}
+.tombola-avviso.mio { background: var(--rosso); color: #fff; animation: tombola-pulsa 0.6s ease-in-out 3; }
+@keyframes tombola-pulsa { 50% { transform: scale(1.06); } }
+
+@media (min-width: 420px) {
+  .casella { font-size: 0.8rem; min-height: 92px; }
+}

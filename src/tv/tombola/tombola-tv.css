@@ -1,0 +1,44 @@
+.tv-tombola {
+  position: relative; z-index: 1; min-height: 100vh; padding: 2vh 3vw; display: grid;
+  grid-template-rows: auto 1fr auto; gap: 2vh; font-size: 1.6vw;
+}
+.tv-tombola header { text-align: center; }
+.tv-tombola header .titolo-bangers { font-size: 5vw; margin: 0; }
+.tv-stato { display: inline-block; margin: 0.6vh 0 0; padding: 0.4vh 1.4vw; border-radius: 999px; border: 3px solid #000; background: var(--notte-3); font-weight: 700; }
+.tv-stato.in_corso { background: #2fa84f; }
+.tv-stato.finita { background: var(--rosso); }
+
+.tv-colonne { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5vw; align-items: start; }
+.tv-premi { display: grid; gap: 1.2vh; }
+.tv-premio {
+  display: grid; grid-template-columns: 9em 1fr auto; align-items: center; gap: 1vw; padding: 1.2vh 1.4vw;
+  border: 3px solid #000; border-radius: 14px; background: rgba(19, 40, 90, 0.9);
+}
+.tv-premio .tipo { font-family: 'Anton', Impact, sans-serif; text-transform: uppercase; font-size: 1.5em; letter-spacing: 1px; }
+.tv-premio .chi { font-family: 'Permanent Marker', cursive; color: var(--testo-tenue); font-size: 1.2em; }
+.tv-premio .pt { font-family: 'Anton', Impact, sans-serif; color: var(--oro); font-size: 1.3em; }
+.tv-premio.vinto { background: var(--oro); color: #111; box-shadow: 0 0 24px rgba(245, 197, 66, 0.6); }
+.tv-premio.vinto .chi, .tv-premio.vinto .pt { color: #111; }
+
+.tv-vicini { background: rgba(19, 40, 90, 0.9); border: 3px solid #000; border-radius: 14px; padding: 1.5vh 1.5vw; display: grid; gap: 1vh; }
+.tv-vicini h2 { margin: 0; font-weight: 400; color: var(--giallo); font-size: 1.5em; }
+.tv-vicino { display: grid; grid-template-columns: 10em 1fr auto; gap: 1vw; align-items: center; }
+.tv-vicino .nome { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-vicino .barra { height: 1.1em; background: #050d20; border: 2px solid #000; border-radius: 999px; overflow: hidden; }
+.tv-vicino .barra span { display: block; height: 100%; background: var(--fuoco); transition: width 0.6s; }
+.tv-vicino .num { font-variant-numeric: tabular-nums; color: var(--testo-tenue); }
+
+.tv-registro { display: flex; flex-wrap: wrap; gap: 0.6vh 2vw; font-size: 0.9em; color: var(--testo-tenue); max-height: 14vh; overflow: hidden; }
+.tv-registro b { color: var(--giallo); font-weight: 600; }
+
+.tv-annuncio {
+  position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; text-align: center; gap: 2vh;
+  background: radial-gradient(circle, rgba(224, 32, 27, 0.92) 0%, rgba(11, 26, 58, 0.96) 70%);
+  animation: tv-entra 0.5s cubic-bezier(0.2, 1.6, 0.5, 1);
+}
+.tv-annuncio .grande { font-size: 16vw; -webkit-text-stroke: 4px #000; text-shadow: 10px 10px 0 #000; animation: tv-pulsa 0.9s ease-in-out infinite; }
+.tv-annuncio .chi { font-size: 6vw; color: var(--oro); }
+.tv-annuncio .marker { font-size: 3vw; }
+@keyframes tv-entra { from { transform: scale(0.3); opacity: 0; } }
+@keyframes tv-pulsa { 50% { transform: scale(1.07) rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) { .tv-annuncio, .tv-annuncio .grande { animation: none; } }
