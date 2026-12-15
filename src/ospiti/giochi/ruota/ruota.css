@@ -7,7 +7,7 @@
 .leva svg { width: 100%; max-width: 380px; max-height: 42dvh; height: auto; }
 .leva.spenta { opacity: 0.45; filter: grayscale(0.6); }
 .leva-freccia { font-size: 64px; fill: var(--giallo); }
-.leva.spenta .leva-freccia { display: none; }
+.leva.spenta .leva-freccia, .leva.molla .leva-freccia { display: none; }
 .ruota-esito { display: grid; gap: 4px; animation: esito-entra 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
 .ruota-esito-titolo { font-size: 2.4rem; text-align: left; margin: 0; }
 .ruota-esito-dettaglio { font-size: 1.15rem; font-weight: 700; }
@@ -15,3 +15,13 @@
 .ruota-esito.esito-premio .nota { color: #333; }
 .ruota-esito.esito-penitenza { background: var(--rosso); }
 @keyframes esito-entra { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.leva svg { overflow: visible; }
+.leva-molla { transform-box: view-box; transform-origin: 200px 330px; animation: leva-molla 0.32s ease-in-out infinite alternate; }
+@keyframes leva-molla { from { transform: rotate(0deg); } to { transform: rotate(34deg); } }
+.leva-schizzo { fill: #fff; stroke: #000; stroke-width: 2; transform-box: view-box; transform-origin: 200px 44px; animation: leva-schizzo 0.72s ease-out infinite; opacity: 0; }
+@keyframes leva-schizzo {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .leva-molla, .leva-schizzo { animation-duration: 1.2s; } }

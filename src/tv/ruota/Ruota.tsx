@@ -6,6 +6,8 @@ import { DURATA_GIRO_MS } from '../../comune/ruota'
 // Quando arriva un giro nuovo gira (animazione in JS, con il tic degli spicchi) fino allo spicchio deciso dal database.
 
 const R = 500
+// Testa del Mentulatore (l'icona dell'app), dal bucket pubblico "icone": niente immagini nel repository.
+const MENTULATORE = 'https://ndttyxncyucmqmplwlwb.supabase.co/storage/v1/object/public/icone/mentulatore-512.png'
 
 function punto(angoloGradi: number, raggio: number): [number, number] {
   const a = ((angoloGradi - 90) * Math.PI) / 180
@@ -97,6 +99,9 @@ export default function Ruota({ spicchi, giro, anima }: { spicchi: Spicchio[]; g
           <stop offset="70%" stopColor="rgba(0,0,0,0)" />
           <stop offset="100%" stopColor="rgba(0,0,0,0.35)" />
         </radialGradient>
+        <clipPath id="ruota-centro">
+          <circle cx={R} cy={R} r="120" />
+        </clipPath>
       </defs>
       <circle cx={R} cy={R} r={R + 14} fill="#000" />
       <circle cx={R} cy={R} r={R + 8} fill="#b8860b" />
@@ -124,8 +129,10 @@ export default function Ruota({ spicchi, giro, anima }: { spicchi: Spicchio[]; g
         })}
       </g>
       <circle cx={R} cy={R} r={R} fill="url(#ruota-luce)" pointerEvents="none" />
-      <circle cx={R} cy={R} r="90" fill="#0b1a3a" stroke="#000" strokeWidth="8" />
-      <text x={R} y={R} textAnchor="middle" dominantBaseline="central" fontSize="110">🍆</text>
+      <circle cx={R} cy={R} r="124" fill="#0b1a3a" />
+      <image href={MENTULATORE} x={R - 120} y={R - 120} width="240" height="240" clipPath="url(#ruota-centro)" />
+      <circle cx={R} cy={R} r="122" fill="none" stroke="#000" strokeWidth="8" />
+      <circle cx={R} cy={R} r="130" fill="none" stroke="#b8860b" strokeWidth="6" />
       {/* lancetta */}
       <path d={`M${R - 44},-50 L${R + 44},-50 L${R},70 Z`} fill="#e0201b" stroke="#000" strokeWidth="7" strokeLinejoin="round" />
     </svg>

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { supabase } from '../../../comune/supabase'
 import { useSessione } from '../../../comune/sessione'
 import { useRicaricaSu } from '../../../comune/usaDati'
-import { descriviEsito, probabilitaGiro, type Giro } from '../../../comune/ruota'
+import { descriviEsito, type Giro } from '../../../comune/ruota'
 import { useRuota } from '../../../comune/usaRuota'
 import Leva from './Leva'
 import './ruota.css'
@@ -10,7 +10,8 @@ import './ruota.css'
 // Ruota della fortuna, lato telefono: quando la regia ti abilita tiri la leva, la ruota gira sulla TV.
 export default function GiocoRuota() {
   const { profilo } = useSessione()
-  const r = useRuota()
+  // l'esito sul telefono arriva un po' dopo la TV: prima si guarda la ruota fermarsi, poi si legge qui
+  const r = useRuota({ ritardoMs: 2500 })
   const [mioPremio, setMioPremio] = useState<Giro | null>(null)
   const [invio, setInvio] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
@@ -27,7 +28,7 @@ export default function GiocoRuota() {
     setErrore(null)
     const { error } = await supabase.rpc('ruota_gira', { p_forza: forza })
     if (error) setErrore(error.message)
-    else r.ricarica()
+    else await r.ricarica()
     setInvio(false)
   }
 
@@ -39,8 +40,9 @@ export default function GiocoRuota() {
   const chi = turno ? r.nomi.get(turno.profilo_id) : undefined
   const nomeChi = chi?.soprannome || chi?.nome || 'qualcuno'
   const ultimo = r.ultimoGiro
-  const esito = ultimo && !r.animazione ? descriviEsito(ultimo, r.premi, r.penitenze) : null
-  const prossimo = r.giriTurno.length + 1
+  // l'esito si mostra solo a chi ha girato (gli altri lo vedono sulla TV)
+  const esito = mio && ultimo && !r.animazione ? descriviEsito(ultimo, r.premi, r.penitenze) : null
+  const tirata = mio && (invio || r.animazione)
   const posso = mio && inCorso && !r.animazione && !invio
   const senzaPremio = !!turno && r.vincitori.has(turno.profilo_id)
 
@@ -50,7 +52,6 @@ export default function GiocoRuota() {
 
       {esito && ultimo && turno && (
         <div className={`scheda ruota-esito esito-${ultimo.tipo}`} key={ultimo.id}>
-          <div className="nota">{mio ? 'A te' : `A ${nomeChi}`}, giro {ultimo.numero}</div>
           <div className="titolo-bangers ruota-esito-titolo">{esito.titolo}</div>
           <div className="ruota-esito-dettaglio">{esito.dettaglio}</div>
         </div>
@@ -63,12 +64,11 @@ export default function GiocoRuota() {
             <p className="nota">
               {senzaPremio
                 ? 'Il premio l’hai già vinto: questo è un giro solo, per penitenze e punti.'
-                : `Giro ${prossimo}: premio al ${Math.round(probabilitaGiro(prossimo) * 100)}%.` +
-                  (prossimo >= 4 ? ' Stavolta vinci per forza.' : ' Si gira finché non esce un premio.')}
+                : 'Si gira finché non esce un premio.'}
             </p>
           )}
-          <Leva attiva={posso} onTira={tira} />
-          {(r.animazione || invio) && <p className="marker ruota-guarda">Guarda la TV! 📺</p>}
+          <Leva attiva={posso} molla={tirata} onTira={tira} />
+          {tirata && <p className="marker ruota-guarda">Guarda la TV! 📺</p>}
         </div>
       )}
 

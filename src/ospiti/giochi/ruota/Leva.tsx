@@ -4,7 +4,15 @@ import { useRef, useState } from 'react'
 // Oltre l'80% della corsa, al rilascio, parte il giro; la velocità del gesto è la "forza".
 const MAX = 90 // gradi di rotazione a fine corsa
 
-export default function Leva({ attiva, onTira }: { attiva: boolean; onTira: (forza: number) => void }) {
+// Schizzi dal pomello mentre la leva molleggia: direzione (in unità del disegno) e ritardo.
+const SCHIZZI = [
+  { dx: -70, dy: -120, r: 0 }, { dx: 40, dy: -150, r: 0.08 }, { dx: 100, dy: -90, r: 0.16 },
+  { dx: -20, dy: -170, r: 0.24 }, { dx: 75, dy: -160, r: 0.32 }, { dx: -100, dy: -70, r: 0.4 },
+  { dx: 10, dy: -130, r: 0.48 }, { dx: -55, dy: -165, r: 0.56 }, { dx: 120, dy: -130, r: 0.64 },
+]
+
+// molla: dopo il tiro la leva oscilla su e giù schizzando, finché l'esito non è arrivato.
+export default function Leva({ attiva, molla = false, onTira }: { attiva: boolean; molla?: boolean; onTira: (forza: number) => void }) {
   const [angolo, setAngolo] = useState(0)
   const [ritorno, setRitorno] = useState(false)
   const traccia = useRef<{ y: number; t: number; altezza: number; campioni: { a: number; t: number }[] } | null>(null)
@@ -45,11 +53,16 @@ export default function Leva({ attiva, onTira }: { attiva: boolean; onTira: (for
   }
 
   return (
-    <div className={`leva ${attiva ? '' : 'spenta'}`} onPointerDown={giu} onPointerMove={muovi} onPointerUp={su} onPointerCancel={su}>
+    <div className={`leva ${molla ? 'molla' : attiva ? '' : 'spenta'}`} onPointerDown={giu} onPointerMove={muovi} onPointerUp={su} onPointerCancel={su}>
       <svg viewBox="100 -30 420 450" aria-label="Leva: tirala giù">
         {/* base */}
         <path d="M110 410 L130 360 L270 360 L290 410 Z" fill="#13285a" stroke="#000" strokeWidth="5" strokeLinejoin="round" />
-        <g transform={`rotate(${angolo} 200 330)`} style={{ transition: ritorno ? 'transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1)' : 'none' }}>
+        <g transform={`rotate(${angolo} 200 330)`} className={molla ? 'leva-molla' : ''}
+          style={{ transition: ritorno ? 'transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1)' : 'none' }}>
+          {molla && SCHIZZI.map((s, i) => (
+            <ellipse key={i} cx="200" cy="44" rx="10" ry="15" className="leva-schizzo"
+              style={{ '--dx': `${s.dx}px`, '--dy': `${s.dy}px`, animationDelay: `${s.r}s` } as React.CSSProperties} />
+          ))}
           {/* palle */}
           <ellipse cx="172" cy="345" rx="34" ry="30" fill="#f2a5a0" stroke="#000" strokeWidth="5" />
           <ellipse cx="228" cy="345" rx="34" ry="30" fill="#f2a5a0" stroke="#000" strokeWidth="5" />
@@ -68,7 +81,7 @@ export default function Leva({ attiva, onTira }: { attiva: boolean; onTira: (for
         <circle cx="200" cy="330" r="14" fill="#f5c542" stroke="#000" strokeWidth="4" />
         <text x="330" y="170" textAnchor="middle" className="leva-freccia">⤵</text>
       </svg>
-      <p className="marker">{attiva ? 'Tira giù fino in fondo!' : ''}</p>
+      <p className="marker">{attiva ? 'Tira giù fino in fondo!' : molla ? 'Presa! Sta venendo...' : ''}</p>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { urlFacce } from '../../comune/grafica'
-import { descriviEsito, probabilitaGiro } from '../../comune/ruota'
+import { descriviEsito } from '../../comune/ruota'
 import { useRuota } from '../../comune/usaRuota'
 import Ruota from './Ruota'
 import './ruota.css'
@@ -14,7 +14,6 @@ export default function SchermoRuota() {
   const ultimo = r.ultimoGiro
   const esito = ultimo ? descriviEsito(ultimo, r.premi, r.penitenze) : null
   const rimasti = [...r.premi.values()].filter((p) => p.attivo).reduce((s, p) => s + p.rimasti, 0)
-  const prossimo = r.giriTurno.length + 1
 
   useEffect(() => {
     setFoto(null)
@@ -39,7 +38,7 @@ export default function SchermoRuota() {
                 <div className="marker">
                   {r.vincitori.has(r.turno.profilo_id)
                     ? 'Tira la leva dal telefono! Ha già vinto: giro solo per penitenze e punti'
-                    : `Tira la leva dal telefono! Giro ${prossimo} · premio al ${Math.round(probabilitaGiro(prossimo) * 100)}%`}
+                    : 'Tira la leva dal telefono!'}
                 </div>
               )}
               {r.animazione && <div className="marker">Gira, gira, gira...</div>}
