@@ -12,6 +12,7 @@ export type StatoRuota = {
   premi: Map<number, PremioStato>
   penitenze: Map<number, Penitenza>
   nomi: Map<string, { nome: string; soprannome: string | null; foto_path: string | null }>
+  vincitori: Set<string> // chi ha un premio valido: se gira, gira senza premio
   // true mentre l'ultimo giro è ancora in animazione su questo dispositivo (contato da quando è arrivato qui,
   // così non contano gli orologi sballati dei telefoni)
   animazione: boolean
@@ -26,6 +27,7 @@ export function useRuota(): StatoRuota {
   const [premi, setPremi] = useState<Map<number, PremioStato>>(new Map())
   const [penitenze, setPenitenze] = useState<Map<number, Penitenza>>(new Map())
   const [nomi, setNomi] = useState<StatoRuota['nomi']>(new Map())
+  const [vincitori, setVincitori] = useState<Set<string>>(new Set())
   const [pronto, setPronto] = useState(false)
   const [animazione, setAnimazione] = useState(false)
   const visti = useRef<Set<number> | null>(null)
@@ -35,12 +37,13 @@ export function useRuota(): StatoRuota {
   const carica = useCallback(async () => {
     // più eventi Realtime arrivano insieme: vale solo la risposta dell'ultima richiesta
     const richiesta = ++ultimaRichiesta.current
-    const [sp, tu, pr, pe, pf] = await Promise.all([
+    const [sp, tu, pr, pe, pf, vi] = await Promise.all([
       supabase.from('ruota_spicchi').select('*').eq('attivo', true).order('ordine'),
       supabase.from('ruota_turni').select('*').order('id', { ascending: false }).limit(1).maybeSingle(),
       supabase.from('ruota_premi_stato').select('*').order('id'),
       supabase.from('ruota_penitenze').select('id, testo, attiva'),
       supabase.from('profili').select('id, nome, soprannome, foto_path'),
+      supabase.from('ruota_giri').select('profilo_id').eq('tipo', 'premio').is('premio_annullato_il', null),
     ])
     const t = (tu.data as Turno | null) ?? null
     let giri: Giro[] = []
@@ -50,6 +53,7 @@ export function useRuota(): StatoRuota {
     }
     if (richiesta !== ultimaRichiesta.current) return
     setSpicchi((sp.data as Spicchio[]) ?? [])
+    setVincitori(new Set(((vi.data as { profilo_id: string }[]) ?? []).map((v) => v.profilo_id)))
     setTurno(t)
     setGiriTurno(giri)
     setPremi(new Map(((pr.data as PremioStato[]) ?? []).map((p) => [p.id, p])))
@@ -80,6 +84,6 @@ export function useRuota(): StatoRuota {
 
   return {
     pronto, spicchi, turno, giriTurno, ultimoGiro: giriTurno[giriTurno.length - 1] ?? null,
-    premi, penitenze, nomi, animazione, ricarica: carica,
+    premi, penitenze, nomi, vincitori, animazione, ricarica: carica,
   }
 }
