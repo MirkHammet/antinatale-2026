@@ -6,6 +6,7 @@ import Voto from './pagine/Voto'
 import Classifica from './pagine/Classifica'
 import Giochi from './pagine/Giochi'
 import Profilo from './pagine/Profilo'
+import { BannerPresenza } from './Presenza'
 
 // Navigazione a schede con l'hash (#voto, #classifica...): niente router, niente dipendenze.
 const SCHEDE = [
@@ -46,6 +47,7 @@ export default function App() {
       <Neve />
       <Intestazione />
       <main className="contenuto">
+        <BannerPresenza />
         {scheda === 'live' && <Live />}
         {scheda === 'voto' && <Voto />}
         {scheda === 'classifica' && <Classifica />}
