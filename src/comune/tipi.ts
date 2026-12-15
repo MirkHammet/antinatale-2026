@@ -8,6 +8,7 @@ export type Profilo = {
   anni_odio_gesu: number | null
   gruppo_preferito: 'Prophilax' | 'San Culamo' | 'Dark Polo Gang' | null
   foto_path: string | null
+  voto_palese: boolean
 }
 
 export type Brano = {
