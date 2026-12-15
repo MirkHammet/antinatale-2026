@@ -10,12 +10,29 @@
   "background_color": "#0b1a3a",
   "theme_color": "#0b1a3a",
   "icons": [
-    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "https://ndttyxncyucmqmplwlwb.supabase.co/storage/v1/object/public/icone/mentulatore-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://ndttyxncyucmqmplwlwb.supabase.co/storage/v1/object/public/icone/mentulatore-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://ndttyxncyucmqmplwlwb.supabase.co/storage/v1/object/public/icone/mentulatore-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "related_applications": [
-    { "platform": "webapp", "url": "https://mirkhammet.github.io/antinatale-2026/manifest.webmanifest" }
+    {
+      "platform": "webapp",
+      "url": "https://mirkhammet.github.io/antinatale-2026/manifest.webmanifest"
+    }
   ]
 }
