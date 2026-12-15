@@ -30,6 +30,7 @@ export type Giro = {
   probabilita_premio: number
   forza: number
   creato_il: string
+  premio_annullato_il: string | null
 }
 
 export type PremioStato = {
@@ -62,6 +63,7 @@ export function descriviEsito(
 ): { titolo: string; dettaglio: string } {
   if (g.tipo === 'premio') {
     const p = g.premio_id ? premi.get(g.premio_id) : undefined
+    if (g.premio_annullato_il) return { titolo: 'PREMIO ANNULLATO', dettaglio: `${p?.nome ?? 'Il premio'} è tornato in palio.` }
     return { titolo: `${p?.emoji ?? '🎁'} HAI VINTO!`, dettaglio: p?.nome ?? 'Un premio' }
   }
   if (g.tipo === 'punti') {

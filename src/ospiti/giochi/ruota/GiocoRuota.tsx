@@ -17,7 +17,7 @@ export default function GiocoRuota() {
 
   const caricaPremio = useCallback(async () => {
     if (!profilo) return
-    const { data } = await supabase.from('ruota_giri').select('*').eq('profilo_id', profilo.id).eq('tipo', 'premio').maybeSingle()
+    const { data } = await supabase.from('ruota_giri').select('*').eq('profilo_id', profilo.id).eq('tipo', 'premio').is('premio_annullato_il', null).maybeSingle()
     setMioPremio((data as Giro | null) ?? null)
   }, [profilo])
   useRicaricaSu(['ruota_giri'], caricaPremio, [profilo?.id])
@@ -42,6 +42,7 @@ export default function GiocoRuota() {
   const esito = ultimo && !r.animazione ? descriviEsito(ultimo, r.premi, r.penitenze) : null
   const prossimo = r.giriTurno.length + 1
   const posso = mio && inCorso && !r.animazione && !invio
+  const senzaPremio = !!turno && r.vincitori.has(turno.profilo_id)
 
   return (
     <div className="ruota-ospite">
@@ -60,8 +61,10 @@ export default function GiocoRuota() {
           <p className="anton ruota-tocca">TOCCA A TE!</p>
           {!r.animazione && (
             <p className="nota">
-              Giro {prossimo}: premio al {Math.round(probabilitaGiro(prossimo) * 100)}%.
-              {prossimo >= 4 ? ' Stavolta vinci per forza.' : ' Si gira finché non esce un premio.'}
+              {senzaPremio
+                ? 'Il premio l’hai già vinto: questo è un giro solo, per penitenze e punti.'
+                : `Giro ${prossimo}: premio al ${Math.round(probabilitaGiro(prossimo) * 100)}%.` +
+                  (prossimo >= 4 ? ' Stavolta vinci per forza.' : ' Si gira finché non esce un premio.')}
             </p>
           )}
           <Leva attiva={posso} onTira={tira} />
@@ -73,7 +76,7 @@ export default function GiocoRuota() {
       {!inCorso && (
         <p className="scheda nota ruota-attesa">
           {mioPremio
-            ? 'Il tuo premio l’hai già vinto. Ora goditi le disgrazie degli altri.'
+            ? 'Il tuo premio l’hai già vinto. Se la regia ti richiama giri ancora, ma solo per penitenze e punti.'
             : 'Quando la regia ti chiama, qui compare la leva. Tienila d’occhio.'}
         </p>
       )}

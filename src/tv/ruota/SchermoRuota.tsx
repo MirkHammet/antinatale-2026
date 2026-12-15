@@ -37,7 +37,9 @@ export default function SchermoRuota() {
               <div className="anton tv-ruota-nome">{chi.soprannome || chi.nome}</div>
               {inCorso && !r.animazione && (
                 <div className="marker">
-                  Tira la leva dal telefono! Giro {prossimo} · premio al {Math.round(probabilitaGiro(prossimo) * 100)}%
+                  {r.vincitori.has(r.turno.profilo_id)
+                    ? 'Tira la leva dal telefono! Ha già vinto: giro solo per penitenze e punti'
+                    : `Tira la leva dal telefono! Giro ${prossimo} · premio al ${Math.round(probabilitaGiro(prossimo) * 100)}%`}
                 </div>
               )}
               {r.animazione && <div className="marker">Gira, gira, gira...</div>}

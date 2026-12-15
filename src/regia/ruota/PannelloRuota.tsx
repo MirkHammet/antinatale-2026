@@ -19,7 +19,7 @@ export default function PannelloRuota() {
   const carica = useCallback(async () => {
     const [p, v] = await Promise.all([
       supabase.from('profili').select('id, nome, soprannome').order('nome'),
-      supabase.from('ruota_giri').select('*').eq('tipo', 'premio').order('creato_il', { ascending: false }),
+      supabase.from('ruota_giri').select('*').eq('tipo', 'premio').is('premio_annullato_il', null).order('creato_il', { ascending: false }),
     ])
     setPersone((p.data as Persona[]) ?? [])
     setVincite((v.data as Giro[]) ?? [])
@@ -65,8 +65,8 @@ export default function PannelloRuota() {
           <select value={chi} onChange={(e) => setChi(e.target.value)}>
             <option value="">Chi gira?</option>
             {persone.map((p) => (
-              <option key={p.id} value={p.id} disabled={haPremio.has(p.id)}>
-                {p.nome}{p.soprannome ? ` (${p.soprannome})` : ''}{haPremio.has(p.id) ? ' · premio già vinto' : ''}
+              <option key={p.id} value={p.id}>
+                {p.nome}{p.soprannome ? ` (${p.soprannome})` : ''}{haPremio.has(p.id) ? ' · ha già vinto, gira senza premio' : ''}
               </option>
             ))}
           </select>
@@ -95,7 +95,14 @@ export default function PannelloRuota() {
         {vincite.length > 0 && (
           <ul className="registro">
             {vincite.map((v) => (
-              <li key={v.id}><span>{nome(v.profilo_id)}: {r.premi.get(v.premio_id ?? 0)?.nome}</span></li>
+              <li key={v.id}>
+                <span>{nome(v.profilo_id)}: {r.premi.get(v.premio_id ?? 0)?.nome}</span>
+                <button className="secondario"
+                  onClick={() => confirm(`Annullo il premio di ${nome(v.profilo_id)}? Torna in palio e potrà vincerne un altro.`) &&
+                    esegui(supabase.rpc('ruota_annulla_premio', { p_giro: v.id }))}>
+                  Annulla premio
+                </button>
+              </li>
             ))}
           </ul>
         )}
