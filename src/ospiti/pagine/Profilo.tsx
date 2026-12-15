@@ -104,7 +104,7 @@ export default function Profilo() {
 
       <div className="faccia">{foto ? <img src={foto} alt="La tua faccia" className="faccia" /> : '🤡'}</div>
       <label className="secondario" style={{ textAlign: 'center', padding: 12, borderRadius: 10, border: '2px solid #000', cursor: 'pointer' }}>
-        {foto ? 'Rifai la faccia brutta' : 'Scatta la tua faccia più brutta'}
+        {foto ? 'Fai cacare. Clicca qui se vuoi fare peggio.' : 'Scatta la tua faccia più brutta'}
         <input type="file" accept="image/*" capture="user" onChange={caricaFoto} hidden />
       </label>
 

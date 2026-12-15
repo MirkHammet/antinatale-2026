@@ -98,9 +98,11 @@ export function ProviderSessione({ children }: { children: ReactNode }) {
   )
 }
 
+const PASSWORD_PROPOSTA = 'porcodio1'
+
 export function SchermoAccesso({ sottotitolo }: { sottotitolo?: string }) {
   const [nome, setNome] = useState('')
-  const [password, setPassword] = useState('porcodio1')
+  const [password, setPassword] = useState(PASSWORD_PROPOSTA)
   const [vedi, setVedi] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
   const [attesa, setAttesa] = useState(false)
@@ -117,7 +119,7 @@ export function SchermoAccesso({ sottotitolo }: { sottotitolo?: string }) {
       <Neve />
       <form className="scheda accesso" onSubmit={invia}>
         <h1 className="titolo-bangers">ANTINATALE<br /><span className="anno">2026</span></h1>
-        <p className="marker">{sottotitolo ?? 'IV edizione · sabato 19 dicembre · ore 15.30'}</p>
+        <p className="marker">{sottotitolo ?? 'sabato 19 dicembre · ore 15.30'}</p>
         <label>
           Il tuo nome
           <input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="username" maxLength={40} required />
@@ -126,6 +128,10 @@ export function SchermoAccesso({ sottotitolo }: { sottotitolo?: string }) {
           Password
           <div className="riga">
             <input type={vedi ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)}
+              // la password proposta si svuota quando tocchi il campo, così scrivi la tua;
+              // se esci dal campo senza scrivere niente torna quella proposta
+              onFocus={() => { if (password === PASSWORD_PROPOSTA) setPassword('') }}
+              onBlur={() => { if (password === '') setPassword(PASSWORD_PROPOSTA) }}
               autoComplete="current-password" minLength={6} required />
             <button type="button" className="secondario" onClick={() => setVedi(!vedi)}>{vedi ? 'Nascondi' : 'Mostra'}</button>
           </div>

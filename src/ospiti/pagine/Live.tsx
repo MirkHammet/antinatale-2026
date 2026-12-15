@@ -40,7 +40,7 @@ export default function Live() {
 
   if (!serata) return <p className="vuoto">Carico...</p>
   if (serata.media_tipo === 'proiezione') return <p className="vuoto marker">Silenzio in sala: si guarda la proiezione!</p>
-  if (!corrente) return <p className="vuoto marker">Ancora niente in riproduzione. Il testo del brano apparirà qui da solo.</p>
+  if (!corrente) return <p className="vuoto marker">Ancora niente in riproduzione. Il testo del brano apparirà qui. Attenzione alle bestemmie subliminali.</p>
 
   return (
     <section>

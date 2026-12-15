@@ -77,7 +77,7 @@ export default function GiocoRuota() {
         <p className="scheda nota ruota-attesa">
           {mioPremio
             ? 'Il tuo premio l’hai già vinto. Se la regia ti richiama giri ancora, ma solo per penitenze e punti.'
-            : 'Quando la regia ti chiama, qui compare la leva. Tienila d’occhio.'}
+            : 'Quando la regia ti chiama, qui compare la leva.'}
         </p>
       )}
 

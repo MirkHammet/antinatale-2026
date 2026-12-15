@@ -165,8 +165,8 @@ export default function Voto() {
       <div className="scelta-palese">
         <span className="etichetta">Il tuo voto è</span>
         <div className="interruttore" role="group" aria-label="Voto palese o segreto">
-          <button className={!palese ? 'attivo' : ''} aria-pressed={!palese} onClick={() => impostaPalese(false)}>🤫 Segreto</button>
-          <button className={palese ? 'attivo' : ''} aria-pressed={palese} onClick={() => impostaPalese(true)}>📢 Palese</button>
+          <button className={!palese ? 'attivo' : ''} aria-pressed={!palese} onClick={() => impostaPalese(false)}>Segreto</button>
+          <button className={palese ? 'attivo' : ''} aria-pressed={palese} onClick={() => impostaPalese(true)}>Palese</button>
         </div>
         <small>{palese ? 'In classifica tutti vedono cosa hai votato, con la tua faccia.' : 'Conta solo nel totale: nessuno vede cosa hai votato.'}</small>
       </div>
