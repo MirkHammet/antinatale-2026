@@ -10,9 +10,9 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        ospiti: resolve(__dirname, 'index.html'),
-        regia: resolve(__dirname, 'regia.html'),
-        tv: resolve(__dirname, 'tv.html'),
+        ospiti: resolve(import.meta.dirname, 'index.html'),
+        regia: resolve(import.meta.dirname, 'regia.html'),
+        tv: resolve(import.meta.dirname, 'tv.html'),
       },
     },
   },
