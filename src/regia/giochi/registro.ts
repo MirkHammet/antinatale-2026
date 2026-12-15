@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import PannelloPlayer from '../player/PannelloPlayer'
 import PannelloScaletta from '../player/PannelloScaletta'
+import PannelloTombola from '../tombola/PannelloTombola'
 import PannelloQuiz from '../quiz/PannelloQuiz'
 import PannelloRuota from '../ruota/PannelloRuota'
 
@@ -10,6 +11,7 @@ export type PannelloRegia = { id: string; nome: string; Componente: ComponentTyp
 export const PANNELLI_REGIA: PannelloRegia[] = [
   { id: 'player', nome: 'Player', Componente: PannelloPlayer },
   { id: 'scaletta', nome: 'Scaletta', Componente: PannelloScaletta },
+  { id: 'tombola', nome: 'Tombola', Componente: PannelloTombola },
   { id: 'quiz', nome: 'Quiz', Componente: PannelloQuiz },
   { id: 'ruota', nome: 'Ruota della fortuna', Componente: PannelloRuota },
 ]
