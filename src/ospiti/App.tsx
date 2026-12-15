@@ -7,6 +7,7 @@ import Classifica from './pagine/Classifica'
 import Giochi from './pagine/Giochi'
 import Profilo from './pagine/Profilo'
 import { BannerPresenza } from './Presenza'
+import { StrisciaInstalla } from './Installa'
 
 // Navigazione a schede con l'hash (#voto, #classifica...): niente router, niente dipendenze.
 const SCHEDE = [
@@ -48,6 +49,7 @@ export default function App() {
       <Intestazione />
       <main className="contenuto">
         <BannerPresenza />
+        <StrisciaInstalla />
         {scheda === 'live' && <Live />}
         {scheda === 'voto' && <Voto />}
         {scheda === 'classifica' && <Classifica />}

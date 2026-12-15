@@ -4,6 +4,7 @@ import { useSessione } from '../../comune/sessione'
 import { urlFacce } from '../../comune/grafica'
 import { descriviPresenza, useMiaPresenza } from '../../comune/presenze'
 import { ModuloPresenza } from '../Presenza'
+import { TastoInstalla } from '../Installa'
 
 const GRUPPI = ['Prophilax', 'San Culamo', 'Dark Polo Gang'] as const
 
@@ -139,6 +140,7 @@ export default function Profilo() {
           <button type="button" className="secondario" onClick={cambiaPassword}>Cambia</button>
         </div>
       </details>
+      <TastoInstalla />
       <button className="pericolo" onClick={esci}>Esci</button>
     </section>
   )
