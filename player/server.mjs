@@ -105,7 +105,7 @@ async function elencaProiezioni() {
       const est = path.extname(e.name).toLowerCase()
       // macOS può restituire i nomi accentati scomposti (NFD): li normalizzo, APFS li ritrova comunque.
       const percorso = path.relative(CARTELLA, assoluto).split(path.sep).join('/').normalize('NFC')
-      const nome = e.name.slice(0, e.name.length - est.length).normalize('NFC')
+      const nome = nomePulito(e.name.slice(0, e.name.length - est.length).normalize('NFC'))
       const st = await fsp.stat(assoluto).catch(() => null)
       if (VIDEO_OK.has(est)) voci.push({ percorso, nome, tipo: 'video', byte: st?.size ?? 0 })
       else if (est === '.lnk') voci.push({ percorso, nome, tipo: 'segnaposto', byte: 0 })
@@ -116,15 +116,19 @@ async function elencaProiezioni() {
     }
   }
   await scorri(radice)
-  // Un video convertito nasconde l'originale e il segnaposto con lo stesso nome.
-  const conVideo = new Set(voci.filter((v) => v.tipo === 'video').map((v) => chiaveNome(v.percorso)))
+  // Un video vero nasconde l'originale da convertire e il segnaposto con lo stesso nome.
+  const conVideo = new Set(voci.filter((v) => v.tipo === 'video').map((v) => v.nome.toLowerCase()))
   return voci
-    .filter((v) => v.tipo === 'video' || !conVideo.has(chiaveNome(v.percorso)))
+    .filter((v) => v.tipo === 'video' || !conVideo.has(v.nome.toLowerCase()))
     .sort((a, b) => a.percorso.localeCompare(b.percorso, 'it'))
 }
 
-function chiaveNome(percorso) {
-  return percorso.replace(/\.[^./]+$/, '').toLowerCase()
+// I collegamenti di Windows si chiamano "Film.avi - Shortcut" o "Film.avi - Collegamento": resta "Film".
+function nomePulito(nome) {
+  return nome
+    .replace(/\s*-\s*(shortcut|collegamento|scorciatoia)$/i, '')
+    .replace(/\.(avi|mp4|m4v|mkv|mov|wmv|mpg|mpeg|webm|divx)$/i, '')
+    .trim()
 }
 
 // Converte in MP4 H.264/AAC i video che il browser non legge (gli AVI dei film Ceppaflex), uno alla volta.
