@@ -1,6 +1,7 @@
 import { SchermoAccesso, useSessione } from '../comune/sessione'
 import PannelloVoto from './PannelloVoto'
 import PuntiManuali from './PuntiManuali'
+import { PANNELLI_REGIA } from './giochi/registro'
 
 // App di regia: separata dall'app ospiti, accessibile solo ai profili staff.
 // I sotto task aggiungono qui i loro pannelli (player, tombola, quiz, ruota).
@@ -27,6 +28,7 @@ export default function App() {
       <div className="pannelli">
         <PannelloVoto />
         <PuntiManuali />
+        {PANNELLI_REGIA.map((p) => <p.Componente key={p.id} />)}
       </div>
     </div>
   )
