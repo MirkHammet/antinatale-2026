@@ -20,7 +20,8 @@ export type StatoRuota = {
 }
 
 // Stato completo della ruota, seguito in Realtime. Lo usano telefono, regia e TV.
-export function useRuota(): StatoRuota {
+// ritardoMs allunga l'animazione su questo dispositivo: il telefono svela l'esito dopo la TV.
+export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoRuota {
   const [spicchi, setSpicchi] = useState<Spicchio[]>([])
   const [turno, setTurno] = useState<Turno | null>(null)
   const [giriTurno, setGiriTurno] = useState<Giro[]>([])
@@ -76,8 +77,27 @@ export function useRuota(): StatoRuota {
   function avviaAnimazione() {
     setAnimazione(true)
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setAnimazione(false), DURATA_GIRO_MS)
+    timer.current = window.setTimeout(() => setAnimazione(false), DURATA_GIRO_MS + ritardoMs)
   }
+
+  // Il giro nuovo arriva già nell'evento Realtime: la ruota parte subito, senza aspettare di ricaricare tutto.
+  useEffect(() => {
+    const canale = supabase
+      .channel(`ruota-giri-${Math.random().toString(36).slice(2)}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ruota_giri' }, (p) => {
+        const g = p.new as Giro
+        if (!visti.current || visti.current.has(g.id)) return
+        visti.current.add(g.id)
+        setGiriTurno((prima) =>
+          prima.length && prima[0].turno_id === g.turno_id ? [...prima.filter((x) => x.id !== g.id), g] : [g])
+        avviaAnimazione()
+      })
+      .subscribe()
+    return () => {
+      supabase.removeChannel(canale)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
   useRicaricaSu(['ruota_turni', 'ruota_giri', 'ruota_premi'], carica)
