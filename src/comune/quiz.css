@@ -1,0 +1,52 @@
+/* Quiz: condiviso tra telefono, regia e TV */
+.quiz-testa { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.quiz-conto { font-family: 'Anton', Impact, sans-serif; font-size: 2rem; min-width: 56px; text-align: center; border-radius: 12px; border: 2px solid #000; background: var(--notte-3); padding: 0 8px; }
+.quiz-conto.urgente { background: var(--rosso); }
+.quiz-domanda { white-space: pre-line; font-size: 1.25rem; font-weight: 700; line-height: 1.4; margin: 8px 0 14px; text-align: center; }
+.quiz-domanda.piccola { font-size: 1rem; text-align: left; }
+.quiz-opzioni { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.quiz-opzione { width: 100%; min-height: 72px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 1.15rem; color: #fff; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.quiz-opzione.o0 { background: #c0392b; }
+.quiz-opzione.o1 { background: #2471a3; }
+.quiz-opzione.o2 { background: #b7950b; }
+.quiz-opzione.o3 { background: #1e8449; }
+.quiz-opzione.scelta { outline: 4px solid var(--oro); opacity: 1; }
+.lettera { font-family: 'Anton', Impact, sans-serif; font-size: 1.4rem; width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, 0.35); }
+.quiz-opzioni.esito li { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; border: 2px solid #000; background: var(--notte-2); opacity: 0.6; }
+.quiz-opzioni.esito li.giusta { background: #1e8449; opacity: 1; box-shadow: 0 0 0 3px var(--oro); }
+.quiz-opzioni.esito li.sbagliata { background: var(--rosso); opacity: 1; }
+.quiz-attesa { display: grid; gap: 8px; text-align: center; }
+.quiz-scelta { font-size: 1.3rem; font-weight: 700; margin: 0; }
+.quiz-tempi { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; }
+.quiz-tempi li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+
+/* TV a schermo intero (1920x1080 circa) */
+.tv-quiz { position: relative; z-index: 1; min-height: 100vh; padding: 3vh 4vw; display: grid; align-content: start; gap: 2.5vh; }
+.tv-quiz > .titolo-bangers { font-size: 9vw; margin-top: 18vh; }
+.tv-quiz-testa { display: flex; align-items: center; gap: 2vw; }
+.tv-quiz-testa .titolo-bangers.piccolo { font-size: 4vw; }
+.tv-quiz-tipo { font-size: 2.6vw; color: var(--giallo); flex: 1; }
+.quiz-conto.tv { font-size: 5vw; min-width: 9vw; }
+.tv-quiz-barra { height: 1.4vh; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; }
+.tv-quiz-barra > div { height: 100%; background: var(--fuoco); transition: width 0.25s linear; }
+.tv-quiz-domanda { font-size: 4vw; text-align: center; margin: 1vh 0; white-space: pre-line; }
+.tv-quiz-domanda.verso { font-family: 'Anton', Impact, sans-serif; font-size: 3.2vw; line-height: 1.3; }
+.tv-quiz-opzioni { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 2vw; }
+.tv-quiz-opzioni li { display: flex; align-items: center; gap: 1.5vw; padding: 2.4vh 1.5vw; border-radius: 18px; border: 3px solid #000; font-size: 2.4vw; font-weight: 800; color: #fff; transition: opacity 0.4s, transform 0.4s; }
+.tv-quiz-opzioni li .lettera { width: 4.5vw; height: 4.5vw; font-size: 2.6vw; }
+.tv-quiz-opzioni li .testo { flex: 1; }
+.tv-quiz-opzioni li .quanti { font-family: 'Anton', Impact, sans-serif; font-size: 2.6vw; }
+.tv-quiz-opzioni li.o0 { background: #c0392b; }
+.tv-quiz-opzioni li.o1 { background: #2471a3; }
+.tv-quiz-opzioni li.o2 { background: #b7950b; }
+.tv-quiz-opzioni li.o3 { background: #1e8449; }
+.tv-quiz-opzioni li.spenta { opacity: 0.3; }
+.tv-quiz-opzioni li.giusta { transform: scale(1.04); box-shadow: 0 0 0 6px var(--oro), 0 0 40px rgba(245, 197, 66, 0.7); }
+.tv-quiz-sotto { text-align: center; font-size: 2.2vw; color: var(--testo-tenue); }
+.tv-quiz-risultati { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; }
+.tv-quiz-risultati h2 { font-weight: 400; font-size: 2.6vw; color: var(--giallo); margin: 0 0 1vh; }
+.tv-quiz-risultati ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8vh; }
+.tv-quiz-risultati li { display: flex; justify-content: space-between; font-size: 2vw; font-weight: 700; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 0.5vh; }
+.domanda-titolo { font-size: 0.75em; font-weight: 400; margin-bottom: 0.3em; }
+.domanda-verso { white-space: pre-line; }
+.quiz-domanda.piccola .domanda-titolo { text-align: left; }

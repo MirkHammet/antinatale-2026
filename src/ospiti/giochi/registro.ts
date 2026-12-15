@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import Quiz from './quiz/Quiz'
 import GiocoRuota from './ruota/GiocoRuota'
 
 // Registro dei giochi lato ospite. Ogni sotto task aggiunge UNA riga con il suo gioco
@@ -6,6 +7,6 @@ import GiocoRuota from './ruota/GiocoRuota'
 export type GiocoOspite = { id: 'tombola' | 'quiz' | 'ruota'; nome: string; Componente: ComponentType }
 
 export const GIOCHI_OSPITE: GiocoOspite[] = [
-  // { id: 'tombola', nome: 'Tombola', Componente: Tombola },
+  { id: 'quiz', nome: 'Quiz', Componente: Quiz },
   { id: 'ruota', nome: 'Ruota', Componente: GiocoRuota },
 ]
