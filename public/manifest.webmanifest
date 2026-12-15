@@ -1,9 +1,21 @@
 {
+  "id": "./",
   "name": "Antinatale 2026",
   "short_name": "Antinatale",
+  "description": "Voto della setlist, testi live e giochi dell'Antinatale 2026.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b1a3a",
   "theme_color": "#0b1a3a",
-  "icons": [{ "src": "icona.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [
+    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://mirkhammet.github.io/antinatale-2026/manifest.webmanifest" }
+  ]
 }

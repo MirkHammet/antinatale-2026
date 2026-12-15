@@ -129,3 +129,16 @@ h2.sezione { font-family: 'Anton', Impact, sans-serif; letter-spacing: 1px; font
 .votante .nome small { color: var(--testo-tenue); font-weight: 400; font-size: 0.78rem; }
 .votante .valore { font-family: 'Anton', Impact, sans-serif; color: var(--oro); min-width: 28px; text-align: right; }
 .votante.segreti { grid-template-columns: 36px 1fr auto; }
+
+/* Installazione dell'app */
+.icona-app { display: inline-block; width: 34px; height: 34px; flex: none; border-radius: 9px; border: 2px solid #000; background: url('/icona-192.png') center / cover; vertical-align: middle; }
+.striscia-installa {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 8px 8px 8px 10px;
+  border-radius: 12px; border: 2px solid #000; background: #050d20; box-shadow: 0 0 0 2px var(--notte-3);
+}
+.striscia-installa .testo { flex: 1; font-weight: 600; font-size: 0.9rem; line-height: 1.2; }
+.primario.piccolo { font-size: 1rem; padding: 8px 14px; }
+.chiudi-striscia { width: 34px; height: 34px; padding: 0; flex: none; border-radius: 50%; background: transparent; border: 0; color: var(--testo-tenue); font-size: 1rem; }
+.tasto-installa { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.passi-installa { display: grid; gap: 12px; margin: 6px 0; padding-left: 22px; font-size: 1.05rem; line-height: 1.35; }
+.passi-installa .simbolo { display: inline-block; padding: 0 6px; border: 1.5px solid currentColor; border-radius: 5px; font-size: 0.9rem; }
