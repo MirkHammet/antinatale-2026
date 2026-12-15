@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../comune/supabase'
 import { useSessione } from '../../comune/sessione'
 import { urlFacce } from '../../comune/grafica'
+import { descriviPresenza, useMiaPresenza } from '../../comune/presenze'
+import { ModuloPresenza } from '../Presenza'
 
 const GRUPPI = ['Prophilax', 'San Culamo', 'Dark Polo Gang'] as const
 
@@ -25,6 +27,8 @@ export default function Profilo() {
   const [nuovaPassword, setNuovaPassword] = useState('')
   const [messaggio, setMessaggio] = useState<{ ok: boolean; testo: string } | null>(null)
   const [attesa, setAttesa] = useState(false)
+  const [moduloPresenza, setModuloPresenza] = useState(false)
+  const { caricata: presenzaCaricata, presenza } = useMiaPresenza(profilo?.id)
 
   useEffect(() => {
     if (profilo?.foto_path) urlFacce([profilo.foto_path]).then((m) => setFoto(m[profilo.foto_path!] ?? null))
@@ -83,6 +87,19 @@ export default function Profilo() {
     <section className="modulo">
       <h2 className="sezione">Ciao {profilo.nome}</h2>
       {incompleto && <p className="marker">Completa il profilo: la regia ti giudicherà.</p>}
+
+      {presenzaCaricata && (
+        <div className="riepilogo-presenza">
+          <div>
+            <strong>La tua presenza anale</strong>
+            <span>{presenza ? descriviPresenza(presenza) : 'Non hai ancora risposto'}</span>
+          </div>
+          <button type="button" className={presenza ? 'secondario' : 'primario'} onClick={() => setModuloPresenza(true)}>
+            {presenza ? 'Cambia' : 'Rispondi'}
+          </button>
+        </div>
+      )}
+      {moduloPresenza && <ModuloPresenza chiudi={() => setModuloPresenza(false)} />}
 
       <div className="faccia">{foto ? <img src={foto} alt="La tua faccia" className="faccia" /> : '🤡'}</div>
       <label className="secondario" style={{ textAlign: 'center', padding: 12, borderRadius: 10, border: '2px solid #000', cursor: 'pointer' }}>

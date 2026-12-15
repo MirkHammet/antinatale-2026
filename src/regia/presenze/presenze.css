@@ -1,0 +1,17 @@
+.presenze-numeri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.presenze-numeri .numero { display: grid; justify-items: center; padding: 10px 6px; border-radius: 12px; border: 2px solid #000; font-weight: 600; text-align: center; }
+.presenze-numeri .numero strong { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 2.2rem; line-height: 1; }
+.presenze-numeri .si { background: var(--oro); color: #111; }
+.presenze-numeri .no { background: var(--rosso); color: #fff; }
+.presenze-numeri .attesa { background: var(--notte-3); }
+.presenze-colonne { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.presenze-colonne h3 { font-family: 'Anton', Impact, sans-serif; font-weight: 400; letter-spacing: 0.5px; margin: 0 0 6px; color: var(--giallo); }
+.conteggi { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.conteggi li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); }
+.conteggi strong { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 1.2rem; color: var(--oro); }
+.tabella-presenze { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.tabella-presenze th { text-align: left; color: var(--testo-tenue); font-weight: 600; padding: 6px; border-bottom: 2px solid #000; }
+.tabella-presenze td { padding: 8px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); vertical-align: top; }
+.tabella-presenze td small { color: var(--testo-tenue); }
+.tabella-presenze tr.no td { color: #ff9a96; }
+.tabella-presenze tr.attesa td { color: var(--testo-tenue); font-style: italic; }
