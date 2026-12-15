@@ -137,7 +137,6 @@ function ClassificaGenerale() {
   return (
     <div>
       <h2 className="sezione">Classifica dell'Analità</h2>
-      <p className="nota">Punti di tombola, quiz, ruota e sfide della serata. I primi 3 vincono i premi.</p>
       {righe.map((r, i) => {
         const foto = r.foto_path ? facce[r.foto_path] : undefined
         return (

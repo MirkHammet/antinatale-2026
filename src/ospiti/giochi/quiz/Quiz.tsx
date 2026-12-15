@@ -17,7 +17,7 @@ export default function Quiz() {
 
   return (
     <div className="quiz">
-      {!round && <p className="vuoto marker">Il quiz non è ancora partito. Tieni il telefono in mano e le orecchie aperte.</p>}
+      {!round && <p className="vuoto marker">Il quiz non è ancora partito. Tieni il telefono in mano e le chiappe aperte.</p>}
 
       {round?.stato === 'aperto' && !mia && <Domanda round={round} />}
 

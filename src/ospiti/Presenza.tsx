@@ -13,7 +13,7 @@ export function BannerPresenza() {
     <>
       <button className="banner-presenza" onClick={() => setAperto(true)}>
         <span className="banner-titolo">Confsperma la tua presenza anale</span>
-        <span className="banner-testo">Confsperma subito, sarà preso sold-out! Dicce quando arivi e che cazzo te bevi cosi mannamo Sirvano a fa la spesa.</span>
+        <span className="banner-testo">Dicce se vieni, quando arivi e che te bevi, così mannamo Sirvano a fa la spesa.</span>
         <span className="banner-azione">Rispondi ora porcodio</span>
       </button>
       {aperto && <ModuloPresenza chiudi={() => setAperto(false)} />}
