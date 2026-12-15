@@ -108,3 +108,24 @@ h2.sezione { font-family: 'Anton', Impact, sans-serif; letter-spacing: 1px; font
 .riepilogo-presenza > div { display: grid; gap: 2px; }
 .riepilogo-presenza span { color: var(--testo-tenue); font-size: 0.9rem; }
 .riepilogo-presenza button { padding: 10px 14px; white-space: nowrap; }
+
+/* Voto palese o segreto */
+.scelta-palese { display: grid; gap: 6px; justify-items: center; text-align: center; margin: 0 0 12px; }
+.scelta-palese .etichetta { font-family: 'Anton', Impact, sans-serif; letter-spacing: 0.5px; font-size: 1.05rem; }
+.scelta-palese small { color: var(--testo-tenue); font-size: 0.8rem; }
+.interruttore { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 360px; border: 2px solid #000; border-radius: 12px; overflow: hidden; }
+.interruttore button { border: 0; border-radius: 0; padding: 10px 8px; background: var(--notte-2); color: #fff; }
+.interruttore button + button { border-left: 2px solid #000; }
+.interruttore button.attivo { background: var(--oro); color: #111; }
+
+/* Dettaglio dei votanti in classifica */
+.riga-tocco { width: 100%; text-align: left; background: transparent; color: inherit; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); border-radius: 0; font-weight: 400; }
+.riga-tocco .titolo { font-weight: 700; }
+.blocco-brano.aperto .riga-tocco { background: rgba(255, 255, 255, 0.06); }
+.dettaglio-voti { display: grid; gap: 6px; padding: 8px 10px 12px 44px; background: rgba(255, 255, 255, 0.04); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.votante { display: grid; grid-template-columns: 36px 1fr auto auto; gap: 8px; align-items: center; }
+.votante .faccina { width: 36px; height: 36px; }
+.votante .nome { display: grid; font-weight: 600; }
+.votante .nome small { color: var(--testo-tenue); font-weight: 400; font-size: 0.78rem; }
+.votante .valore { font-family: 'Anton', Impact, sans-serif; color: var(--oro); min-width: 28px; text-align: right; }
+.votante.segreti { grid-template-columns: 36px 1fr auto; }

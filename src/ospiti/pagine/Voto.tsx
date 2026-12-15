@@ -29,8 +29,9 @@ const TIPO_DI: Record<Peso, TipoPreservativo> = { 1: 'bianco', 3: 'argento', 5: 
 let braniInMemoria: BranoVoto[] | null = null
 
 export default function Voto() {
-  const { profilo } = useSessione()
+  const { profilo, ricaricaProfilo } = useSessione()
   const serata = useSerata()
+  const [palese, setPalese] = useState(profilo?.voto_palese ?? false)
   const [brani, setBrani] = useState<BranoVoto[]>(braniInMemoria ?? [])
   const [voti, setVoti] = useState<Record<string, Peso>>({})
   const [filtro, setFiltro] = useState<(typeof GRUPPI)[number]>('Tutti')
@@ -136,6 +137,16 @@ export default function Voto() {
     cambia({ [branoId]: peso })
   }
 
+  async function impostaPalese(valore: boolean) {
+    if (valore === palese) return
+    setPalese(valore)
+    const { error } = await supabase.from('profili').update({ voto_palese: valore }).eq('id', profilo!.id)
+    if (error) {
+      setPalese(!valore)
+      setAvviso('Scelta non salvata, riprova')
+    } else ricaricaProfilo()
+  }
+
   const chiude = serata ? new Date(serata.voto_chiude_il) : null
 
   return (
@@ -143,13 +154,21 @@ export default function Voto() {
       <h2 className="sezione">Vota la setlist</h2>
       <p className="chiusura">
         {aperto && chiude
-          ? `Si vota fino a ${chiude.toLocaleString('it-IT', { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })}. Il voto è segreto.`
+          ? `Si vota fino a ${chiude.toLocaleString('it-IT', { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })}.`
           : 'Il voto è chiuso: la scaletta è decisa.'}
       </p>
       <div className="contatori">
         <Contatore tipo="oro" usati={conta.oro} totale={1} etichetta="oro, vale 5" />
         <Contatore tipo="argento" usati={conta.argento} totale={3} etichetta="argento, vale 3" />
         <Contatore tipo="bianco" usati={conta.base} totale={null} etichetta="normali, vale 1" />
+      </div>
+      <div className="scelta-palese">
+        <span className="etichetta">Il tuo voto è</span>
+        <div className="interruttore" role="group" aria-label="Voto palese o segreto">
+          <button className={!palese ? 'attivo' : ''} aria-pressed={!palese} onClick={() => impostaPalese(false)}>🤫 Segreto</button>
+          <button className={palese ? 'attivo' : ''} aria-pressed={palese} onClick={() => impostaPalese(true)}>📢 Palese</button>
+        </div>
+        <small>{palese ? 'In classifica tutti vedono cosa hai votato, con la tua faccia.' : 'Conta solo nel totale: nessuno vede cosa hai votato.'}</small>
       </div>
       <div className="filtri">
         <input placeholder="Cerca un titolo" value={cerca} onChange={(e) => setCerca(e.target.value)} />
