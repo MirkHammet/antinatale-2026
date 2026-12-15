@@ -1,0 +1,17 @@
+.ruota-ospite { display: grid; gap: 12px; }
+.ruota-turno { display: grid; gap: 6px; text-align: center; }
+.ruota-tocca { font-size: 2.2rem; color: var(--oro); margin: 0; letter-spacing: 2px; }
+.ruota-attesa { text-align: center; }
+.ruota-guarda { font-size: 1.4rem; }
+.leva { touch-action: none; user-select: none; -webkit-user-select: none; display: grid; justify-items: center; }
+.leva svg { width: 100%; max-width: 380px; max-height: 42dvh; height: auto; }
+.leva.spenta { opacity: 0.45; filter: grayscale(0.6); }
+.leva-freccia { font-size: 64px; fill: var(--giallo); }
+.leva.spenta .leva-freccia { display: none; }
+.ruota-esito { display: grid; gap: 4px; animation: esito-entra 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.ruota-esito-titolo { font-size: 2.4rem; text-align: left; margin: 0; }
+.ruota-esito-dettaglio { font-size: 1.15rem; font-weight: 700; }
+.ruota-esito.esito-premio { background: var(--oro); color: #111; }
+.ruota-esito.esito-premio .nota { color: #333; }
+.ruota-esito.esito-penitenza { background: var(--rosso); }
+@keyframes esito-entra { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
