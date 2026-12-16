@@ -42,7 +42,9 @@
   width: 64px; height: 64px; flex: none; border-radius: 50%; border: 3px solid #ffd400; overflow: hidden; background: #22305e;
   display: grid; place-items: center; text-align: center; font-family: 'Permanent Marker', cursive; font-size: 10px; line-height: 1.1; color: #9fb0e8;
 }
-.bc-foto img { width: 100%; height: 100%; object-fit: cover; }
+/* foto ancorata ai bordi del cerchio: dentro una griglia l'altezza 100% non è affidabile e la foto usciva decentrata */
+.bc-foto { position: relative; }
+.bc-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .bc-nome { font-family: 'Bangers', Impact, sans-serif; font-size: 30px; letter-spacing: 1px; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
 .bc-soprannome { font-family: 'Permanent Marker', cursive; font-size: 14px; color: #ffd400; }
 .bc-riga { margin: 0 12px; border-top: 2px dashed #e6b43e; }
