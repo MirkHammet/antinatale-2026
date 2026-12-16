@@ -1,0 +1,95 @@
+/* ------------------------------------------------ ingresso */
+.ingresso { min-width: 0; }
+.ingresso-testa { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ingresso-testa .sezione { flex: 1; }
+.ingresso-conta { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 1.3rem; color: var(--oro); }
+.ingresso > .primario, .ingresso > .pericolo { min-height: 64px; font-size: 1.2rem; }
+.ingresso-video { width: 100%; max-height: 50vh; object-fit: cover; border-radius: 12px; border: 2px solid #000; background: #000; }
+.ingresso-esito { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 3px solid #000; }
+.ingresso-esito > div:nth-child(2) { flex: 1; display: grid; gap: 2px; }
+.ingresso-esito.valido { background: #1e9e3e; }
+.ingresso-esito.gia_entrato { background: #e08a00; }
+.ingresso-esito.sconosciuto { background: var(--rosso); justify-content: space-between; }
+.esito-titolo { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 1.5rem; letter-spacing: 1px; }
+.esito-nome { font-family: 'Bangers', Impact, sans-serif; font-size: 1.8rem; letter-spacing: 1px; }
+.esito-faccia { width: 84px; height: 84px; flex: none; border-radius: 50%; overflow: hidden; border: 3px solid #fff; display: grid; place-items: center; font-size: 2.6rem; background: var(--notte-2); }
+.esito-faccia img { width: 100%; height: 100%; object-fit: cover; }
+.tabella-ingresso { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.tabella-ingresso th { text-align: left; color: var(--testo-tenue); font-weight: 600; padding: 6px; border-bottom: 2px solid #000; }
+.tabella-ingresso td { padding: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); vertical-align: middle; }
+.tabella-ingresso td small { color: var(--testo-tenue); }
+.tabella-ingresso tr.dentro td:first-child { color: var(--oro); font-weight: 700; }
+.tabella-ingresso button { padding: 6px 10px; font-size: 0.8rem; }
+@media (max-width: 600px) {
+  .tabella-ingresso { font-size: 0.82rem; }
+  .tabella-ingresso td small { display: none; }
+  .esito-titolo { font-size: 1.2rem; }
+}
+
+/* ------------------------------------------------ stampa dei biglietti fisici */
+.stampa-biglietti { position: fixed; inset: 0; z-index: 30; overflow: auto; background: #555; padding: 12px; }
+.stampa-comandi { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--notte); border: 2px solid #000; border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; }
+.stampa-comandi span { flex: 1; color: var(--testo-tenue); font-size: 0.9rem; }
+.stampa-foglio {
+  width: 210mm; height: 297mm; margin: 0 auto 12px; background: #fff; padding: 15mm 5mm;
+  display: flex; flex-direction: column; align-items: center; gap: 12mm;
+}
+.bf-taglio { width: 200mm; height: 75mm; flex: none; overflow: hidden; border-radius: 3mm; }
+/* disegnato a 1181 × 443 px (come la bozza) e ridotto a 200 × 75 mm */
+.bf { position: relative; width: 1181px; height: 443px; transform: scale(0.64006); transform-origin: 0 0; color: #fff; font-family: 'Anton', Impact, sans-serif; }
+.bf, .bf * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.bf-corpo {
+  position: absolute; left: 0; top: 0; width: 886px; height: 443px; overflow: hidden;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.4) 1.3px, transparent 1.9px) 0 0 / 47px 53px,
+    radial-gradient(ellipse 70% 90% at 30% 40%, #30488a, #0e1740 60%, #040719);
+}
+.bf-tagliando {
+  position: absolute; left: 886px; top: 0; width: 295px; height: 443px; border-left: 4px dashed #e6b43e;
+  background: radial-gradient(ellipse 90% 70% at 50% 40%, #24387a, #0b1336 70%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.bf-mascotte { position: absolute; left: -40px; top: -10px; width: 420px; opacity: 0.6; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, #000 55%, transparent 100%); }
+.bf-logo { position: absolute; left: 30px; top: 16px; width: 290px; filter: drop-shadow(0 0 14px #ff3a00); }
+.bf-titolo {
+  position: absolute; left: 20px; top: 118px; width: 360px; text-align: center; transform: rotate(-5deg);
+  font-family: 'Bangers', Impact, sans-serif; font-style: italic; font-size: 74px; line-height: 0.86; letter-spacing: 2px;
+  -webkit-text-stroke: 6px #000; paint-order: stroke fill; text-shadow: 4px 5px 0 #c4000c;
+}
+.bf-titolo small { display: block; font-size: 60px; letter-spacing: 12px; }
+.bf-timbro { position: absolute; left: 22px; top: 300px; transform: rotate(-8deg); font-family: 'Bangers', Impact, sans-serif; font-size: 28px; color: #e8141c; border: 4px solid #e8141c; padding: 0 10px; background: rgba(255, 255, 255, 0.92); }
+.bf-guest { position: absolute; left: 190px; top: 345px; transform: rotate(-4deg); text-align: center; line-height: 0.95; font-family: 'Bangers', Impact, sans-serif; font-size: 22px; color: #ffd400; -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
+.bf-guest b { display: block; font-weight: 400; font-size: 28px; color: #fff; }
+.bf-angelo { position: absolute; width: 72px; left: 318px; top: 255px; transform: rotate(10deg) scaleX(-1); }
+.bf-destra { position: absolute; left: 400px; top: 24px; width: 462px; }
+.bf-chi { display: flex; gap: 16px; align-items: center; }
+.bf-foto { width: 96px; height: 96px; flex: none; border-radius: 50%; overflow: hidden; border: 4px solid #ffd400; background: #22305e; display: grid; place-items: center; text-align: center; font-family: 'Permanent Marker', cursive; font-size: 13px; line-height: 1.1; color: #9fb0e8; }
+.bf-foto img { width: 100%; height: 100%; object-fit: cover; }
+.bf-et { font-size: 12px; letter-spacing: 3px; color: #9fb0e8; }
+.bf-nome { font-family: 'Bangers', Impact, sans-serif; font-size: 44px; letter-spacing: 1px; line-height: 1; text-transform: uppercase; }
+.bf-soprannome { font-family: 'Permanent Marker', cursive; font-size: 17px; color: #ffd400; }
+.bf-griglia { display: grid; grid-template-columns: 1.55fr 0.6fr 1.35fr; margin-top: 14px; border-top: 2px dashed #e6b43e; border-bottom: 2px dashed #e6b43e; }
+.bf-campo { padding: 5px 4px; text-align: center; overflow: hidden; }
+.bf-campo i { display: block; font-style: normal; font-size: 11px; letter-spacing: 3px; color: #9fb0e8; }
+.bf-campo b { font-weight: 400; font-size: 22px; letter-spacing: 1px; white-space: nowrap; }
+.bf-campo.largo { grid-column: span 3; border-top: 1px solid rgba(230, 180, 62, 0.35); }
+/* oro pieno: il testo sfumato (background-clip) in stampa lascia un riquadro attorno */
+.bf-oro { color: #f2c14e; }
+.bf-piede { position: absolute; left: 400px; width: 462px; bottom: 16px; text-align: center; font-family: 'Permanent Marker', cursive; font-size: 15px; color: #ffd400; }
+.bf-tagliando-titolo { font-family: 'Bangers', Impact, sans-serif; font-size: 24px; letter-spacing: 2px; color: #ffd400; }
+.bf-qr { width: 170px; height: 170px; margin: 10px 0 8px; background: #fff; border-radius: 10px; padding: 7px; }
+.bf-qr svg { display: block; width: 100%; height: 100%; }
+.bf-numero { font-size: 46px; letter-spacing: 2px; line-height: 1; }
+.bf-codice { font-size: 15px; letter-spacing: 3px; color: #9fb0e8; }
+.bf-tagliando-nome { font-family: 'Bangers', Impact, sans-serif; font-size: 24px; margin-top: 4px; text-transform: uppercase; }
+.bf-tagliando-posto { font-size: 13px; letter-spacing: 2px; color: #e6b43e; }
+
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body { background: #fff !important; }
+  body > :not(.stampa-biglietti) { display: none !important; }
+  .stampa-biglietti { position: static; overflow: visible; background: #fff; padding: 0; }
+  .stampa-comandi { display: none; }
+  .stampa-foglio { margin: 0; break-after: page; }
+  .stampa-foglio:last-child { break-after: auto; }
+}

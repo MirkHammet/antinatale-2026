@@ -1,0 +1,68 @@
+/* Biglietto digitale: foglio a schermo intero, la carta è scalata per stare in una schermata. */
+.foglio-biglietto {
+  position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+  background: #040719; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.biglietto-barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; }
+.biglietto-barra button { background: none; border: 0; color: var(--oro); font-family: 'Anton', Impact, sans-serif; font-size: 1.05rem; letter-spacing: 1px; padding: 8px 4px; }
+.biglietto-barra .biglietto-salva { background: var(--notte-3); border: 2px solid #000; border-radius: 10px; color: #fff; padding: 8px 12px; font-size: 0.95rem; }
+.biglietto-area { flex: 1; min-height: 0; display: grid; place-items: center; padding: 4px 10px 12px; }
+.biglietto-vuoto { max-width: 340px; text-align: center; }
+.biglietto-scala { position: relative; }
+
+.biglietto-carta {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden;
+  border-radius: 18px; border: 3px solid #e6b43e; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.35) 1.2px, transparent 1.8px) 0 0 / 41px 47px,
+    radial-gradient(ellipse 90% 60% at 50% 45%, #30488a, #0e1740 60%, #060b26);
+  color: #fff; font-family: 'Anton', Impact, sans-serif;
+}
+.bc-sfondo {
+  position: absolute; left: -80px; top: 190px; width: 510px; opacity: 0.42; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 50%, transparent 100%);
+}
+.bc-dentro { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+.bc-testa { position: relative; height: 126px; flex: none; }
+.bc-logo { position: absolute; left: 96px; top: 6px; width: 168px; filter: drop-shadow(0 0 10px #ff3a00); }
+.bc-titolo {
+  position: absolute; left: 0; right: 0; top: 54px; text-align: center; transform: rotate(-4deg);
+  font-family: 'Bangers', Impact, sans-serif; font-style: italic; font-size: 46px; line-height: 0.86; letter-spacing: 2px;
+  -webkit-text-stroke: 5px #000; paint-order: stroke fill; text-shadow: 3px 4px 0 #c4000c;
+}
+.bc-titolo small { display: block; font-size: 36px; letter-spacing: 8px; }
+.bc-timbro {
+  position: absolute; left: 10px; top: 90px; transform: rotate(-10deg); font-family: 'Bangers', Impact, sans-serif;
+  font-size: 16px; color: #e8141c; border: 3px solid #e8141c; padding: 0 6px; background: rgba(255, 255, 255, 0.92);
+}
+.bc-angelo { position: absolute; width: 50px; right: 12px; top: 76px; transform: rotate(12deg) scaleX(-1); }
+.bc-chi { display: flex; gap: 12px; align-items: center; padding: 0 16px; }
+.bc-foto {
+  width: 64px; height: 64px; flex: none; border-radius: 50%; border: 3px solid #ffd400; overflow: hidden; background: #22305e;
+  display: grid; place-items: center; text-align: center; font-family: 'Permanent Marker', cursive; font-size: 10px; line-height: 1.1; color: #9fb0e8;
+}
+.bc-foto img { width: 100%; height: 100%; object-fit: cover; }
+.bc-nome { font-family: 'Bangers', Impact, sans-serif; font-size: 30px; letter-spacing: 1px; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+.bc-soprannome { font-family: 'Permanent Marker', cursive; font-size: 14px; color: #ffd400; }
+.bc-riga { margin: 0 12px; border-top: 2px dashed #e6b43e; }
+.bc-campo { text-align: center; padding: 3px 2px; }
+.bc-campo i { display: block; font-style: normal; font-size: 10px; letter-spacing: 2px; color: #9fb0e8; }
+.bc-campo b { font-weight: 400; font-size: 17px; letter-spacing: 1px; line-height: 1.15; }
+.bc-campo.grande b { font-size: 22px; letter-spacing: 2px; }
+.bc-oro { background: linear-gradient(#fff6c0, #e6b43e 50%, #ffe28a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bc-centro { display: grid; grid-template-columns: 1fr 150px 1fr; align-items: center; margin: 0 8px; }
+.bc-colonna { display: flex; flex-direction: column; gap: 4px; }
+.bc-qr { width: 150px; height: 150px; background: #fff; border-radius: 10px; padding: 6px; }
+.bc-qr svg { display: block; width: 100%; height: 100%; }
+.bc-codice { text-align: center; font-size: 12px; letter-spacing: 3px; color: #9fb0e8; }
+.bc-due { display: grid; grid-template-columns: 1fr 1fr; margin: 0 12px; }
+.bc-due .bc-campo b { font-size: 15px; }
+.bc-piede {
+  margin: 0 12px; padding: 6px 4px 10px; border-top: 2px dashed #e6b43e; text-align: center;
+  font-family: 'Permanent Marker', cursive; font-size: 13px; color: #ffd400;
+}
+.bc-piede span { color: #dfe6ff; }
+
+/* Tasto nel profilo */
+.tasto-biglietto { display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Bangers', Impact, sans-serif; font-size: 1.4rem; letter-spacing: 1px; }
