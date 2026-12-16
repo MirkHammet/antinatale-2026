@@ -134,15 +134,15 @@ export default function Profilo() {
           <input type="number" min={0} max={120} inputMode="numeric" value={anni} onChange={(e) => setAnni(e.target.value)} />
         </label>
         <label>
+          Perché odi Padre Pio?
+          <textarea rows={2} value={padrePio} onChange={(e) => setPadrePio(e.target.value)} maxLength={200} />
+        </label>
+        <label>
           Artista preferito
           <select value={gruppo} onChange={(e) => setGruppo(e.target.value)}>
             <option value="">Scegli...</option>
             {ARTISTI.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
-        </label>
-        <label>
-          Perché odi Padre Pio?
-          <textarea rows={2} value={padrePio} onChange={(e) => setPadrePio(e.target.value)} maxLength={200} />
         </label>
         <button className="primario" disabled={attesa}>Salva il profilo</button>
       </form>
