@@ -132,7 +132,9 @@ export default function Profilo() {
         </label>
         <label>
           Da quanti anni odi Gesù?
-          <input type="number" min={0} max={120} inputMode="numeric" value={anni} onChange={(e) => setAnni(e.target.value)} />
+          {/* niente tetto: fino a 15 cifre, oltre il telefono non tiene il numero esatto */}
+          <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={15} value={anni}
+            onChange={(e) => setAnni(e.target.value.replace(/\D/g, '').slice(0, 15))} />
         </label>
         <label>
           Perché odi Padre Pio?
