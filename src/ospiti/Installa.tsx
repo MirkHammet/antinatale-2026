@@ -33,13 +33,13 @@ const iscrivi = (a: () => void) => {
   return () => ascoltatori.delete(a)
 }
 
-function inApp(): boolean {
+export function inApp(): boolean {
   return window.matchMedia('(display-mode: standalone)').matches
     || window.matchMedia('(display-mode: fullscreen)').matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true
 }
 
-function sistema(): 'ios' | 'android' | 'altro' {
+export function sistema(): 'ios' | 'android' | 'altro' {
   const ua = navigator.userAgent
   if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios'
   if (/Android/i.test(ua)) return 'android'

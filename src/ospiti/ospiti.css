@@ -153,3 +153,37 @@ h2.sezione { font-family: 'Anton', Impact, sans-serif; letter-spacing: 1px; font
 .tasto-installa { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .passi-installa { display: grid; gap: 12px; margin: 6px 0; padding-left: 22px; font-size: 1.05rem; line-height: 1.35; }
 .passi-installa .simbolo { display: inline-block; padding: 0 6px; border: 1.5px solid currentColor; border-radius: 5px; font-size: 0.9rem; }
+
+/* Fotocamera dentro l'app (faccia brutta del profilo) */
+.fotocamera { position: fixed; inset: 0; z-index: 30; background: radial-gradient(ellipse at 50% 30%, var(--notte-3) 0%, #000 75%); display: grid; grid-template-rows: 1fr auto auto; }
+.fotocamera-vista { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 0; }
+.fotocamera-vista video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.anteprima-faccia {
+  position: relative; width: min(86vw, 62vh); aspect-ratio: 1; border-radius: 50%; object-fit: cover;
+  border: 4px solid #000; box-shadow: 0 0 0 4px var(--oro), 0 0 40px rgba(245, 197, 66, 0.35);
+}
+.fotocamera-vista video.specchio { transform: scaleX(-1); }
+.fotocamera-guida {
+  position: absolute; width: min(86vw, 62vh); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  border: 4px dashed rgba(245, 197, 66, 0.95); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
+}
+.fotocamera-avviso {
+  position: relative; z-index: 1; display: grid; gap: 12px; margin: 16px; padding: 18px; max-width: 520px;
+  max-height: calc(100% - 32px); overflow-y: auto; background: var(--notte-2); color: var(--testo);
+  border: 2px solid #000; box-shadow: 0 0 0 2px var(--oro-scuro); border-radius: var(--raggio); text-align: center;
+}
+.fotocamera-avviso .passi-installa { text-align: left; font-size: 0.98rem; }
+.fotocamera-alternative { display: grid; gap: 8px; }
+.tasto-etichetta { display: block; text-align: center; padding: 12px; border-radius: 10px; border: 2px solid #000; font-weight: 700; cursor: pointer; }
+.fotocamera-comandi {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 12px;
+  padding: 14px 16px 10px; background: var(--notte);
+}
+.fotocamera-comandi > :first-child { justify-self: start; }
+.fotocamera-comandi > :last-child { justify-self: end; }
+.tasto-scatto { width: 78px; height: 78px; padding: 0; border-radius: 50%; background: #fff; border: 6px solid var(--oro); box-shadow: 0 0 0 3px #000; }
+.tasto-scatto:active { transform: scale(0.92); }
+.fotocamera-galleria {
+  display: block; text-align: center; padding: 4px 16px calc(env(safe-area-inset-bottom) + 14px); background: var(--notte);
+  color: var(--testo-tenue); text-decoration: underline; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+}
