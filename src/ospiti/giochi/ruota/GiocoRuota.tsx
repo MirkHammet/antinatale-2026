@@ -32,7 +32,7 @@ export default function GiocoRuota() {
     setInvio(false)
   }
 
-  if (!r.pronto || !profilo) return <p className="vuoto marker">Carico la ruota...</p>
+  if (!r.pronto || !profilo) return <p className="vuoto marker">Carico la Rota...</p>
 
   const turno = r.turno
   const mio = turno?.profilo_id === profilo.id
@@ -48,7 +48,7 @@ export default function GiocoRuota() {
 
   return (
     <div className="ruota-ospite">
-      <h2 className="sezione">Ruota della fortuna</h2>
+      <h2 className="sezione">Rota del Porcoddio</h2>
 
       {esito && ultimo && turno && (
         <div className={`scheda ruota-esito esito-${ultimo.tipo}`} key={ultimo.id}>

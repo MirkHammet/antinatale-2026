@@ -8,7 +8,7 @@ import GiocoRuota from './ruota/GiocoRuota'
 export type GiocoOspite = { id: 'tombola' | 'quiz' | 'ruota'; nome: string; Componente: ComponentType }
 
 export const GIOCHI_OSPITE: GiocoOspite[] = [
-  { id: 'tombola', nome: 'Tombola', Componente: Tombola },
-  { id: 'quiz', nome: 'Quiz', Componente: Quiz },
-  { id: 'ruota', nome: 'Ruota', Componente: GiocoRuota },
+  { id: 'tombola', nome: 'Trombola', Componente: Tombola },
+  { id: 'quiz', nome: 'Squizz', Componente: Quiz },
+  { id: 'ruota', nome: 'Rota del Porcoddio', Componente: GiocoRuota },
 ]

@@ -13,9 +13,9 @@ export type PannelloRegia = { id: string; nome: string; Componente: ComponentTyp
 export const PANNELLI_REGIA: PannelloRegia[] = [
   { id: 'player', nome: 'Player', Componente: PannelloPlayer },
   { id: 'scaletta', nome: 'Scaletta', Componente: PannelloScaletta },
-  { id: 'tombola', nome: 'Tombola', Componente: PannelloTombola },
-  { id: 'quiz', nome: 'Quiz', Componente: PannelloQuiz },
-  { id: 'ruota', nome: 'Ruota della fortuna', Componente: PannelloRuota },
+  { id: 'tombola', nome: 'Trombola', Componente: PannelloTombola },
+  { id: 'quiz', nome: 'Squizz', Componente: PannelloQuiz },
+  { id: 'ruota', nome: 'Rota del Porcoddio', Componente: PannelloRuota },
   { id: 'presenze', nome: 'Presenze', Componente: PannelloPresenze },
   { id: 'ingresso', nome: 'Ingresso', Componente: PannelloIngresso },
 ]

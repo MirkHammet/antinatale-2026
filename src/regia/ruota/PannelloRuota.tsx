@@ -46,11 +46,11 @@ export default function PannelloRuota() {
 
   return (
     <section className="pannello pannello-ruota">
-      <h2 className="sezione">Ruota della fortuna</h2>
+      <h2 className="sezione">Rota del Porcoddio</h2>
 
       <button className={accesa ? 'secondario' : 'primario'}
         onClick={() => esegui(supabase.from('serata').update({ gioco_attivo: accesa ? null : 'ruota' }).eq('id', 1))}>
-        {accesa ? 'Togli la ruota dalla TV' : 'Metti la ruota sulla TV'}
+        {accesa ? 'Togli la Rota dalla TV' : 'Metti la Rota sulla TV'}
       </button>
 
       {inCorso && r.turno ? (
@@ -74,7 +74,7 @@ export default function PannelloRuota() {
             onClick={async () => (await esegui(supabase.rpc('ruota_abilita', { p_profilo: chi }))) && setChi('')}>
             Abilita la leva
           </button>
-          <p className="nota">Abilitare accende anche la ruota sulla TV. Premi rimasti: {rimasti}.</p>
+          <p className="nota">Abilitare accende anche la Rota sulla TV. Premi rimasti: {rimasti}.</p>
         </div>
       )}
 

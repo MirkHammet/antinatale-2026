@@ -8,7 +8,7 @@ export default function MiniPlayer() {
   const avanzamento = stato?.durata_s ? Math.min(1, stato.posizione_s / stato.durata_s) : 0
   let titolo = 'Player spento: doppio clic su "Antinatale Player" sul Mac'
   if (stato) {
-    if (stato.media === 'estratto') titolo = '🎧 Estratto del quiz'
+    if (stato.media === 'estratto') titolo = '🎧 Estratto dello Squizz'
     else if (stato.titolo) titolo = stato.titolo
     else if (stato.pausa_tra_brani_s != null && stato.prossimo) titolo = `Tra ${stato.pausa_tra_brani_s} s: ${stato.prossimo}`
     else titolo = 'In silenzio'

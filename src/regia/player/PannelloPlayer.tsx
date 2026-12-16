@@ -39,7 +39,7 @@ export default function PannelloPlayer() {
         <h2 className="sezione">Player</h2>
         {!stato && <p className="errore">Il player sul Mac non risponde. Doppio clic su “Antinatale Player” (o premi Ricarica TV se è acceso).</p>}
         <div className="ora-in-onda">
-          <strong>{stato?.media === 'estratto' ? '🎧 Estratto del quiz' : stato?.titolo ?? 'Niente in riproduzione'}</strong>
+          <strong>{stato?.media === 'estratto' ? '🎧 Estratto dello Squizz' : stato?.titolo ?? 'Niente in riproduzione'}</strong>
           {stato?.sottotitolo && <small>{stato.sottotitolo}</small>}
           {stato?.prossimo && <small>Poi: {stato.prossimo}{stato.pausa_tra_brani_s != null ? ` (tra ${stato.pausa_tra_brani_s} s)` : ''}</small>}
         </div>

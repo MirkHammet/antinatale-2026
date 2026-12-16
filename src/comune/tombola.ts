@@ -6,6 +6,10 @@ import { useRicaricaSu } from './usaDati'
 
 export type TipoPremio = 'ambo' | 'terno' | 'quaterna' | 'cinquina' | 'tombola'
 export const TIPI_PREMIO: TipoPremio[] = ['ambo', 'terno', 'quaterna', 'cinquina', 'tombola']
+// Nomi mostrati: il gioco si chiama Trombola, e anche il premio a cartella piena.
+export const NOME_PREMIO: Record<TipoPremio, string> = {
+  ambo: 'ambo', terno: 'terno', quaterna: 'quaterna', cinquina: 'cinquina', tombola: 'trombola',
+}
 export type StatoTombola = {
   partita: number
   stato: 'ferma' | 'in_corso' | 'finita'
@@ -113,5 +117,5 @@ export function useNuoviPremi(premi: Premio[], caricato: boolean, annuncia: (p: 
 export const TESTO_STATO: Record<StatoTombola['stato'], string> = {
   ferma: 'Ferma: si aspetta la regia',
   in_corso: 'In corso: segna quello che succede!',
-  finita: 'Finita: tombola fatta!',
+  finita: 'Finita: trombola fatta!',
 }

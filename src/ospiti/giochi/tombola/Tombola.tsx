@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../../comune/supabase'
 import { useSessione } from '../../../comune/sessione'
 import {
-  ICONE_CATEGORIA, TESTO_STATO, TIPI_PREMIO, nomeDi, ora, useNuoviPremi, useTombola,
+  ICONE_CATEGORIA, NOME_PREMIO, TESTO_STATO, TIPI_PREMIO, nomeDi, ora, useNuoviPremi, useTombola,
   type Casella, type Premio,
 } from '../../../comune/tombola'
 import './tombola.css'
@@ -47,12 +47,12 @@ export default function Tombola() {
 
   useNuoviPremi(premi, caricato, (p: Premio) => {
     const mio = p.profilo_id === profilo?.id
-    mostra(mio ? `${p.tipo.toUpperCase()}! Hai vinto ${p.punti} punti` : `${p.tipo.toUpperCase()} per ${nomeDi(p.profili)}!`, mio)
+    mostra(mio ? `${NOME_PREMIO[p.tipo].toUpperCase()}! Hai vinto ${p.punti} punti` : `${NOME_PREMIO[p.tipo].toUpperCase()} per ${nomeDi(p.profili)}!`, mio)
   })
 
   async function tocca(c: Casella) {
     if (stato?.stato !== 'in_corso') {
-      setErrore(stato?.stato === 'finita' ? 'La tombola è finita.' : 'Aspetta che la regia avvii la tombola.')
+      setErrore(stato?.stato === 'finita' ? 'La Trombola è finita.' : 'Aspetta che la regia avvii la Trombola.')
       return
     }
     const segna = !c.segnata_il
@@ -79,11 +79,11 @@ export default function Tombola() {
     return () => window.clearTimeout(t)
   }, [daTogliere])
 
-  if (!stato) return <p className="vuoto">Carico la tombola...</p>
+  if (!stato) return <p className="vuoto">Carico la Trombola...</p>
   if (!stato.cartelle_consegnate) {
     return (
       <div className="tombola">
-        <h2 className="sezione">Tombola Antinatale</h2>
+        <h2 className="sezione">Trombola Antinatale</h2>
         <p className="vuoto marker">Quando Babbo Anale ti scarafferà la cartella (insieme agli 8 metri di torrone), apparirà qui.</p>
       </div>
     )
@@ -94,7 +94,7 @@ export default function Tombola() {
 
   return (
     <div className="tombola">
-      <h2 className="sezione">Tombola Antinatale</h2>
+      <h2 className="sezione">Trombola Antinatale</h2>
       <p className={`tombola-stato ${stato.stato}`}>{TESTO_STATO[stato.stato]}</p>
 
       <div className="tombola-premi">
@@ -103,7 +103,7 @@ export default function Tombola() {
           const p = premi.find((x) => x.tipo === t)
           return (
             <div key={t} className={`premio ${p ? 'vinto' : ''} ${p && p.profilo_id === profilo?.id ? 'mio' : ''}`}>
-              <strong>{t}</strong>
+              <strong>{NOME_PREMIO[t]}</strong>
               <small>{p ? nomeDi(p.profili) : `${v?.punti ?? '?'} punti`}</small>
             </div>
           )
