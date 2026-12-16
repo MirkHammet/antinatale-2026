@@ -17,7 +17,7 @@ export default function Quiz() {
 
   return (
     <div className="quiz">
-      {!round && <p className="vuoto marker">Il quiz non è ancora partito. Tieni il telefono in mano e le chiappe aperte.</p>}
+      {!round && <p className="vuoto marker">Lo Squizz non è ancora partito. Tieni il telefono in mano e le chiappe aperte.</p>}
 
       {round?.stato === 'aperto' && !mia && <Domanda round={round} />}
 
@@ -62,7 +62,7 @@ export default function Quiz() {
 
       {classifica.length > 0 && (
         <section style={{ marginTop: 20 }}>
-          <h2 className="sezione">Classifica del quiz</h2>
+          <h2 className="sezione">Classifica dello Squizz</h2>
           {classifica.map((c, i) => (
             <div key={c.profilo_id} className={`riga-classifica podio-${i + 1}`}>
               <span className="pos">{i + 1}</span>

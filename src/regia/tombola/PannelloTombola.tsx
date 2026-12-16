@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../comune/supabase'
-import { ICONE_CATEGORIA, TESTO_STATO, TIPI_PREMIO, nomeDi, ora, useTombola, type TipoPremio } from '../../comune/tombola'
+import { ICONE_CATEGORIA, NOME_PREMIO, TESTO_STATO, TIPI_PREMIO, nomeDi, ora, useTombola, type TipoPremio } from '../../comune/tombola'
 
 type Voce = { id: number; testo: string; dettaglio: string | null; categoria: string; attiva: boolean }
 const CATEGORIE = ['canto', 'bestemmia', 'evento', 'frase'] as const
@@ -114,12 +114,12 @@ export default function PannelloTombola() {
     caricaVoci()
   }
 
-  if (!stato) return <section className="pannello"><h2 className="sezione">Tombola</h2><p className="nota">Carico...</p></section>
+  if (!stato) return <section className="pannello"><h2 className="sezione">Trombola</h2><p className="nota">Carico...</p></section>
 
   const attive = voci.filter((v) => v.attiva).length
   return (
     <section className="pannello">
-      <h2 className="sezione">Tombola · partita {stato.partita}</h2>
+      <h2 className="sezione">Trombola · partita {stato.partita}</h2>
       <p className="nota">
         <strong>{TESTO_STATO[stato.stato]}</strong> · {attive} voci attive ·{' '}
         {stato.cartelle_consegnate ? 'cartelle consegnate' : 'cartelle nascoste agli ospiti'}
@@ -138,7 +138,7 @@ export default function PannelloTombola() {
           {conferma === 'azzera' ? 'Tocca ancora: cancello tutto' : 'Azzera tutto'}
         </button>
       </div>
-      <p className="nota">Consegna le cartelle: gli ospiti le vedono sul telefono (Avvia le consegna da solo). Avvia mostra la tombola sulla TV. Nuova partita: cartelle nuove, i punti restano. Azzera tutto: cancella cartelle, premi e punti della tombola (dopo la prova generale).</p>
+      <p className="nota">Consegna le cartelle: gli ospiti le vedono sul telefono (Avvia le consegna da solo). Avvia mostra la Trombola sulla TV. Nuova partita: cartelle nuove, i punti restano. Azzera tutto: cancella cartelle, premi e punti della Trombola (dopo la prova generale).</p>
       {errore && <p className="errore">{errore}</p>}
 
       <ul className="registro">
@@ -148,7 +148,7 @@ export default function PannelloTombola() {
           return (
             <li key={t}>
               <span>
-                <strong style={{ textTransform: 'uppercase' }}>{t}</strong>{' '}
+                <strong style={{ textTransform: 'uppercase' }}>{NOME_PREMIO[t]}</strong>{' '}
                 <input type="number" min={0} defaultValue={v?.punti} key={`${t}-${v?.punti}`} style={{ width: 64, padding: 4 }}
                   onBlur={(e) => Number(e.target.value) !== v?.punti && cambiaValore(t, Number(e.target.value))} /> pt
                 {p && <> · {nomeDi(p.profili)} alle {ora(p.creato_il)}</>}

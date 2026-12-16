@@ -20,7 +20,7 @@ export default function SchermoRuota() {
     if (chi?.foto_path) urlFacce([chi.foto_path]).then((m) => setFoto(m[chi.foto_path!] ?? null))
   }, [chi?.foto_path])
 
-  if (!r.pronto) return <div className="schermo-centrale"><p className="marker">Carico la ruota...</p></div>
+  if (!r.pronto) return <div className="schermo-centrale"><p className="marker">Carico la Rota...</p></div>
 
   return (
     <div className="tv-ruota">
@@ -28,7 +28,7 @@ export default function SchermoRuota() {
         <Ruota spicchi={r.spicchi} giro={ultimo} anima={r.animazione} />
       </div>
       <div className="tv-ruota-destra">
-        <h1 className="titolo-bangers">RUOTA DELLA<br />FORTUNA</h1>
+        <h1 className="titolo-bangers">ROTA DEL<br />PORCODDIO</h1>
         {r.turno && chi ? (
           <div className="tv-ruota-chi">
             {foto ? <img src={foto} alt="" /> : <div className="tv-ruota-faccia">😈</div>}

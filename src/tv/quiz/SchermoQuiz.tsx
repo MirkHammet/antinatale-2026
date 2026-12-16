@@ -14,7 +14,7 @@ export default function SchermoQuiz() {
   if (!round) {
     return (
       <div className="tv-quiz">
-        <h1 className="titolo-bangers">QUIZ ANTINATALE</h1>
+        <h1 className="titolo-bangers">SQUIZZ ANTINATALE</h1>
         <p className="marker tv-quiz-sotto">Indovina il brano · Completa il verso</p>
         <p className="tv-quiz-sotto">Aprite l’app, scheda Giochi: si risponde dal telefono. Più veloci = più punti.</p>
       </div>
@@ -27,7 +27,7 @@ export default function SchermoQuiz() {
   return (
     <div className="tv-quiz">
       <div className="tv-quiz-testa">
-        <span className="titolo-bangers piccolo">QUIZ · ROUND {round.numero}</span>
+        <span className="titolo-bangers piccolo">SQUIZZ · ROUND {round.numero}</span>
         <span className="anton tv-quiz-tipo">{NOMI_TIPO[round.tipo]}</span>
         {aperto && <span className={`quiz-conto tv ${(rimasti ?? 0) <= 5 ? 'urgente' : ''}`}>{rimasti}</span>}
       </div>
@@ -68,7 +68,7 @@ export default function SchermoQuiz() {
           </div>
           {classifica.length > 0 && (
             <div>
-              <h2 className="anton">Classifica quiz</h2>
+              <h2 className="anton">Classifica Squizz</h2>
               <ol>
                 {classifica.map((c, i) => (
                   <li key={c.profilo_id}><span>{i + 1}. {c.nome}</span><span>{c.quiz}</span></li>

@@ -34,10 +34,10 @@ export default function PannelloQuiz() {
 
   return (
     <section className="pannello">
-      <h2 className="sezione">Quiz</h2>
+      <h2 className="sezione">Squizz</h2>
       <div className="riga">
         <button className={sullaTv ? 'pericolo' : 'secondario'} onClick={() => tv(!sullaTv)}>
-          {sullaTv ? 'Togli il quiz dalla TV' : 'Mostra il quiz sulla TV'}
+          {sullaTv ? 'Togli lo Squizz dalla TV' : 'Mostra lo Squizz sulla TV'}
         </button>
       </div>
 
@@ -117,11 +117,11 @@ export default function PannelloQuiz() {
 
       {conferma ? (
         <div className="riga">
-          <button className="pericolo" onClick={() => { setConferma(false); chiama('quiz_azzera') }}>Sì, cancella round e punti del quiz</button>
+          <button className="pericolo" onClick={() => { setConferma(false); chiama('quiz_azzera') }}>Sì, cancella round e punti dello Squizz</button>
           <button className="secondario" onClick={() => setConferma(false)}>No</button>
         </div>
       ) : (
-        <button className="secondario" onClick={() => setConferma(true)}>Azzera il quiz (dopo la prova generale)</button>
+        <button className="secondario" onClick={() => setConferma(true)}>Azzera lo Squizz (dopo la prova generale)</button>
       )}
       {errore && <p className="errore">{errore}</p>}
     </section>

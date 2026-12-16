@@ -93,7 +93,7 @@ export default function Ruota({ spicchi, giro, anima }: { spicchi: Spicchio[]; g
   useEffect(() => () => cancelAnimationFrame(raf.current), [])
 
   return (
-    <svg viewBox={`-20 -60 ${2 * R + 40} ${2 * R + 80}`} className="ruota-svg" role="img" aria-label="Ruota della fortuna">
+    <svg viewBox={`-20 -60 ${2 * R + 40} ${2 * R + 80}`} className="ruota-svg" role="img" aria-label="Rota del Porcoddio">
       <defs>
         <radialGradient id="ruota-luce" cx="50%" cy="50%" r="50%">
           <stop offset="70%" stopColor="rgba(0,0,0,0)" />

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../comune/supabase'
 import { useRicaricaSu } from '../../comune/usaDati'
 import {
-  ICONE_CATEGORIA, TESTO_STATO, TIPI_PREMIO, nomeDi, ora, useNuoviPremi, useTombola, type Premio,
+  ICONE_CATEGORIA, NOME_PREMIO, TESTO_STATO, TIPI_PREMIO, nomeDi, ora, useNuoviPremi, useTombola, type Premio,
 } from '../../comune/tombola'
 import './tombola-tv.css'
 
@@ -53,7 +53,7 @@ export default function SchermoTombola() {
   return (
     <div className="tv-tombola">
       <header>
-        <h1 className="titolo-bangers">TOMBOLA ANTINATALE</h1>
+        <h1 className="titolo-bangers">TROMBOLA ANTINATALE</h1>
         <p className={`tv-stato ${stato.stato}`}>{TESTO_STATO[stato.stato]}</p>
       </header>
 
@@ -64,7 +64,7 @@ export default function SchermoTombola() {
             const v = valori.find((x) => x.tipo === t)
             return (
               <div key={t} className={`tv-premio ${p ? 'vinto' : ''}`}>
-                <span className="tipo">{t}</span>
+                <span className="tipo">{NOME_PREMIO[t]}</span>
                 <span className="chi">{p ? nomeDi(p.profili) : 'in palio'}</span>
                 <span className="pt">{p?.punti ?? v?.punti ?? '?'} pt</span>
               </div>
@@ -95,7 +95,7 @@ export default function SchermoTombola() {
 
       {annuncio && (
         <div className="tv-annuncio" key={`${annuncio.tipo}-${annuncio.creato_il}`}>
-          <div className="titolo-bangers grande">{annuncio.tipo.toUpperCase()}!</div>
+          <div className="titolo-bangers grande">{NOME_PREMIO[annuncio.tipo].toUpperCase()}!</div>
           <div className="anton chi">{nomeDi(annuncio.profili)}</div>
           <div className="marker">+{annuncio.punti} punti{annuncio.tombola_voci ? ` con «${annuncio.tombola_voci.testo}»` : ''}</div>
         </div>
