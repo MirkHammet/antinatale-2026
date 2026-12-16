@@ -84,7 +84,7 @@ export default function Tombola() {
     return (
       <div className="tombola">
         <h2 className="sezione">Tombola Antinatale</h2>
-        <p className="vuoto marker">Quando Babbo Anale ti consegnerà la cartella, apparirà qui.</p>
+        <p className="vuoto marker">Quando Babbo Anale ti scarafferà la cartella (insieme agli 8 metri di torrone), apparirà qui.</p>
       </div>
     )
   }

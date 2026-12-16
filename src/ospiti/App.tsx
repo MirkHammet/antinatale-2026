@@ -57,7 +57,7 @@ export default function App() {
             <span className="pallino" aria-hidden="true" />
             <span>
               Profilo incompleto: {mancanti === 1 ? 'manca una risposta' : `mancano ${mancanti} risposte`}.
-              La regia ti giudicherà.
+              Dio ti fulminerà.
             </span>
             <strong>Completa</strong>
           </a>
