@@ -120,11 +120,17 @@ export default function PannelloTombola() {
   return (
     <section className="pannello">
       <h2 className="sezione">Tombola · partita {stato.partita}</h2>
-      <p className="nota"><strong>{TESTO_STATO[stato.stato]}</strong> · {attive} voci attive</p>
+      <p className="nota">
+        <strong>{TESTO_STATO[stato.stato]}</strong> · {attive} voci attive ·{' '}
+        {stato.cartelle_consegnate ? 'cartelle consegnate' : 'cartelle nascoste agli ospiti'}
+      </p>
       <div className="riga" style={{ flexWrap: 'wrap' }}>
         {stato.stato === 'ferma' && <button className="primario" onClick={() => azione('avvia')}>Avvia</button>}
         {stato.stato === 'in_corso' && <button className="primario" onClick={() => azione('ferma')}>Ferma</button>}
         {stato.stato === 'finita' && <button className="secondario" onClick={() => azione('riapri')}>Riapri</button>}
+        {stato.cartelle_consegnate
+          ? <button className="secondario" onClick={() => azione('ritira')}>Nascondi le cartelle</button>
+          : <button className="primario" onClick={() => azione('consegna')}>Consegna le cartelle</button>}
         <button className="secondario" onClick={() => azione('nuova', true)}>
           {conferma === 'nuova' ? 'Sicuro? Nuove cartelle' : 'Nuova partita'}
         </button>
@@ -132,7 +138,7 @@ export default function PannelloTombola() {
           {conferma === 'azzera' ? 'Tocca ancora: cancello tutto' : 'Azzera tutto'}
         </button>
       </div>
-      <p className="nota">Avvia mostra la tombola sulla TV. Nuova partita: cartelle nuove, i punti restano. Azzera tutto: cancella cartelle, premi e punti della tombola (dopo la prova generale).</p>
+      <p className="nota">Consegna le cartelle: gli ospiti le vedono sul telefono (Avvia le consegna da solo). Avvia mostra la tombola sulla TV. Nuova partita: cartelle nuove, i punti restano. Azzera tutto: cancella cartelle, premi e punti della tombola (dopo la prova generale).</p>
       {errore && <p className="errore">{errore}</p>}
 
       <ul className="registro">

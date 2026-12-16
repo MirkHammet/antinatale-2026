@@ -20,15 +20,20 @@ export default function Tombola() {
   const timerAvviso = useRef<number>(0)
 
   const partita = stato?.partita
+  const consegnate = !!stato?.cartelle_consegnate
   const caricaCartella = useCallback(async () => {
     if (!partita) return
+    if (!consegnate) {
+      setCartella(null)
+      return
+    }
     const { data, error } = await supabase.rpc('tombola_mia_cartella')
     if (error) setErrore(error.message)
     else {
       setErrore(null)
       setCartella(data as Casella[])
     }
-  }, [partita])
+  }, [partita, consegnate])
   useEffect(() => {
     caricaCartella()
   }, [caricaCartella])
@@ -75,6 +80,14 @@ export default function Tombola() {
   }, [daTogliere])
 
   if (!stato) return <p className="vuoto">Carico la tombola...</p>
+  if (!stato.cartelle_consegnate) {
+    return (
+      <div className="tombola">
+        <h2 className="sezione">Tombola Antinatale</h2>
+        <p className="vuoto marker">Quando Babbo Anale ti consegnerà la cartella, apparirà qui.</p>
+      </div>
+    )
+  }
 
   const segnate = cartella?.filter((c) => c.segnata_il).length ?? 0
   const conSpiegazione = cartella?.filter((c) => c.dettaglio) ?? []

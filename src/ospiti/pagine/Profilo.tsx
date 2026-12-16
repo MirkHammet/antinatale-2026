@@ -6,8 +6,9 @@ import { descriviPresenza, useMiaPresenza } from '../../comune/presenze'
 import { ModuloPresenza } from '../Presenza'
 import { TastoInstalla } from '../Installa'
 import { Biglietto } from '../biglietto/Biglietto'
+import { risposteMancanti } from '../profiloCompleto'
 
-const GRUPPI = ['Prophilax', 'San Culamo', 'Dark Polo Gang'] as const
+const ARTISTI = ['Prophilax', 'San Culamo', 'Burzum', 'Orietta Berti', 'Sirvano al pianobar'] as const
 
 async function ridimensiona(file: File, lato = 640): Promise<Blob> {
   const img = await createImageBitmap(file)
@@ -25,6 +26,7 @@ export default function Profilo() {
   const [bestemmia, setBestemmia] = useState(profilo?.bestemmia_preferita ?? '')
   const [anni, setAnni] = useState(profilo?.anni_odio_gesu?.toString() ?? '')
   const [gruppo, setGruppo] = useState(profilo?.gruppo_preferito ?? '')
+  const [padrePio, setPadrePio] = useState(profilo?.perche_odi_padre_pio ?? '')
   const [foto, setFoto] = useState<string | null>(null)
   const [nuovaPassword, setNuovaPassword] = useState('')
   const [messaggio, setMessaggio] = useState<{ ok: boolean; testo: string } | null>(null)
@@ -38,7 +40,7 @@ export default function Profilo() {
   }, [profilo?.foto_path])
 
   if (!profilo) return null
-  const incompleto = !profilo.bestemmia_preferita || !profilo.gruppo_preferito || !profilo.foto_path
+  const incompleto = risposteMancanti(profilo) > 0
 
   async function salva(e: React.FormEvent) {
     e.preventDefault()
@@ -50,6 +52,7 @@ export default function Profilo() {
         bestemmia_preferita: bestemmia.trim() || null,
         anni_odio_gesu: anni === '' ? null : Number(anni),
         gruppo_preferito: gruppo || null,
+        perche_odi_padre_pio: padrePio.trim() || null,
       })
       .eq('id', profilo!.id)
     setAttesa(false)
@@ -120,22 +123,26 @@ export default function Profilo() {
       <form className="modulo" onSubmit={salva}>
         <label>
           Soprannome
-          <input value={soprannome} onChange={(e) => setSoprannome(e.target.value)} maxLength={40} placeholder="Come ti chiamano al bar" />
+          <input value={soprannome} onChange={(e) => setSoprannome(e.target.value)} maxLength={40} placeholder="Come ti chiamano in carcere" />
         </label>
         <label>
           Bestemmia preferita
-          <input value={bestemmia} onChange={(e) => setBestemmia(e.target.value)} maxLength={120} placeholder="Sii creativo" />
+          <textarea rows={2} value={bestemmia} onChange={(e) => setBestemmia(e.target.value)} maxLength={120} placeholder="Non è ciò che facciamo che ci definisce, ma come bestemmiamo" />
         </label>
         <label>
           Da quanti anni odi Gesù?
           <input type="number" min={0} max={120} inputMode="numeric" value={anni} onChange={(e) => setAnni(e.target.value)} />
         </label>
         <label>
-          Gruppo preferito
+          Artista preferito
           <select value={gruppo} onChange={(e) => setGruppo(e.target.value)}>
             <option value="">Scegli...</option>
-            {GRUPPI.map((g) => <option key={g} value={g}>{g}</option>)}
+            {ARTISTI.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
+        </label>
+        <label>
+          Perché odi Padre Pio?
+          <textarea rows={2} value={padrePio} onChange={(e) => setPadrePio(e.target.value)} maxLength={200} />
         </label>
         <button className="primario" disabled={attesa}>Salva il profilo</button>
       </form>

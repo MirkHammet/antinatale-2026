@@ -14,6 +14,16 @@
 .schede a { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; color: var(--testo-tenue); text-decoration: none; font-size: 0.75rem; font-weight: 600; }
 .schede a span { font-size: 1.3rem; }
 .schede a.attiva { color: var(--oro); }
+.icona-scheda { position: relative; }
+.pallino { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--rosso); border: 2px solid #000; box-shadow: 0 0 0 1px #fff; flex: none; }
+.icona-scheda .pallino { position: absolute; top: -2px; right: -7px; }
+.banner-profilo {
+  display: flex; align-items: center; gap: 10px; margin: -4px 0 14px; padding: 8px 12px;
+  background: var(--notte-2); color: var(--testo); border: 2px solid var(--rosso); border-radius: var(--raggio);
+  text-decoration: none; font-size: 0.85rem; font-weight: 600; line-height: 1.25;
+}
+.banner-profilo > span:nth-child(2) { flex: 1; }
+.banner-profilo strong { color: var(--oro); white-space: nowrap; }
 h2.sezione { font-family: 'Anton', Impact, sans-serif; letter-spacing: 1px; font-weight: 400; font-size: 1.6rem; margin: 6px 0 10px; }
 
 /* Voto */

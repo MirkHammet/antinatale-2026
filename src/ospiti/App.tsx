@@ -8,6 +8,7 @@ import Giochi from './pagine/Giochi'
 import Profilo from './pagine/Profilo'
 import { BannerPresenza } from './Presenza'
 import { StrisciaInstalla } from './Installa'
+import { risposteMancanti } from './profiloCompleto'
 
 // Navigazione a schede con l'hash (#voto, #classifica...): niente router, niente dipendenze.
 const SCHEDE = [
@@ -34,6 +35,8 @@ export default function App() {
     return () => window.removeEventListener('hashchange', cambia)
   }, [])
 
+  const mancanti = risposteMancanti(profilo)
+
   if (!sessione) return <SchermoAccesso />
   if (!profilo) {
     return (
@@ -49,6 +52,16 @@ export default function App() {
       <Intestazione />
       <main className="contenuto">
         <BannerPresenza />
+        {mancanti > 0 && scheda !== 'profilo' && (
+          <a className="banner-profilo" href="#profilo">
+            <span className="pallino" aria-hidden="true" />
+            <span>
+              Profilo incompleto: {mancanti === 1 ? 'manca una risposta' : `mancano ${mancanti} risposte`}.
+              La regia ti giudicherà.
+            </span>
+            <strong>Completa</strong>
+          </a>
+        )}
         <StrisciaInstalla />
         {scheda === 'live' && <Live />}
         {scheda === 'voto' && <Voto />}
@@ -59,7 +72,10 @@ export default function App() {
       <nav className="schede">
         {SCHEDE.map((s) => (
           <a key={s.id} href={`#${s.id}`} className={s.id === scheda ? 'attiva' : ''}>
-            <span aria-hidden="true">{s.icona}</span>
+            <span aria-hidden="true" className="icona-scheda">
+              {s.icona}
+              {s.id === 'profilo' && mancanti > 0 && <span className="pallino" />}
+            </span>
             {s.etichetta}
           </a>
         ))}

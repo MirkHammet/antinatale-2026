@@ -16,7 +16,7 @@ type BranoVoto = {
   album: { id: string; titolo: string; anno: number | null } | null
 }
 
-const GRUPPI = ['Tutti', 'Prophilax', 'San Culamo', 'Pizza e Fichi', 'I miei voti'] as const
+const GRUPPI = ['Tutti', 'I miei voti', 'Prophilax', 'San Culamo', 'Pizza e Fichi'] as const
 
 const PULSANTI: { peso: Peso; tipo: TipoPreservativo; nome: string }[] = [
   { peso: 1, tipo: 'bianco', nome: 'Preservativo normale, vale 1' },
