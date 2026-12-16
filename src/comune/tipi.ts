@@ -6,7 +6,9 @@ export type Profilo = {
   ruolo: 'ospite' | 'staff'
   bestemmia_preferita: string | null
   anni_odio_gesu: number | null
-  gruppo_preferito: 'Prophilax' | 'San Culamo' | 'Dark Polo Gang' | null
+  // nell'app si chiama "Artista preferito"
+  gruppo_preferito: 'Prophilax' | 'San Culamo' | 'Burzum' | 'Orietta Berti' | 'Sirvano al pianobar' | null
+  perche_odi_padre_pio: string | null
   foto_path: string | null
   voto_palese: boolean
 }

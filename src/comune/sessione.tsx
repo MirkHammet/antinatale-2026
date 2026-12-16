@@ -136,7 +136,7 @@ export function SchermoAccesso({ sottotitolo }: { sottotitolo?: string }) {
             <button type="button" className="secondario" onClick={() => setVedi(!vedi)}>{vedi ? 'Nascondi' : 'Mostra'}</button>
           </div>
         </label>
-        <p className="nota">Prima volta? Scegli nome e password e il profilo si crea da solo. La password proposta è porcodio1, puoi cambiarla.</p>
+        <p className="nota">Scegli nome e password e il profilo si crea da solo. La password proposta è porcodio1, puoi cambiarla oppure lasciarla com'è, tanto chi cazzo lo vole l'account de merda tuo.</p>
         {errore && <p className="errore">{errore}</p>}
         <button className="primario" disabled={attesa}>{attesa ? 'Entro...' : 'Entra'}</button>
       </form>

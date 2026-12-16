@@ -6,7 +6,13 @@ import { useRicaricaSu } from './usaDati'
 
 export type TipoPremio = 'ambo' | 'terno' | 'quaterna' | 'cinquina' | 'tombola'
 export const TIPI_PREMIO: TipoPremio[] = ['ambo', 'terno', 'quaterna', 'cinquina', 'tombola']
-export type StatoTombola = { partita: number; stato: 'ferma' | 'in_corso' | 'finita'; aggiornato_il: string }
+export type StatoTombola = {
+  partita: number
+  stato: 'ferma' | 'in_corso' | 'finita'
+  aggiornato_il: string
+  // false: gli ospiti non vedono (e non ricevono) la cartella finché la regia non la consegna
+  cartelle_consegnate: boolean
+}
 export type Valore = { tipo: TipoPremio; soglia: number; punti: number }
 export type Premio = {
   tipo: TipoPremio
@@ -53,7 +59,7 @@ export function useTombola(limiteRegistro = 40) {
 
   const carica = useCallback(async () => {
     const [s, v] = await Promise.all([
-      supabase.from('tombola_stato').select('partita, stato, aggiornato_il').eq('id', 1).single(),
+      supabase.from('tombola_stato').select('partita, stato, aggiornato_il, cartelle_consegnate').eq('id', 1).single(),
       supabase.from('tombola_valori').select('tipo, soglia, punti').order('soglia'),
     ])
     const st = s.data as StatoTombola | null
