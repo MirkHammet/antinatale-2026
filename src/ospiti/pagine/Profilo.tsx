@@ -7,10 +7,11 @@ import { ModuloPresenza } from '../Presenza'
 import { TastoInstalla } from '../Installa'
 import { Biglietto } from '../biglietto/Biglietto'
 import { risposteMancanti } from '../profiloCompleto'
+import { Fotocamera } from '../Fotocamera'
 
 const ARTISTI = ['Prophilax', 'San Culamo', 'Burzum', 'Orietta Berti', 'Sirvano al pianobar'] as const
 
-async function ridimensiona(file: File, lato = 640): Promise<Blob> {
+async function ridimensiona(file: Blob, lato = 640): Promise<Blob> {
   const img = await createImageBitmap(file)
   const scala = Math.min(1, lato / Math.max(img.width, img.height))
   const tela = document.createElement('canvas')
@@ -33,6 +34,7 @@ export default function Profilo() {
   const [attesa, setAttesa] = useState(false)
   const [moduloPresenza, setModuloPresenza] = useState(false)
   const [biglietto, setBiglietto] = useState(false)
+  const [fotocamera, setFotocamera] = useState(false)
   const { caricata: presenzaCaricata, presenza } = useMiaPresenza(profilo?.id)
 
   useEffect(() => {
@@ -60,9 +62,8 @@ export default function Profilo() {
     if (!error) ricaricaProfilo()
   }
 
-  async function caricaFoto(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
+  // Foto dalla fotocamera dell'app, dalla fotocamera del telefono o dalla galleria.
+  async function caricaFoto(file: Blob) {
     setAttesa(true)
     try {
       const blob = await ridimensiona(file)
@@ -115,10 +116,10 @@ export default function Profilo() {
       {biglietto && <Biglietto chiudi={() => setBiglietto(false)} />}
 
       <div className="faccia">{foto ? <img src={foto} alt="La tua faccia" className="faccia" /> : '🤡'}</div>
-      <label className="secondario" style={{ textAlign: 'center', padding: 12, borderRadius: 10, border: '2px solid #000', cursor: 'pointer' }}>
+      <button type="button" className="secondario" onClick={() => setFotocamera(true)} disabled={attesa}>
         {foto ? 'Fai cacare. Clicca qui se vuoi fare peggio.' : 'Scatta la tua faccia più brutta'}
-        <input type="file" accept="image/*" capture="user" onChange={caricaFoto} hidden />
-      </label>
+      </button>
+      {fotocamera && <Fotocamera chiudi={() => setFotocamera(false)} usa={caricaFoto} />}
 
       <form className="modulo" onSubmit={salva}>
         <label>
