@@ -5,6 +5,7 @@ import { urlFacce } from '../../comune/grafica'
 import { descriviPresenza, useMiaPresenza } from '../../comune/presenze'
 import { ModuloPresenza } from '../Presenza'
 import { TastoInstalla } from '../Installa'
+import { Biglietto } from '../biglietto/Biglietto'
 
 const GRUPPI = ['Prophilax', 'San Culamo', 'Dark Polo Gang'] as const
 
@@ -29,6 +30,7 @@ export default function Profilo() {
   const [messaggio, setMessaggio] = useState<{ ok: boolean; testo: string } | null>(null)
   const [attesa, setAttesa] = useState(false)
   const [moduloPresenza, setModuloPresenza] = useState(false)
+  const [biglietto, setBiglietto] = useState(false)
   const { caricata: presenzaCaricata, presenza } = useMiaPresenza(profilo?.id)
 
   useEffect(() => {
@@ -101,6 +103,13 @@ export default function Profilo() {
         </div>
       )}
       {moduloPresenza && <ModuloPresenza chiudi={() => setModuloPresenza(false)} />}
+
+      {presenza?.partecipa && (
+        <button type="button" className="primario tasto-biglietto" onClick={() => setBiglietto(true)}>
+          <span aria-hidden="true">🎟️</span> Il tuo biglietto
+        </button>
+      )}
+      {biglietto && <Biglietto chiudi={() => setBiglietto(false)} />}
 
       <div className="faccia">{foto ? <img src={foto} alt="La tua faccia" className="faccia" /> : '🤡'}</div>
       <label className="secondario" style={{ textAlign: 'center', padding: 12, borderRadius: 10, border: '2px solid #000', cursor: 'pointer' }}>

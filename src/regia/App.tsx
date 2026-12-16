@@ -18,7 +18,8 @@ function VotoEPunti() {
 const SCHEDE: PannelloRegia[] = [...PANNELLI_REGIA, { id: 'voto', nome: 'Voto e punti', Componente: VotoEPunti }]
 
 function schedaDaHash(): string {
-  const h = window.location.hash.replace('#', '')
+  // #ingresso=<codice> arriva dal QR dei biglietti: apre la scheda Ingresso
+  const h = window.location.hash.replace('#', '').split('=')[0]
   return SCHEDE.find((s) => s.id === h)?.id ?? SCHEDE[0].id
 }
 

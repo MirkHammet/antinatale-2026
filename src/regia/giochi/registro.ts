@@ -5,6 +5,7 @@ import PannelloTombola from '../tombola/PannelloTombola'
 import PannelloQuiz from '../quiz/PannelloQuiz'
 import PannelloRuota from '../ruota/PannelloRuota'
 import PannelloPresenze from '../presenze/PannelloPresenze'
+import PannelloIngresso from '../biglietti/PannelloIngresso'
 
 // Registro dei pannelli di regia aggiunti dai sotto task (player, tombola, quiz, ruota). Una riga a testa.
 export type PannelloRegia = { id: string; nome: string; Componente: ComponentType }
@@ -16,4 +17,5 @@ export const PANNELLI_REGIA: PannelloRegia[] = [
   { id: 'quiz', nome: 'Quiz', Componente: PannelloQuiz },
   { id: 'ruota', nome: 'Ruota della fortuna', Componente: PannelloRuota },
   { id: 'presenze', nome: 'Presenze', Componente: PannelloPresenze },
+  { id: 'ingresso', nome: 'Ingresso', Componente: PannelloIngresso },
 ]
