@@ -8,7 +8,7 @@ import { useRicaricaSu } from './usaDati'
 export type RoundQuiz = {
   id: number
   numero: number
-  tipo: 'brano' | 'verso'
+  tipo: 'brano' | 'verso' | 'lore'
   stato: 'aperto' | 'chiuso' | 'annullato'
   domanda: string | null
   opzioni: string[]
@@ -40,7 +40,7 @@ export type RispostaQuiz = {
 }
 
 export const LETTERE = ['A', 'B', 'C', 'D'] as const
-export const NOMI_TIPO = { brano: 'Indovina il brano', verso: 'Completa il verso' } as const
+export const NOMI_TIPO = { brano: 'Indovina il brano', verso: 'Completa il verso', lore: 'Domanda da veri fan' } as const
 
 export function secondi(ms: number): string {
   return `${(ms / 1000).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} s`
