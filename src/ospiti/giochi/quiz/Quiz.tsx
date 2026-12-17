@@ -32,7 +32,7 @@ export default function Quiz() {
       {round && round.stato === 'chiuso' && (
         <section>
           <h2 className="sezione">Round {round.numero} · {NOMI_TIPO[round.tipo]}</h2>
-          {round.domanda && <DomandaVerso className="quiz-domanda piccola" testo={round.domanda} />}
+          {round.domanda && <DomandaVerso tipo={round.tipo} className="quiz-domanda piccola" testo={round.domanda} />}
           <ol className="quiz-opzioni esito">
             {round.opzioni.map((o, i) => (
               <li key={i} className={`${soluzione?.corretta === i ? 'giusta' : ''} ${mia?.scelta === i && soluzione?.corretta !== i ? 'sbagliata' : ''}`}>
@@ -128,7 +128,7 @@ function Domanda({ round }: { round: RoundQuiz }) {
       </div>
       {round.tipo === 'brano'
         ? <p className="marker quiz-domanda">🎧 Ascolta l’estratto! Che brano è?</p>
-        : <DomandaVerso className="quiz-domanda" testo={round.domanda ?? ''} />}
+        : <DomandaVerso tipo={round.tipo} className="quiz-domanda" testo={round.domanda ?? ''} />}
       <ol className="quiz-opzioni">
         {round.opzioni.map((o, i) => (
           <li key={i}>

@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { supabase } from '../../comune/supabase'
-import { useSerata } from '../../comune/usaDati'
+import { useRicaricaSu, useSerata } from '../../comune/usaDati'
 import { LETTERE, NOMI_TIPO, nomeDi, secondi, useChiusuraAutomatica, useRoundQuiz, useSecondiRimasti } from '../../comune/quiz'
 import DomandaVerso from '../../comune/DomandaVerso'
 import '../../comune/quiz.css'
+import { FILONI, leggiDomande } from './domandeSquizz'
 
 // Pannello regia del quiz: lancia i round, li chiude, mostra soluzione e risultati.
 export default function PannelloQuiz() {
@@ -14,6 +15,34 @@ export default function PannelloQuiz() {
   const [errore, setErrore] = useState<string | null>(null)
   const [attesa, setAttesa] = useState(false)
   const [conferma, setConferma] = useState(false)
+  const [filone, setFilone] = useState('')
+  const [perFilone, setPerFilone] = useState<Record<string, number>>({})
+  const [incolla, setIncolla] = useState<string | null>(null)
+  const [esitoImport, setEsitoImport] = useState<string | null>(null)
+  const caricaConteggi = useCallback(async () => {
+    const { data } = await supabase.from('quiz_domande').select('filone').eq('attiva', true)
+    const conti: Record<string, number> = {}
+    for (const d of (data as { filone: string }[]) ?? []) conti[d.filone] = (conti[d.filone] ?? 0) + 1
+    setPerFilone(conti)
+  }, [])
+  useRicaricaSu(['quiz_round'], caricaConteggi)
+  const totaleDomande = Object.values(perFilone).reduce((a, b) => a + b, 0)
+
+  async function importa() {
+    const { domande, problemi } = leggiDomande(incolla ?? '')
+    if (!domande.length) {
+      setEsitoImport('Non trovo domande nel testo incollato: incolla tutto il file squizz-quiz.md.')
+      return
+    }
+    setAttesa(true)
+    const { data, error } = await supabase.rpc('quiz_importa_domande', { domande })
+    setAttesa(false)
+    setEsitoImport(error ? error.message : `Caricate ${data} domande.${problemi.length ? ` Scartate: ${problemi.join('; ')}` : ''}`)
+    if (!error) {
+      setIncolla(null)
+      caricaConteggi()
+    }
+  }
   const aperto = round?.stato === 'aperto'
   const rimasti = useSecondiRimasti(round?.scade_il, aperto)
   useChiusuraAutomatica(round)
@@ -52,6 +81,18 @@ export default function PannelloQuiz() {
         </button>
       </div>
       <div className="riga">
+        <button className="primario" style={{ flex: 1 }} disabled={aperto || attesa || !totaleDomande}
+          onClick={() => chiama('quiz_lancia_lore', { filone: filone || null, tempo_s: tempo })}>
+          🧠 Domanda da veri fan
+        </button>
+        <select style={{ flex: 1 }} value={filone} onChange={(e) => setFilone(e.target.value)}>
+          <option value="">Tutti i filoni ({totaleDomande})</option>
+          {Object.entries(FILONI).map(([k, n]) => (
+            <option key={k} value={k} disabled={!perFilone[k]}>{k}. {n} ({perFilone[k] ?? 0})</option>
+          ))}
+        </select>
+      </div>
+      <div className="riga">
         <label style={{ flex: 1 }}>
           Estratto
           <select value={durata} onChange={(e) => setDurata(Number(e.target.value))}>
@@ -72,7 +113,7 @@ export default function PannelloQuiz() {
             <strong>Round {round.numero} · {NOMI_TIPO[round.tipo]} · {round.stato}</strong>
             {aperto && <span className={`quiz-conto ${(rimasti ?? 0) <= 5 ? 'urgente' : ''}`}>{rimasti}</span>}
           </div>
-          {round.domanda && <DomandaVerso className="quiz-domanda piccola" testo={round.domanda} />}
+          {round.domanda && <DomandaVerso tipo={round.tipo} className="quiz-domanda piccola" testo={round.domanda} />}
           <ol className="quiz-opzioni esito">
             {round.opzioni.map((o, i) => (
               <li key={i} className={soluzione?.corretta === i ? 'giusta' : ''}>
@@ -114,6 +155,22 @@ export default function PannelloQuiz() {
           )}
         </div>
       )}
+
+      {incolla === null ? (
+        <button className="secondario" onClick={() => { setIncolla(''); setEsitoImport(null) }}>
+          Carica o aggiorna le domande da veri fan ({totaleDomande} caricate)
+        </button>
+      ) : (
+        <div className="modulo-regia">
+          <textarea rows={6} value={incolla} onChange={(e) => setIncolla(e.target.value)}
+            placeholder="Incolla qui tutto il file squizz-quiz.md dei file del progetto" />
+          <div className="riga">
+            <button className="primario" disabled={attesa || !incolla.trim()} onClick={importa}>Carica</button>
+            <button className="secondario" onClick={() => setIncolla(null)}>Annulla</button>
+          </div>
+        </div>
+      )}
+      {esitoImport && <p className="nota">{esitoImport}</p>}
 
       {conferma ? (
         <div className="riga">

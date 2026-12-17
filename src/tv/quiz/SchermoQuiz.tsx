@@ -37,7 +37,7 @@ export default function SchermoQuiz() {
 
       {round.tipo === 'brano'
         ? <p className="marker tv-quiz-domanda">{aperto ? '🎧 Che brano è?' : soluzione?.brano?.titolo ?? ''}</p>
-        : <DomandaVerso className="tv-quiz-domanda verso" testo={round.domanda ?? ''} />}
+        : <DomandaVerso tipo={round.tipo} className="tv-quiz-domanda verso" testo={round.domanda ?? ''} />}
 
       <ol className="tv-quiz-opzioni">
         {round.opzioni.map((o, i) => {
