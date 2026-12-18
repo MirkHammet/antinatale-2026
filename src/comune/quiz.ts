@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { useRicaricaSu } from './usaDati'
 import { urlFacce } from './grafica'
+import { CAMPI_GADGET, type GadgetVinto } from './Gadget'
 
 // Dati del quiz condivisi da ospiti, regia e TV. Le regole (una risposta, soluzione nascosta, punti)
 // stanno nelle funzioni SQL della migrazione quiz: qui si legge e basta.
@@ -227,4 +228,41 @@ export function useFacce(percorsi: (string | null | undefined)[]): Record<string
     return () => { vivo = false }
   }, [chiave])
   return facce
+}
+
+// Esito dello Squizz (riga unica quiz_esito): la regia lo conclude con quiz_concludi e lo riapre con quiz_riapri.
+// classifica = classifica grezza dei partecipanti congelata alla conclusione.
+export type RigaEsitoQuiz = {
+  profilo_id: string
+  nome: string
+  soprannome: string | null
+  foto_path: string | null
+  grezzo: number
+  posizione: number | null
+}
+export type EsitoQuiz = {
+  concluso: boolean
+  vincitore_id: string | null
+  punti_vincitore: number | null
+  sorteggiato: boolean
+  pari_merito: number
+  gadget_esaurito: boolean
+  classifica: RigaEsitoQuiz[]
+  concluso_il: string | null
+  vincitore: { nome: string; soprannome: string | null; foto_path: string | null } | null
+  gadget: GadgetVinto | null
+}
+export function useEsitoQuiz(): EsitoQuiz | null {
+  const [esito, setEsito] = useState<EsitoQuiz | null>(null)
+  const carica = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('quiz_esito')
+      .select(`concluso, vincitore_id, punti_vincitore, sorteggiato, pari_merito, gadget_esaurito, classifica, concluso_il,
+        vincitore:vincitore_id (nome, soprannome, foto_path), gadget:gadget_id (${CAMPI_GADGET})`)
+      .eq('id', 1)
+      .maybeSingle()
+    if (!error) setEsito((data as unknown as EsitoQuiz | null) ?? null)
+  }, [])
+  useRicaricaSu(['quiz_esito', 'gadget_assegnati'], carica)
+  return esito
 }

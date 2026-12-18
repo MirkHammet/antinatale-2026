@@ -100,6 +100,16 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
   tra i piatti non esauriti, poi un pezzo di quel piatto; altrimenti penitenza o punti). Penitenze con `extra`:
   `ospite` (la Rota sceglie un partecipante da imitare), `san_culamo` (un brano tra i San Culamo più votati in scaletta);
   il dettaglio finisce in `ruota_giri.extra`.
+- Immagini dei gadget: `ruota_premi.immagine` = `gadget/<slug>.webp` nel bucket privato `grafica` (anteprime delle statuine,
+  caricate con la funzione edge `carica-grafica`, protetta da `token_import`). Componente comune `src/comune/Gadget.tsx`
+  (`SchedaGadget`, `CAMPI_GADGET` per gli embed `gadget:gadget_id (...)`).
+- Trombola: `tombola_valori.gadget` dice quali premi danno anche un gadget (ambo, terno, quaterna, cinquina; la trombola no,
+  vale 100 punti). Trigger su `tombola_premi`: dopo l'insert estrae il gadget (`riferimento = tombola:<partita>:<tipo>`) e scrive
+  `gadget_id` o `gadget_esaurito`; dopo il delete (annullamento o "Azzera tutto") lo annulla e il pezzo torna nella pila.
+- Squizz: `quiz_concludi()` dalla regia ferma la serie, rifiuta se c'è una domanda ancora aperta, congela la classifica grezza
+  in `quiz_esito.classifica`, decreta il vincitore (a sorte tra i primi a pari merito, `sorteggiato`), estrae il gadget
+  (`riferimento = squizz:<n>`) e porta la TV sullo Squizz (schermata di fine). Non scrive punti. Finché `quiz_esito.concluso`
+  un trigger su `quiz_round` rifiuta i round nuovi; `quiz_riapri()` annulla il gadget e riapre.
 - Modalità singola: la regia abilita un ospite (`ruota_abilita`), lui gira (`ruota_gira`) finché non vince.
 - Modalità libera (`ruota_stato.libera`, `ruota_libera(bool)` dalla regia): ogni partecipante senza premio vede la leva e
   chiama `ruota_gira_libera(p_richiesta uuid, p_forza)`. Ogni giro è un turno a sé (`ruota_turni.libero`); la probabilità
@@ -133,6 +143,6 @@ mostra il totale e il dettaglio per gioco. Le scale stanno in un posto solo: `pr
 | --- | --- | --- |
 | Squizz | per posizione: 100, 80, 65, 52, 42, 34, 27, 21, 16, 12, 8, 5 | 100 |
 | Torneo | solo top 3: 70, 45, 25 (`private.punti_scala('torneo')`) | 70 |
-| Trombola | ambo 5, terno 10, quaterna 15, cinquina 25, tombola 50 (`tombola_valori`, un vincitore per premio e partita) | 5-105 per partita |
+| Trombola | ambo 5, terno 10, quaterna 15, cinquina 25 (con gadget), trombola 100 senza gadget (`tombola_valori`, un vincitore per premio e partita) | 5-155 per partita, la trombola è quasi impossibile |
 | Rota del Porcoddio | +5, +10, -5, -10 per spicchio | tipico tra -20 e +30 |
 | Punti a mano | liberi dalla regia | - |

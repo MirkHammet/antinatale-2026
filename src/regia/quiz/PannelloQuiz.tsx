@@ -2,11 +2,12 @@ import { useCallback, useState } from 'react'
 import { supabase } from '../../comune/supabase'
 import { useRicaricaSu, useSerata } from '../../comune/usaDati'
 import {
-  LETTERE, NOMI_TIPO, nomeDi, secondi, useMotoreQuiz, usePreferenza, useProssimaTra, useRoundQuiz, useSecondiRimasti, useSerieQuiz,
+  LETTERE, NOMI_TIPO, nomeDi, secondi, useEsitoQuiz, useMotoreQuiz, usePreferenza, useProssimaTra, useRoundQuiz, useSecondiRimasti, useSerieQuiz,
 } from '../../comune/quiz'
 import DomandaVerso from '../../comune/DomandaVerso'
 import '../../comune/quiz.css'
 import { FILONI } from './domandeSquizz'
+import { SchedaGadget, gadgetValido } from '../../comune/Gadget'
 
 type Residui = { brano: number; verso: number; lore: Record<string, number> }
 type Tipo = 'brano' | 'verso' | 'lore' | 'misto'
@@ -22,6 +23,8 @@ export default function PannelloQuiz() {
   const serata = useSerata()
   const { round, soluzione, risposte } = useRoundQuiz()
   const serie = useSerieQuiz()
+  const esito = useEsitoQuiz()
+  const concluso = !!esito?.concluso
   const [tipo, setTipo] = usePreferenza<Tipo>('squizz-regia-tipo', 'brano')
   const [quante, setQuante] = usePreferenza<number>('squizz-regia-quante', 1)
   const [tempo, setTempo] = usePreferenza<number>('squizz-regia-tempo', 15)
@@ -30,7 +33,7 @@ export default function PannelloQuiz() {
   const [residui, setResidui] = useState<Residui | null>(null)
   const [errore, setErrore] = useState<string | null>(null)
   const [attesa, setAttesa] = useState(false)
-  const [conferma, setConferma] = useState<null | 'annulla' | 'azzera'>(null)
+  const [conferma, setConferma] = useState<null | 'annulla' | 'azzera' | 'concludi' | 'riapri'>(null)
   const aperto = round?.stato === 'aperto'
   const rimasti = useSecondiRimasti(round?.scade_il, aperto)
   const prossima = useProssimaTra(round, serie)
@@ -119,7 +122,7 @@ export default function PannelloQuiz() {
             <button className="pericolo" disabled={attesa || !serie?.attiva} onClick={() => chiama('quiz_ferma_serie')}
               title="Finisce il round in corso e non ne lancia altri">⏹ Ferma serie</button>
           ) : (
-            <button className="primario" disabled={attesa || !residui || residuiTipo[tipo] === 0} onClick={avvia}>
+            <button className="primario" disabled={attesa || concluso || !residui || residuiTipo[tipo] === 0} onClick={avvia}>
               ▶ Avvia {quante > 1 ? `${quante} domande` : '1 domanda'}
             </button>
           )}
@@ -141,6 +144,18 @@ export default function PannelloQuiz() {
               </button>
             )
           })}
+        </div>
+      )}
+
+      {concluso && esito && (
+        <div className="squizz-esito-regia">
+          <div>
+            <strong>🏁 Squizz concluso.</strong> Vince {esito.vincitore ? nomeDi(esito.vincitore) : '?'} con {esito.punti_vincitore} punti
+            {esito.sorteggiato && <> (sorteggiato tra {esito.pari_merito} a pari merito)</>}.
+            {esito.gadget_esaurito && <> Pila gadget esaurita: niente statuina.</>}
+            {' '}Per altre domande tocca “Riapri Squizz” in fondo.
+          </div>
+          {gadgetValido(esito.gadget) && <SchedaGadget gadget={esito.gadget!} titolo="Da consegnare al vincitore" />}
         </div>
       )}
 
@@ -212,6 +227,23 @@ export default function PannelloQuiz() {
               Annulla la domanda {round ? round.numero : ''}
             </button>
             <button className="secondario" onClick={() => setConferma('azzera')}>Azzera tutto lo Squizz</button>
+            {concluso
+              ? <button className="secondario" onClick={() => setConferma('riapri')}>Riapri Squizz</button>
+              : <button className="primario" disabled={attesa} onClick={() => setConferma('concludi')}>🏁 Concludi Squizz</button>}
+          </>
+        )}
+        {conferma === 'concludi' && (
+          <>
+            <span>Concludo lo Squizz? Fermo le serie, decreto il vincitore (a sorte se c'è parità) e gli do un gadget. Dopo non partono altre domande finché non riapri.</span>
+            <button className="pericolo" onClick={() => { setConferma(null); chiama('quiz_concludi') }}>Sì, concludi</button>
+            <button className="secondario" onClick={() => setConferma(null)}>No</button>
+          </>
+        )}
+        {conferma === 'riapri' && (
+          <>
+            <span>Riapro lo Squizz? Il gadget del vincitore torna nella pila e si possono fare altre domande.</span>
+            <button className="pericolo" onClick={() => { setConferma(null); chiama('quiz_riapri') }}>Sì, riapri</button>
+            <button className="secondario" onClick={() => setConferma(null)}>No</button>
           </>
         )}
         {conferma === 'annulla' && round && (

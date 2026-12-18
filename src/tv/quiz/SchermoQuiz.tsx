@@ -1,8 +1,10 @@
 import {
-  LETTERE, NOMI_TIPO, nomeDi, secondi, useClassificaQuiz, useFacce, useMotoreQuiz, useProssimaTra, useRoundQuiz, useSecondiRimasti, useSerieQuiz,
+  LETTERE, NOMI_TIPO, nomeDi, secondi, useClassificaQuiz, useEsitoQuiz, useFacce, useMotoreQuiz, useProssimaTra, useRoundQuiz, useSecondiRimasti, useSerieQuiz,
 } from '../../comune/quiz'
 import DomandaVerso from '../../comune/DomandaVerso'
 import '../../comune/quiz.css'
+import { SchedaGadget, gadgetValido } from '../../comune/Gadget'
+import type { EsitoQuiz } from '../../comune/quiz'
 
 // Schermata TV dello Squizz.
 // Round aperto: domanda, 4 risposte e conto alla rovescia (si può giocare guardando la TV e usare il telefono da telecomando).
@@ -12,11 +14,16 @@ export default function SchermoQuiz() {
   const { round, soluzione, risposte } = useRoundQuiz()
   const serie = useSerieQuiz()
   const classifica = useClassificaQuiz(12)
-  const facce = useFacce([...classifica.map((c) => c.foto_path), ...risposte.map((r) => r.profilo?.foto_path)])
+  const esito = useEsitoQuiz()
+  const facce = useFacce([
+    ...classifica.map((c) => c.foto_path), ...risposte.map((r) => r.profilo?.foto_path), esito?.vincitore?.foto_path,
+  ])
   const aperto = round?.stato === 'aperto'
   const rimasti = useSecondiRimasti(round?.scade_il, aperto)
   const prossima = useProssimaTra(round, serie)
   useMotoreQuiz(round, serie)
+
+  if (esito?.concluso) return <FineSquizz esito={esito} facce={facce} />
 
   if (!round) {
     return (
@@ -119,5 +126,37 @@ function RigaFaccia({ foto, nome, valore }: { foto?: string; nome: string; valor
       <span className="nome">{nome}</span>
       <span className="valore">{valore}</span>
     </li>
+  )
+}
+
+// Squizz concluso: vincitore con la faccia, gadget vinto, classifica grezza congelata.
+function FineSquizz({ esito, facce }: { esito: EsitoQuiz; facce: Record<string, string> }) {
+  const foto = esito.vincitore?.foto_path ? facce[esito.vincitore.foto_path] : undefined
+  const g = gadgetValido(esito.gadget)
+  return (
+    <div className="tv-squizz-fine">
+      <h1 className="titolo-bangers">SQUIZZ FINITO!</h1>
+      <div className="tv-squizz-vince">
+        <div className="tv-squizz-vincitore">
+          {foto ? <img src={foto} alt="" /> : <span className="vuota" aria-hidden="true">😈</span>}
+          <span className="nome">{esito.vincitore ? nomeDi(esito.vincitore) : '?'}</span>
+          <span className="marker">
+            {esito.punti_vincitore} punti
+            {esito.sorteggiato ? ` · sorteggiato tra ${esito.pari_merito} a pari merito` : ''}
+          </span>
+        </div>
+        {g && <SchedaGadget gadget={g} grande titolo="Vince" />}
+        {!g && esito.gadget_esaurito && <p className="marker">Gadget finiti: solo gloria e punti in Analità.</p>}
+      </div>
+      <div className="tv-squizz-podio">
+        {esito.classifica.filter((c) => c.grezzo > 0).slice(0, 12).map((c, i) => (
+          <div key={c.profilo_id} className={c.profilo_id === esito.vincitore_id ? 'p1' : ''}>
+            <span className="pos">{c.posizione ?? i + 1}°</span>
+            <span>{c.nome}</span>
+            <span className="pt">{c.grezzo}</span>
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }

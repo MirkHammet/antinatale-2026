@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../comune/supabase'
+import { gadgetValido } from '../../comune/Gadget'
 import { ICONE_CATEGORIA, NOME_PREMIO, TESTO_STATO, TIPI_PREMIO, nomeDi, ora, useTombola, type TipoPremio } from '../../comune/tombola'
 
 type Voce = { id: number; testo: string; dettaglio: string | null; categoria: string; attiva: boolean }
@@ -65,8 +66,8 @@ export default function PannelloTombola() {
     setErrore(error ? error.message : null)
   }
 
-  async function cambiaValore(tipo: TipoPremio, punti: number) {
-    const { error } = await supabase.from('tombola_valori').update({ punti }).eq('tipo', tipo)
+  async function cambiaValore(tipo: TipoPremio, cambio: { punti?: number; gadget?: boolean }) {
+    const { error } = await supabase.from('tombola_valori').update(cambio).eq('tipo', tipo)
     setErrore(error ? error.message : null)
     ricarica()
   }
@@ -150,8 +151,15 @@ export default function PannelloTombola() {
               <span>
                 <strong style={{ textTransform: 'uppercase' }}>{NOME_PREMIO[t]}</strong>{' '}
                 <input type="number" min={0} defaultValue={v?.punti} key={`${t}-${v?.punti}`} style={{ width: 64, padding: 4 }}
-                  onBlur={(e) => Number(e.target.value) !== v?.punti && cambiaValore(t, Number(e.target.value))} /> pt
+                  onBlur={(e) => Number(e.target.value) !== v?.punti && cambiaValore(t, { punti: Number(e.target.value) })} /> pt{' '}
+                <label style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+                  <input type="checkbox" checked={!!v?.gadget} onChange={(e) => cambiaValore(t, { gadget: e.target.checked })} /> 🎁
+                </label>
                 {p && <> · {nomeDi(p.profili)} alle {ora(p.creato_il)}</>}
+                {p && gadgetValido(p.gadget) && (
+                  <> · <strong>🎁 da consegnare: {p.gadget!.ruota_premi?.nome}</strong> ({p.gadget!.ruota_premi?.piatto})</>
+                )}
+                {p?.gadget_esaurito && <> · <strong>pila gadget esaurita</strong>: vale solo i punti</>}
               </span>
               {p && (
                 <button className="secondario" onClick={() => annulla(t)}>
@@ -162,6 +170,8 @@ export default function PannelloTombola() {
           )
         })}
       </ul>
+
+      <p className="nota">🎁 = il premio dà anche una statuina a caso dalla pila dei gadget (vale per i premi vinti da adesso). Annullando il premio la statuina torna nella pila.</p>
 
       <details>
         <summary>Ultime caselle segnate</summary>

@@ -1,0 +1,23 @@
+/* Scheda di un gadget vinto (statuina 3D): telefono, regia e TV. */
+.scheda-gadget {
+  display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; padding: 8px 12px 8px 8px;
+  border: 3px solid #000; border-radius: 14px; background: rgba(19, 40, 90, 0.95); text-align: left;
+  box-shadow: 0 0 0 2px var(--oro-scuro);
+}
+.scheda-gadget img, .scheda-gadget .segnaposto {
+  width: 72px; height: 72px; border-radius: 10px; object-fit: cover; background: #0b1a3a; display: grid; place-items: center; font-size: 2.2rem;
+}
+.scheda-gadget .testi { display: grid; gap: 2px; min-width: 0; }
+.scheda-gadget strong { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 1.15rem; line-height: 1.15; }
+.scheda-gadget small { color: var(--testo-tenue); }
+.scheda-gadget .titolo { color: var(--oro); font-family: 'Permanent Marker', cursive; }
+.scheda-gadget.piatto-bianco { box-shadow: 0 0 0 3px #f4efe4; }
+.scheda-gadget.piatto-marrone { box-shadow: 0 0 0 3px #a0663a; }
+.scheda-gadget.piatto-rosa { box-shadow: 0 0 0 3px #f2a5a0; }
+.scheda-gadget.piatto-blu { box-shadow: 0 0 0 3px #2e6bd1; }
+
+.scheda-gadget.grande { grid-template-columns: 26vh 1fr; gap: 2.5vw; padding: 1.5vh 2.5vw 1.5vh 1.5vh; border-radius: 3vh; border-width: 0.4vh; }
+.scheda-gadget.grande img, .scheda-gadget.grande .segnaposto { width: 26vh; height: 26vh; border-radius: 2vh; font-size: 14vh; }
+.scheda-gadget.grande strong { font-size: 5.5vh; }
+.scheda-gadget.grande small { font-size: 3vh; }
+.scheda-gadget.grande.piatto-bianco, .scheda-gadget.grande.piatto-marrone, .scheda-gadget.grande.piatto-rosa, .scheda-gadget.grande.piatto-blu { box-shadow: 0 0 0 0.6vh var(--oro), 0 0 6vh rgba(245, 197, 66, 0.5); }

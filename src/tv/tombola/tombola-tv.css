@@ -42,3 +42,5 @@
 @keyframes tv-entra { from { transform: scale(0.3); opacity: 0; } }
 @keyframes tv-pulsa { 50% { transform: scale(1.07) rotate(-2deg); } }
 @media (prefers-reduced-motion: reduce) { .tv-annuncio, .tv-annuncio .grande { animation: none; } }
+.tv-premio .chi em { font-style: normal; font-family: 'Anton', Impact, sans-serif; font-size: 0.85em; }
+.tv-annuncio-gadget { display: flex; justify-content: center; }

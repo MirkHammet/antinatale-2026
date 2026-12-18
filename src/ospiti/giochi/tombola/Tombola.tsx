@@ -5,6 +5,7 @@ import {
   ICONE_CATEGORIA, NOME_PREMIO, TESTO_STATO, TIPI_PREMIO, nomeDi, ora, useNuoviPremi, useTombola,
   type Casella, type Premio,
 } from '../../../comune/tombola'
+import { SchedaGadget, gadgetValido, nomeGadget } from '../../../comune/Gadget'
 import './tombola.css'
 
 // Tombola Antinatale lato ospite: cartella 3×5, si segna da sé toccando la casella.
@@ -47,7 +48,11 @@ export default function Tombola() {
 
   useNuoviPremi(premi, caricato, (p: Premio) => {
     const mio = p.profilo_id === profilo?.id
-    mostra(mio ? `${NOME_PREMIO[p.tipo].toUpperCase()}! Hai vinto ${p.punti} punti` : `${NOME_PREMIO[p.tipo].toUpperCase()} per ${nomeDi(p.profili)}!`, mio)
+    const g = gadgetValido(p.gadget)
+    const premio = NOME_PREMIO[p.tipo].toUpperCase()
+    mostra(mio
+      ? `${premio}! Hai vinto ${p.punti} punti${g ? ` e ${nomeGadget(g)}` : ''}`
+      : `${premio} per ${nomeDi(p.profili)}!${g ? ` Si porta a casa ${nomeGadget(g)}.` : ''}`, mio)
   })
 
   async function tocca(c: Casella) {
@@ -91,6 +96,7 @@ export default function Tombola() {
 
   const segnate = cartella?.filter((c) => c.segnata_il).length ?? 0
   const conSpiegazione = cartella?.filter((c) => c.dettaglio) ?? []
+  const miei = premi.filter((p) => p.profilo_id === profilo?.id && gadgetValido(p.gadget))
 
   return (
     <div className="tombola">
@@ -104,13 +110,21 @@ export default function Tombola() {
           return (
             <div key={t} className={`premio ${p ? 'vinto' : ''} ${p && p.profilo_id === profilo?.id ? 'mio' : ''}`}>
               <strong>{NOME_PREMIO[t]}</strong>
-              <small>{p ? nomeDi(p.profili) : `${v?.punti ?? '?'} punti`}</small>
+              <small>{p ? nomeDi(p.profili) : `${v?.punti ?? '?'} punti${v?.gadget ? ' + 🎁' : ''}`}</small>
             </div>
           )
         })}
       </div>
 
       {errore && <p className="errore">{errore}</p>}
+
+      {miei.length > 0 && (
+        <div className="tombola-gadget">
+          {miei.map((p) => (
+            <SchedaGadget key={p.tipo} gadget={p.gadget!} titolo={`Hai vinto con ${NOME_PREMIO[p.tipo]}: ritiralo dalla regia`} />
+          ))}
+        </div>
+      )}
 
       {cartella && (
         <>
@@ -147,6 +161,23 @@ export default function Tombola() {
       )}
 
       <h3 className="album-titolo">Registro pubblico</h3>
+      {premi.length > 0 && (
+        <ul className="registro-tombola">
+          {premi.map((p) => {
+            const g = gadgetValido(p.gadget)
+            return (
+              <li key={p.tipo} className={p.profilo_id === profilo?.id ? 'mio' : ''}>
+                <span className="ora">{ora(p.creato_il)}</span>
+                <span>
+                  🏆 <strong>{nomeDi(p.profili)}</strong> fa {NOME_PREMIO[p.tipo]}: +{p.punti} punti
+                  {g && <> e 🎁 {nomeGadget(g)}</>}
+                  {p.gadget_esaurito && <> (gadget finiti)</>}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
       {registro.length === 0 ? (
         <p className="nota">Ancora nessuna casella segnata.</p>
       ) : (
