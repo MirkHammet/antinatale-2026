@@ -13,6 +13,7 @@ export type Comando =
   | { comando: 'proiezione'; argomenti: { proiezione_id: string } }
   | { comando: 'estratto'; argomenti: { versione_id: number; percorso: string; inizio_s: number; durata_s: number; round_id?: number } }
   | { comando: 'auto'; argomenti: { attivo: boolean } }
+  | { comando: 'pausa_brani'; argomenti: { secondi: number } }
   | { comando: 'vista'; argomenti: { vista: VistaTv } }
 
 export type NomeComando = Comando['comando']
@@ -30,6 +31,8 @@ export type StatoPlayer = {
   durata_s: number
   volume: number
   auto: boolean
+  /** Secondi di pausa (classifica sulla TV) tra un brano e l'altro con l'automatico acceso. */
+  pausa_brani_s?: number
   vista: VistaTv
   prossimo: string | null
   /** Secondi al prossimo brano quando è partito il conto alla rovescia tra un brano e l'altro. */

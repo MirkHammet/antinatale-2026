@@ -29,7 +29,7 @@ html { font-size: 14px; }
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
   background: #050d20; border: 2px solid #000; border-radius: 12px; padding: 6px 10px;
 }
-.mini-info { display: grid; gap: 2px; min-width: 200px; flex: 1; }
+.mini-info { display: grid; gap: 2px; min-width: 200px; flex: 1 1 220px; }
 .mini-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini-info .spento { color: var(--rosso); }
 .mini-info small { color: var(--testo-tenue); }
@@ -37,7 +37,9 @@ html { font-size: 14px; }
 .mini-barra > div { height: 100%; background: var(--fuoco); }
 .mini-tasti { display: flex; gap: 6px; align-items: center; }
 .regia .mini-tasti button { min-width: 50px; min-height: 44px; font-size: 1.2rem; padding: 4px 8px; }
-.mini-volume { min-width: 32px; text-align: center; font-variant-numeric: tabular-nums; }
+.mini-volume { display: flex; align-items: center; gap: 8px; flex: 1 1 380px; min-width: 260px; font-size: 1.2rem; }
+.mini-volume .cursore { flex: 1; }
+.mini-volume-numero { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; font-size: 1rem; font-weight: 700; }
 .mini-errore { flex-basis: 100%; }
 
 /* ------------------------------------------------ player */
@@ -56,7 +58,20 @@ html { font-size: 14px; }
 .riga.a-capo { flex-wrap: wrap; }
 .registro li.spenta { opacity: 0.55; }
 .registro li .primario { padding: 8px 14px; font-size: 1.1rem; }
-.regia input[type='range'] { padding: 0; border: none; background: transparent; height: 32px; }
+.regia input[type='range'] { padding: 0; border: none; background: transparent; height: 32px; accent-color: var(--oro); }
+/* cursori comodi col dito: binario spesso e pomello grande */
+.regia .cursore { -webkit-appearance: none; appearance: none; height: 44px; min-width: 0; touch-action: none; }
+.regia .cursore::-webkit-slider-runnable-track { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.25); }
+.regia .cursore::-moz-range-track { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.25); }
+.regia .cursore::-moz-range-progress { height: 10px; border-radius: 6px; background: var(--oro); }
+.regia .cursore::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: var(--oro); border: 3px solid #000; }
+.regia .cursore::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--oro); border: 3px solid #000; }
+.regia .cursore:disabled { opacity: 0.4; }
+.volume-regia { display: grid; grid-template-columns: auto 48px 1fr 48px; gap: 8px; align-items: center; font-weight: 700; }
+.volume-regia span { min-width: 56px; font-variant-numeric: tabular-nums; }
+.pausa-brani { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pausa-brani span { font-weight: 700; margin-right: 4px; }
+.regia .pausa-brani button { min-width: 52px; padding: 8px 10px; font-size: 1rem; }
 
 /* ------------------------------------------------ scaletta */
 .risultati li { flex-wrap: wrap; background: var(--notte-2); border-radius: 10px; padding: 6px 8px; }

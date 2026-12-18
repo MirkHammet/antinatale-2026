@@ -86,7 +86,9 @@ export function ProviderSessione({ children }: { children: ReactNode }) {
   }, [ricaricaProfilo])
 
   const esci = useCallback(async () => {
-    await supabase.auth.signOut()
+    // scope 'local': esce solo da questo dispositivo. Il default ('global') revoca le sessioni dello stesso
+    // profilo ovunque, compresa la TV sul Mac che usa l'account di Mirko (18/12 il player si è sloggato così).
+    await supabase.auth.signOut({ scope: 'local' })
     setProfilo(null)
   }, [])
 

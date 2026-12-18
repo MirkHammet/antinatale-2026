@@ -7,6 +7,16 @@ import { codiceDaQr, codiceStampato, numeroBiglietto, type Biglietto } from '../
 import StampaBiglietti from './StampaBiglietti'
 import './biglietti.css'
 
+// Su alcuni Android (il tablet della regia) il BarcodeDetector nativo apre la fotocamera ma non riconosce mai nulla,
+// per esempio finché Play Services non ha scaricato il modulo dei codici. Usiamo sempre il lettore JavaScript di qr-scanner.
+;(QrScanner as unknown as { _disableBarcodeDetector: boolean })._disableBarcodeDetector = true
+
+// Zona letta: tutto il fotogramma (non solo il quadrato centrale), ridotto al massimo a 800 px di lato.
+function zonaIntera(v: HTMLVideoElement) {
+  const scala = Math.min(1, 800 / Math.max(v.videoWidth, v.videoHeight))
+  return { x: 0, y: 0, width: v.videoWidth, height: v.videoHeight, downScaledWidth: Math.round(v.videoWidth * scala), downScaledHeight: Math.round(v.videoHeight * scala) }
+}
+
 type Persona = { id: string; nome: string; soprannome: string | null; foto_path: string | null }
 type Esito =
   | { tipo: 'valido' | 'gia_entrato'; biglietto: Biglietto; persona: Persona | null; foto: string | null }
@@ -89,10 +99,15 @@ export default function PannelloIngresso() {
         if (codice) valida(codice)
         else setEsito({ tipo: 'sconosciuto', testo: 'Questo QR non è un biglietto dell’Antinatale.' })
       },
-      { preferredCamera: 'environment', highlightScanRegion: true, maxScansPerSecond: 5 },
+      { preferredCamera: 'environment', maxScansPerSecond: 6, calculateScanRegion: zonaIntera },
     )
-    lettore.start().catch(() => {
-      setEsito({ tipo: 'sconosciuto', testo: 'Fotocamera non disponibile: dai il permesso o scrivi il codice.' })
+    lettore.start().then(() => {
+      // messa a fuoco continua dove il browser la permette: con il fuoco fisso un QR da vicino resta sfocato
+      const traccia = (video.current?.srcObject as MediaStream | null)?.getVideoTracks()[0]
+      traccia?.applyConstraints({ advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] }).catch(() => {})
+    }).catch((e) => {
+      const motivo = e instanceof Error ? e.message : String(e)
+      setEsito({ tipo: 'sconosciuto', testo: `Fotocamera non disponibile (${motivo}): dai il permesso, usa “Foto del QR” o scrivi il codice.` })
       setScansiono(false)
     })
     return () => {
@@ -100,6 +115,19 @@ export default function PannelloIngresso() {
       lettore.destroy()
     }
   }, [scansiono, valida])
+
+  // Piano B: foto del QR con la fotocamera di sistema, letta da qr-scanner.
+  async function leggiFoto(file: File | undefined) {
+    if (!file) return
+    try {
+      const r = await QrScanner.scanImage(file, { returnDetailedScanResult: true })
+      const codice = codiceDaQr(r.data)
+      if (codice) valida(codice)
+      else setEsito({ tipo: 'sconosciuto', testo: 'Questo QR non è un biglietto dell’Antinatale.' })
+    } catch {
+      setEsito({ tipo: 'sconosciuto', testo: 'Nella foto non trovo un QR: riprova più da vicino e con più luce.' })
+    }
+  }
 
   async function segna(b: Biglietto, entrato: boolean) {
     await supabase.from('biglietti').update({ entrato_il: entrato ? new Date().toISOString() : null }).eq('codice', b.codice)
@@ -116,10 +144,16 @@ export default function PannelloIngresso() {
         <button className="secondario" onClick={() => setStampa(true)} disabled={!biglietti.length}>🖨️ Stampa biglietti</button>
       </div>
 
-      <button className={scansiono ? 'pericolo' : 'primario'} onClick={() => setScansiono(!scansiono)}>
-        {scansiono ? 'Ferma la fotocamera' : '📷 Scansiona un biglietto'}
-      </button>
-      {scansiono && <video ref={video} className="ingresso-video" muted playsInline />}
+      <div className="ingresso-comandi">
+        <button className={scansiono ? 'pericolo' : 'primario'} onClick={() => setScansiono(!scansiono)}>
+          {scansiono ? 'Ferma la fotocamera' : '📷 Scansiona un biglietto'}
+        </button>
+        <label className="secondario bottone-file">
+          📸 Foto del QR
+          <input type="file" accept="image/*" capture="environment" onChange={(e) => { leggiFoto(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
+      </div>
+      {scansiono && <div className="ingresso-camera"><video ref={video} className="ingresso-video" muted playsInline autoPlay /></div>}
 
       {esito && (
         <div className={`ingresso-esito ${esito.tipo}`} role="status">

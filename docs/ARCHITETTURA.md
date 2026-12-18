@@ -43,7 +43,7 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
 - La regia (tablet, telefono) scrive in `comandi_regia`; il player li esegue in ordine e segna `eseguito_il` ed `errore`.
   All'avvio i comandi più vecchi di 60 secondi vengono scartati. Comandi: `play {brano_id | versione_id | scaletta_id}`,
   `play_pausa`, `pausa`, `riprendi`, `stop`, `prossimo`, `precedente`, `volume {valore | delta}`, `cerca {posizione_s | delta_s}`,
-  `proiezione {proiezione_id}`, `estratto {versione_id, percorso, inizio_s, durata_s, round_id}`, `auto {attivo}`,
+  `proiezione {proiezione_id}`, `estratto {versione_id, percorso, inizio_s, durata_s, round_id}`, `auto {attivo}`, `pausa_brani {secondi}`,
   `vista {auto | testo | classifica | logo}`, `ricarica`, `rileggi_proiezioni` (tipi in `src/comune/player.ts`).
 - L'estratto del quiz non tocca `serata.brano_id`: la risposta resta segreta. Mette in pausa il brano in corso.
 - Il player aggiorna `serata` (media, brano, versione, `scaletta_id`, `in_riproduzione`, `iniziato_il`) e manda ogni secondo
