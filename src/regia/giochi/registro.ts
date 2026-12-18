@@ -8,14 +8,15 @@ import PannelloPresenze from '../presenze/PannelloPresenze'
 import PannelloIngresso from '../biglietti/PannelloIngresso'
 
 // Registro dei pannelli di regia aggiunti dai sotto task (player, tombola, quiz, ruota). Una riga a testa.
-export type PannelloRegia = { id: string; nome: string; Componente: ComponentType }
+// emoji: icona della scheda nella barra in alto (il nome resta come etichetta per l'accessibilità).
+export type PannelloRegia = { id: string; nome: string; emoji: string; Componente: ComponentType }
 
 export const PANNELLI_REGIA: PannelloRegia[] = [
-  { id: 'player', nome: 'Player', Componente: PannelloPlayer },
-  { id: 'scaletta', nome: 'Scaletta', Componente: PannelloScaletta },
-  { id: 'tombola', nome: 'Trombola', Componente: PannelloTombola },
-  { id: 'quiz', nome: 'Squizz', Componente: PannelloQuiz },
-  { id: 'ruota', nome: 'Rota del Porcoddio', Componente: PannelloRuota },
-  { id: 'presenze', nome: 'Presenze', Componente: PannelloPresenze },
-  { id: 'ingresso', nome: 'Ingresso', Componente: PannelloIngresso },
+  { id: 'player', nome: 'Player', emoji: '🎵', Componente: PannelloPlayer },
+  { id: 'scaletta', nome: 'Scaletta', emoji: '📋', Componente: PannelloScaletta },
+  { id: 'tombola', nome: 'Trombola', emoji: '🎱', Componente: PannelloTombola },
+  { id: 'quiz', nome: 'Squizz', emoji: '❓', Componente: PannelloQuiz },
+  { id: 'ruota', nome: 'Rota del Porcoddio', emoji: '🎡', Componente: PannelloRuota },
+  { id: 'presenze', nome: 'Presenze', emoji: '👥', Componente: PannelloPresenze },
+  { id: 'ingresso', nome: 'Ingresso', emoji: '🎟️', Componente: PannelloIngresso },
 ]
