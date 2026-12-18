@@ -112,3 +112,21 @@ html { font-size: 14px; }
 @keyframes lampeggia-recap { from { box-shadow: 0 0 8px rgba(245, 197, 66, 0.3); } to { box-shadow: 0 0 28px rgba(245, 197, 66, 0.8); } }
 .interruttore { gap: 10px; align-items: center; }
 .interruttore input { width: 28px; height: 28px; flex: none; }
+/* ------------------------------------------------ Analità */
+.analita-tabella { display: grid; gap: 4px; overflow-x: auto; }
+.analita-riga {
+  display: grid; grid-template-columns: 32px 40px minmax(140px, 1.6fr) repeat(5, minmax(78px, 1fr)) 70px;
+  gap: 8px; align-items: center; padding: 4px 6px; border-radius: 8px; background: rgba(255, 255, 255, 0.04);
+  font-variant-numeric: tabular-nums;
+}
+.analita-riga > span { display: grid; text-align: right; }
+.analita-riga .chi, .analita-riga .pos { text-align: left; }
+.analita-riga small { color: var(--testo-tenue); font-size: 0.75rem; }
+.analita-riga .pos { font-family: 'Anton', Impact, sans-serif; font-size: 1.2rem; }
+.analita-riga .totale { font-family: 'Anton', Impact, sans-serif; font-size: 1.4rem; color: var(--oro); }
+.analita-riga.testata { background: transparent; color: var(--testo-tenue); font-size: 0.8rem; }
+.analita-riga.spenta { opacity: 0.55; }
+.analita-riga.podio-1 .pos { color: var(--oro); }
+.analita-riga.podio-2 .pos { color: var(--argento); }
+.analita-riga.podio-3 .pos { color: #cd7f32; }
+.analita-riga .faccina { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #000; background: var(--notte-3); display: grid; place-items: center; }

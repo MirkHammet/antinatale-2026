@@ -139,6 +139,7 @@ h2.sezione { font-family: 'Anton', Impact, sans-serif; letter-spacing: 1px; font
 .votante .nome small { color: var(--testo-tenue); font-weight: 400; font-size: 0.78rem; }
 .votante .valore { font-family: 'Anton', Impact, sans-serif; color: var(--oro); min-width: 28px; text-align: right; }
 .votante.segreti { grid-template-columns: 36px 1fr auto; }
+.votante.per-gioco { grid-template-columns: 36px 1fr auto; }
 
 /* Installazione dell'app */
 /* icone nel bucket pubblico "icone" di Supabase: niente immagini dei Prophilax nel repository */

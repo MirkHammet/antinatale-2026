@@ -84,3 +84,32 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
   riproduzione evidenziato (`src/comune/TestoDita.tsx`). Tutti i testi passano da `src/comune/TestoCanzone.tsx`.
 - TV: proiezione a tutto schermo > schermo del gioco attivo (`SCHERMI_TV[serata.gioco_attivo]`) > vista scelta dalla regia >
   testo del brano in corso > classifiche.
+
+## Analità: classifica generale e budget punti
+
+Tutti i punti stanno in `public.punti` (colonna `gioco`). La vista `classifica_generale` (security invoker) somma per profilo:
+
+| Colonna | Da dove viene |
+| --- | --- |
+| `tombola` | righe `gioco = 'tombola'` (premi della Trombola) |
+| `quiz` | Squizz **normalizzato**: posizione tra i partecipanti (`presenze.partecipa`) per punti grezzi, valore dalla scala fissa; a pari merito la media arrotondata dei valori delle posizioni occupate. Finché nessuno ha punti Squizz vale 0 per tutti. Calcolato dal vivo da `private.quiz_normalizzato()`: nessuna riga scritta, resta giusto se un round viene annullato |
+| `quiz_grezzo`, `quiz_posizione` | punti per risposta (righe `gioco = 'quiz'`) e posizione nel Squizz (null per chi non partecipa o se non si è ancora giocato) |
+| `ruota` | righe `gioco = 'ruota'` |
+| `torneo` | righe `gioco = 'picchiaduro'` (il torneo scrive con questo valore, già ammesso dal vincolo di `punti`) |
+| `altro` | righe `gioco = 'manuale'` (punti a mano) |
+| `totale` | `tombola + quiz (normalizzato) + ruota + torneo + altro` |
+| `partecipa` | il profilo è tra i partecipanti della serata |
+
+Le schermate dello Squizz (TV e telefono) mostrano la classifica grezza (`quiz_grezzo`); Analità (ospiti, TV, scheda 🏆 della regia)
+mostra il totale e il dettaglio per gioco. Le scale stanno in un posto solo: `private.punti_scala(gioco)` (leggibile con la rpc
+`punti_scala`).
+
+### Budget punti (D11)
+
+| Gioco | Punti | Ordine di grandezza per il vincitore |
+| --- | --- | --- |
+| Squizz | per posizione: 100, 80, 65, 52, 42, 34, 27, 21, 16, 12, 8, 5 | 100 |
+| Torneo | solo top 3: 70, 45, 25 (`private.punti_scala('torneo')`) | 70 |
+| Trombola | ambo 5, terno 10, quaterna 15, cinquina 25, tombola 50 (`tombola_valori`, un vincitore per premio e partita) | 5-105 per partita |
+| Rota del Porcoddio | +5, +10, -5, -10 per spicchio | tipico tra -20 e +30 |
+| Punti a mano | liberi dalla regia | - |
