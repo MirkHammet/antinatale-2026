@@ -82,6 +82,11 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
   "Solo recap" (fino all'ultimo suonato, non avanza), cambio del prossimo Dito.
 - Durante una Dita la TV (`SchermoBrano`) e la pagina Live mostrano i testi dal Dito 1 fino a `fino_a`, con quello in
   riproduzione evidenziato (`src/comune/TestoDita.tsx`). Tutti i testi passano da `src/comune/TestoCanzone.tsx`.
+- Bestemmie subliminali (solo pagina Live dei telefoni, mai TV né Dita): `TestoCanzone` con la prop `subliminale`
+  (`src/comune/subliminali.ts`). Una riga vuota singola su 5 tra le strofe, al massimo 2 per canzone, scelta
+  deterministica col seme = id del testo. Le bestemmie arrivano dalla rpc `subliminali()` (bestemmie preferite dei
+  profili con biglietto + voci attive "bestemmia" della Trombola), mai dal repo. Il testo resta nella riga vuota
+  (altezza invariata) con un colore che stacca dallo sfondo del 4% circa (`tema.css`, `.verso.subliminale`).
 - TV: proiezione a tutto schermo > schermo del gioco attivo (`SCHERMI_TV[serata.gioco_attivo]`) > vista scelta dalla regia >
   testo del brano in corso > classifiche.
 
