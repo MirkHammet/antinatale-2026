@@ -37,8 +37,9 @@
   display: flex; flex-direction: column; align-items: center; gap: 12mm;
 }
 .bf-taglio { width: 200mm; height: 75mm; flex: none; overflow: hidden; border-radius: 3mm; }
-/* disegnato a 1181 × 443 px (come la bozza) e ridotto a 200 × 75 mm */
-.bf { position: relative; width: 1181px; height: 443px; transform: scale(0.64006); transform-origin: 0 0; color: #fff; font-family: 'Anton', Impact, sans-serif; }
+/* disegnato a 1181 × 443 px (come la bozza) e ridotto a 200 × 75 mm con zoom: con transform Chrome in stampa
+   a volte perdeva lo sfondo del tagliando. Il blu pieno sotto fa da riserva se un gradiente non viene stampato. */
+.bf { position: relative; width: 1181px; height: 443px; zoom: 0.64006; color: #fff; font-family: 'Anton', Impact, sans-serif; background-color: #0b1336; }
 .bf, .bf * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .bf-corpo {
   position: absolute; left: 0; top: 0; width: 886px; height: 443px; overflow: hidden;
@@ -48,7 +49,7 @@
 }
 .bf-tagliando {
   position: absolute; left: 886px; top: 0; width: 295px; height: 443px; border-left: 4px dashed #e6b43e;
-  background: radial-gradient(ellipse 90% 70% at 50% 40%, #24387a, #0b1336 70%);
+  background: #0b1336 radial-gradient(ellipse 90% 70% at 50% 40%, #24387a, #0b1336 70%);
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
 }
 .bf-mascotte { position: absolute; left: -40px; top: -10px; width: 420px; opacity: 0.6; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, #000 55%, transparent 100%); }
@@ -76,6 +77,8 @@
 .bf-campo { padding: 5px 4px; text-align: center; overflow: hidden; }
 .bf-campo i { display: block; font-style: normal; font-size: 11px; letter-spacing: 3px; color: #9fb0e8; }
 .bf-campo b { font-weight: 400; font-size: 22px; letter-spacing: 1px; white-space: nowrap; }
+.bf-campo.lungo b { font-size: 18px; }
+.bf-campo.lunghissimo b { font-size: 15px; }
 .bf-campo.largo { grid-column: span 3; border-top: 1px solid rgba(230, 180, 62, 0.35); }
 /* oro pieno: il testo sfumato (background-clip) in stampa lascia un riquadro attorno */
 .bf-oro { color: #f2c14e; }
