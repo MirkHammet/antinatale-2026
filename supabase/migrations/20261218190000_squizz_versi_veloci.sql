@@ -16,7 +16,7 @@ create or replace function private.quiz_ricostruisci_versi()
 returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  delete from private.quiz_versi;
+  delete from private.quiz_versi where true; -- "where true": via API il modulo safeupdate rifiuta le delete senza where
   insert into private.quiz_versi (brano_id, titolo, testo_id, riga, dopo)
   with candidati as (
     select b.id as brano_id, b.titolo, b.testo_id, l.riga, l.n,
@@ -65,8 +65,7 @@ begin
   return null;
 end;
 $$;
-drop trigger if exists quiz_versi_dopo_testi on public.testi;
-create trigger quiz_versi_dopo_testi
+create or replace trigger quiz_versi_dopo_testi
   after insert or update of testo or delete on public.testi
   for each statement execute function private.quiz_versi_dopo_testi();
 
