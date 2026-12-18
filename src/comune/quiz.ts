@@ -105,16 +105,17 @@ export function useRoundQuiz() {
   return { round, soluzione, risposte, pronto, ricarica: carica }
 }
 
-// Classifica dei punti del quiz (dalla vista generale).
+// Classifica grezza del Squizz (punti per risposta, dalla vista generale). In Analità conta invece la posizione
+// (colonna quiz della vista, normalizzata): qui quiz è il grezzo, letto dalla colonna quiz_grezzo.
 export type RigaClassificaQuiz = { profilo_id: string; nome: string; soprannome: string | null; foto_path: string | null; quiz: number }
 export function useClassificaQuiz(limite = 10): RigaClassificaQuiz[] {
   const [righe, setRighe] = useState<RigaClassificaQuiz[]>([])
   const carica = useCallback(async () => {
     const { data } = await supabase
       .from('classifica_generale')
-      .select('profilo_id, nome, soprannome, foto_path, quiz')
-      .gt('quiz', 0)
-      .order('quiz', { ascending: false })
+      .select('profilo_id, nome, soprannome, foto_path, quiz:quiz_grezzo')
+      .gt('quiz_grezzo', 0)
+      .order('quiz_grezzo', { ascending: false })
       .limit(limite)
     setRighe((data as RigaClassificaQuiz[]) ?? [])
   }, [limite])
