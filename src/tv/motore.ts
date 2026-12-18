@@ -29,7 +29,7 @@ export type Istantanea = {
   avvisi: string[]
 }
 
-const PAUSA_TRA_BRANI_S = 10
+const PAUSA_TRA_BRANI_PREDEFINITA_S = 10
 const COMANDI_SCADUTI_MS = 60_000
 const FADE_MS = 300
 const CHIAVE_IMPOSTAZIONI = 'antinatale-player-impostazioni'
@@ -58,6 +58,7 @@ export class Motore {
   private indiceParte = 0
   private volume = 0.8
   private auto = true
+  private pausaBrani = PAUSA_TRA_BRANI_PREDEFINITA_S
   private vista: VistaTv = 'auto'
   private errore: string | null = null
   private serveClic = false
@@ -84,6 +85,7 @@ export class Motore {
     const imp = JSON.parse(localStorage.getItem(CHIAVE_IMPOSTAZIONI) ?? '{}')
     if (typeof imp.volume === 'number') this.volume = imp.volume
     if (typeof imp.auto === 'boolean') this.auto = imp.auto
+    if (typeof imp.pausaBrani === 'number') this.pausaBrani = imp.pausaBrani
 
     this.video = document.createElement('video')
     this.video.className = 'video-tv'
@@ -234,6 +236,11 @@ export class Motore {
         if (!this.auto) this.annullaPausa()
         this.salvaImpostazioni()
         return this.notifica()
+      case 'pausa_brani':
+        // secondi di classifica tra un brano e l'altro con l'automatico acceso (0-120)
+        this.pausaBrani = Math.max(0, Math.min(120, Math.round(Number(a.secondi ?? PAUSA_TRA_BRANI_PREDEFINITA_S))))
+        this.salvaImpostazioni()
+        return this.notifica()
       case 'vista':
         this.vista = (['auto', 'testo', 'classifica', 'logo'] as VistaTv[]).includes(a.vista as VistaTv) ? (a.vista as VistaTv) : 'auto'
         return this.notifica()
@@ -365,12 +372,12 @@ export class Motore {
       if (this.auto) {
         const prossimo = await this.trovaVicino(+1)
         if (prossimo) {
-          this.finePausa = Date.now() + PAUSA_TRA_BRANI_S * 1000
+          this.finePausa = Date.now() + this.pausaBrani * 1000
           this.timerPausa = window.setTimeout(() => {
             this.timerPausa = null
             this.finePausa = null
             this.suona({ scalettaId: prossimo.id, conIntro: true }).catch((e) => this.avvisa(e.message))
-          }, PAUSA_TRA_BRANI_S * 1000)
+          }, this.pausaBrani * 1000)
         }
       }
     }
@@ -510,7 +517,7 @@ export class Motore {
   }
 
   private salvaImpostazioni() {
-    localStorage.setItem(CHIAVE_IMPOSTAZIONI, JSON.stringify({ volume: this.volume, auto: this.auto }))
+    localStorage.setItem(CHIAVE_IMPOSTAZIONI, JSON.stringify({ volume: this.volume, auto: this.auto, pausaBrani: this.pausaBrani }))
   }
 
   private async playSicuro(el: HTMLMediaElement) {
@@ -652,6 +659,7 @@ export class Motore {
       durata_s: this.durata(),
       volume: this.volume,
       auto: this.auto,
+      pausa_brani_s: this.pausaBrani,
       vista: this.vista,
       prossimo: this.prossimoTitolo,
       pausa_tra_brani_s: this.finePausa ? Math.max(0, Math.ceil((this.finePausa - Date.now()) / 1000)) : null,

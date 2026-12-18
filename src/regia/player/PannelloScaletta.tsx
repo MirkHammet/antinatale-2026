@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../comune/supabase'
 import { formattaTempo } from '../../comune/player'
 import { useRicaricaSu, useSerata } from '../../comune/usaDati'
@@ -44,6 +44,18 @@ export default function PannelloScaletta() {
   useRicaricaSu(['scaletta'], carica)
 
   const daSuonare = voci.filter((v) => !v.suonato_il).length
+
+  // All'apertura della scheda porta la lista al brano in onda (o al primo da suonare), una volta sola.
+  const lista = useRef<HTMLOListElement>(null)
+  const giaScorso = useRef(false)
+  useEffect(() => {
+    if (giaScorso.current || !serata || !voci.length || !catalogo) return
+    giaScorso.current = true
+    const bersaglio = voci.find((v) => v.id === serata.scaletta_id) ?? voci.find((v) => !v.suonato_il)
+    if (!bersaglio) return
+    const el = lista.current?.querySelector(`[data-voce="${bersaglio.id}"]`)
+    requestAnimationFrame(() => el?.scrollIntoView({ block: 'center' }))
+  }, [serata, voci, catalogo])
 
   async function esegui(f: () => Promise<{ error: { message: string } | null } | void>) {
     setOccupato(true)
@@ -164,13 +176,13 @@ export default function PannelloScaletta() {
       )}
       {(errore || erroreComando) && <p className="errore">{errore ?? erroreComando}</p>}
       {!voci.length && <p className="nota">Scaletta vuota. Creala dalla classifica o aggiungi brani a mano.</p>}
-      <ol className="scaletta">
+      <ol className="scaletta" ref={lista}>
         {voci.map((v, i) => {
           const b = catalogo?.brani.get(v.brano_id)
           const versioni = catalogo?.versioni.get(v.brano_id) ?? []
           const inOnda = serata?.scaletta_id === v.id
           return (
-            <li key={v.id} className={`${inOnda ? 'in-onda' : ''} ${v.suonato_il ? 'suonato' : ''}`}>
+            <li key={v.id} data-voce={v.id} className={`${inOnda ? 'in-onda' : ''} ${v.suonato_il ? 'suonato' : ''}`}>
               <span className="numero">{inOnda ? '🔊' : v.suonato_il ? '✓' : i + 1}</span>
               <div className="voce">
                 <strong>{b?.titolo ?? v.brano_id}</strong>

@@ -4,6 +4,7 @@ import { formattaTempo, type VistaTv } from '../../comune/player'
 import { useRicaricaSu, useSerata } from '../../comune/usaDati'
 import type { Proiezione } from '../../comune/tipi'
 import { useComando, useStatoPlayer } from './usaPlayer'
+import Cursore from './Cursore'
 
 const VISTE: { id: VistaTv; nome: string }[] = [
   { id: 'auto', nome: 'Automatica' },
@@ -11,6 +12,9 @@ const VISTE: { id: VistaTv; nome: string }[] = [
   { id: 'classifica', nome: 'Classifica' },
   { id: 'logo', nome: 'Logo' },
 ]
+
+// Secondi di classifica tra un brano e l'altro (automatico acceso), scelti dalla regia e ricordati dal player.
+const PAUSE = [0, 5, 10, 20, 30, 60]
 
 // Telecomando del player per il tablet: pulsanti grandi, volume, cosa mostra la TV, proiezioni.
 export default function PannelloPlayer() {
@@ -31,6 +35,7 @@ export default function PannelloPlayer() {
     setErroreSerata(error?.message ?? null)
   }
 
+  const pausa = stato?.pausa_brani_s ?? 10
   const avanzamento = stato?.durata_s ? stato.posizione_s / stato.durata_s : 0
 
   return (
@@ -53,22 +58,27 @@ export default function PannelloPlayer() {
           <button className="secondario" onClick={() => invia('cerca', { delta_s: 10 })}>⏩<small>+10 s</small></button>
           <button className="secondario" onClick={() => invia('prossimo')}>⏭<small>Avanti</small></button>
         </div>
-        <label>
-          Volume {stato ? Math.round(stato.volume * 100) : ''}
-          <div className="riga">
-            <button className="secondario" onClick={() => invia('volume', { delta: -0.05 })}>−</button>
-            <Cursore max={100} valore={Math.round((stato?.volume ?? 0.8) * 100)} etichetta="Volume"
-              quandoRilasci={(v) => invia('volume', { valore: v / 100 })} />
-            <button className="secondario" onClick={() => invia('volume', { delta: 0.05 })}>+</button>
-          </div>
-        </label>
+        <div className="volume-regia">
+          <span>🔊 {stato ? Math.round(stato.volume * 100) : '–'}</span>
+          <button className="secondario" onClick={() => invia('volume', { delta: -0.02 })} aria-label="Volume giù">−</button>
+          <Cursore max={100} valore={Math.round((stato?.volume ?? 0.8) * 100)} etichetta="Volume" live
+            quandoRilasci={(v) => invia('volume', { valore: v / 100 })} />
+          <button className="secondario" onClick={() => invia('volume', { delta: 0.02 })} aria-label="Volume su">+</button>
+        </div>
         <div className="riga a-capo">
           <button className={stato?.auto ? 'primario' : 'secondario'} onClick={() => invia('auto', { attivo: !stato?.auto })}>
             Automatico {stato?.auto ? 'ON' : 'OFF'}
           </button>
           <button className="pericolo" onClick={() => invia('stop')}>⏹ Stop</button>
         </div>
-        <p className="nota">Automatico ON: a fine brano la TV mostra la classifica per 10 secondi, poi parte il prossimo della scaletta.</p>
+        <div className="pausa-brani">
+          <span>Pausa tra i brani</span>
+          {PAUSE.map((sec) => (
+            <button key={sec} className={pausa === sec ? 'primario' : 'secondario'} disabled={!stato}
+              onClick={() => invia('pausa_brani', { secondi: sec })}>{sec} s</button>
+          ))}
+        </div>
+        <p className="nota">Automatico ON: a fine brano la TV mostra la classifica per {pausa} secondi, poi parte il prossimo della scaletta.</p>
         {(errore || stato?.errore) && <p className="errore">{errore ?? stato?.errore}</p>}
       </section>
 
@@ -106,20 +116,5 @@ export default function PannelloPlayer() {
         </ul>
       </section>
     </>
-  )
-}
-
-// Cursore che segue il player ma, mentre lo trascini, aspetta il rilascio prima di mandare il comando.
-function Cursore(p: { max: number; valore: number; disabilitato?: boolean; etichetta: string; quandoRilasci: (v: number) => void }) {
-  const [trascino, setTrascino] = useState<number | null>(null)
-  const rilascia = () => {
-    if (trascino != null) p.quandoRilasci(trascino)
-    setTrascino(null)
-  }
-  return (
-    <input type="range" min={0} max={p.max} step={1} value={trascino ?? p.valore} disabled={p.disabilitato} aria-label={p.etichetta}
-      style={{ accentColor: 'var(--oro)' }}
-      onChange={(e) => setTrascino(Number(e.target.value))}
-      onPointerUp={rilascia} onKeyUp={rilascia} onBlur={() => setTrascino(null)} />
   )
 }

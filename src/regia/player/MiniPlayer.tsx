@@ -1,5 +1,6 @@
 import { formattaTempo } from '../../comune/player'
 import { useComando, useStatoPlayer } from './usaPlayer'
+import Cursore from './Cursore'
 
 // Barra sempre visibile in cima alla regia: cosa suona e i tasti essenziali, da qualunque scheda.
 export default function MiniPlayer() {
@@ -26,9 +27,12 @@ export default function MiniPlayer() {
         <button className="secondario" onClick={() => invia('precedente')} aria-label="Precedente">⏮</button>
         <button className="primario" onClick={() => invia('play_pausa')} aria-label="Play o pausa">{stato?.in_riproduzione ? '⏸' : '▶'}</button>
         <button className="secondario" onClick={() => invia('prossimo')} aria-label="Prossimo">⏭</button>
-        <button className="secondario" onClick={() => invia('volume', { delta: -0.05 })} aria-label="Volume giù">🔉</button>
-        <span className="mini-volume">{stato ? Math.round(stato.volume * 100) : '–'}</span>
-        <button className="secondario" onClick={() => invia('volume', { delta: 0.05 })} aria-label="Volume su">🔊</button>
+      </div>
+      <div className="mini-volume">
+        <span aria-hidden="true">🔊</span>
+        <Cursore max={100} valore={Math.round((stato?.volume ?? 0.8) * 100)} etichetta="Volume" live disabilitato={!stato}
+          quandoRilasci={(v) => invia('volume', { valore: v / 100 })} />
+        <span className="mini-volume-numero">{stato ? Math.round(stato.volume * 100) : '–'}</span>
       </div>
       {(errore || stato?.errore) && <p className="errore mini-errore">{errore ?? stato?.errore}</p>}
     </div>
