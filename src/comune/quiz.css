@@ -143,10 +143,10 @@
 .tv-quiz-opzioni.colonna { grid-template-columns: 1fr; gap: 1.4vh; }
 .tv-quiz-opzioni.colonna li { padding: 1.6vh 1vw; font-size: 1.6vw; }
 .tv-quiz-opzioni.colonna li .lettera { width: 3.4vw; height: 3.4vw; font-size: 2vw; }
-.tv-quiz-pannello { min-height: 0; overflow: hidden; background: rgba(19, 40, 90, 0.75); border: 3px solid #000; border-radius: 18px; padding: 1.6vh 1.4vw; }
-.tv-quiz-pannello h2 { font-weight: 400; font-size: 2.2vw; color: var(--giallo); margin: 0 0 1vh; }
+.tv-quiz-pannello { min-height: 0; overflow: hidden; background: rgba(19, 40, 90, 0.75); border: 3px solid #000; border-radius: 18px; padding: 1.2vh 1.2vw; }
+.tv-quiz-pannello h2 { font-weight: 400; font-size: 1.7vw; color: var(--giallo); margin: 0 0 0.8vh; }
 .tv-quiz-pannello .marker { font-size: 1.8vw; }
-.tv-quiz-pannello ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6vh; }
+.tv-quiz-pannello ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4vh; }
 .tv-quiz-pannello li { display: flex; align-items: center; gap: 0.8vw; font-size: 1.5vw; font-weight: 700; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 0.4vh; }
 .tv-quiz-pannello li .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv-quiz-pannello li .valore { flex: none; font-family: 'Anton', Impact, sans-serif; font-weight: 400; color: var(--giallo); }

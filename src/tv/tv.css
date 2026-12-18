@@ -47,6 +47,24 @@ body.proiezione-attiva .video-tv { display: block; }
 .tv-lista .podio-2 { box-shadow: 0 0 0 0.35vh var(--argento); }
 .tv-lista .podio-3 { box-shadow: 0 0 0 0.35vh #cd7f32; }
 
+/* classifica fitta: setlist su 3 colonne da 13 righe, giochi su una colonna */
+.tv-classifica { grid-template-rows: auto auto minmax(0, 1fr); gap: 1vh; padding: 2vh 3vw; }
+.tv-classifica .tv-titolo { font-size: 7vh; margin: 0; }
+.tv-annuncio { font-size: 3.4vh; }
+.tv-colonne.fitta { grid-template-columns: 3fr 1fr; gap: 2vw; }
+.tv-colonne.fitta > section { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.tv-colonne.fitta .sezione { font-size: 3vh; margin: 0 0 1vh; }
+.tv-colonne.fitta .tv-lista { gap: 0.6vh; min-height: 0; grid-template-rows: repeat(13, minmax(0, 1fr)); }
+.tv-colonne.fitta .tv-lista.setlist { grid-auto-flow: column; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1vw; }
+.tv-colonne.fitta .tv-lista li { padding: 0 0.7vw; gap: 0.7vw; font-size: 2.2vh; border-radius: 0.8vh; min-height: 0; grid-template-columns: 3.2vh 1fr auto; }
+.tv-colonne.fitta .tv-lista.persone li { grid-template-columns: 3.2vh 4.2vh 1fr auto; }
+.tv-colonne.fitta .tv-lista li:not(:has(.faccia)) { grid-template-columns: 3.2vh 1fr auto; }
+.tv-colonne.fitta .tv-lista .pos { font-size: 2.6vh; }
+.tv-colonne.fitta .tv-lista .punti { font-size: 2.6vh; }
+.tv-colonne.fitta .tv-lista .nome { line-height: 1.1; }
+.tv-colonne.fitta .tv-lista .nome small { font-size: 1.5vh; }
+.tv-colonne.fitta .tv-lista .faccia { width: 4.2vh; height: 4.2vh; font-size: 2.4vh; }
+
 /* ------------------------------------------------ logo */
 .tv-logo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2vh; }
 .tv-logo img { max-height: 40vh; max-width: 70vw; filter: drop-shadow(0 0 3vh rgba(255, 140, 26, 0.7)); }

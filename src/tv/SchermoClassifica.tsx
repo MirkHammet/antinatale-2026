@@ -7,7 +7,7 @@ import type { StatoPlayer } from '../comune/player'
 type RigaBrano = { brano_id: string; punti: number; voti: number; brani: { titolo: string; gruppo: string } | null }
 type RigaGenerale = { profilo_id: string; nome: string; soprannome: string | null; foto_path: string | null; totale: number }
 
-// Tra un brano e l'altro: classifica della setlist e classifica generale dei giochi, fianco a fianco.
+// Tra un brano e l'altro: classifica della setlist (39 brani su 3 colonne) e classifica generale dei giochi (una colonna).
 export default function SchermoClassifica({ stato }: { stato: StatoPlayer }) {
   const [brani, setBrani] = useState<RigaBrano[]>([])
   const [persone, setPersone] = useState<RigaGenerale[]>([])
@@ -20,7 +20,7 @@ export default function SchermoClassifica({ stato }: { stato: StatoPlayer }) {
       .gt('voti', 0)
       .order('punti', { ascending: false })
       .order('voti', { ascending: false })
-      .limit(10)
+      .limit(39)
     setBrani((data as unknown as RigaBrano[]) ?? [])
   }, [])
   const caricaPersone = useCallback(async () => {
@@ -29,7 +29,7 @@ export default function SchermoClassifica({ stato }: { stato: StatoPlayer }) {
       .select('profilo_id, nome, soprannome, foto_path, totale')
       .order('totale', { ascending: false })
       .order('nome')
-      .limit(10)
+      .limit(13)
     setPersone((data as RigaGenerale[]) ?? [])
   }, [])
   useRicaricaSu(['classifica_brani'], caricaBrani)
@@ -45,11 +45,11 @@ export default function SchermoClassifica({ stato }: { stato: StatoPlayer }) {
       {stato.pausa_tra_brani_s != null && stato.prossimo && (
         <p className="tv-annuncio anton">Tra {stato.pausa_tra_brani_s} secondi: <span className="fuoco">{stato.prossimo}</span></p>
       )}
-      <div className="tv-colonne">
+      <div className="tv-colonne fitta">
         <section>
           <h2 className="sezione">🎸 Setlist più votata</h2>
           {brani.length === 0 && <p className="vuoto">Ancora nessun voto</p>}
-          <ol className="tv-lista">
+          <ol className="tv-lista setlist">
             {brani.map((r, i) => (
               <li key={r.brano_id} className={`podio-${i + 1}`}>
                 <span className="pos">{i + 1}</span>
@@ -62,7 +62,7 @@ export default function SchermoClassifica({ stato }: { stato: StatoPlayer }) {
         <section>
           <h2 className="sezione">🏆 Classifica dei giochi</h2>
           {persone.length === 0 && <p className="vuoto">Ancora nessun iscritto</p>}
-          <ol className="tv-lista">
+          <ol className="tv-lista persone">
             {persone.map((r, i) => (
               <li key={r.profilo_id} className={`podio-${i + 1}`}>
                 <span className="pos">{i + 1}</span>
