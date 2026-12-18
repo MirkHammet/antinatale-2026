@@ -50,3 +50,90 @@
 .domanda-titolo { font-size: 0.75em; font-weight: 400; margin-bottom: 0.3em; }
 .domanda-verso { white-space: pre-line; }
 .quiz-domanda.piccola .domanda-titolo { text-align: left; }
+
+/* Squizz a tutto schermo sul telefono: sopra le barre dell'app, niente scroll */
+.squizz-pieno {
+  position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+  height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: manipulation;
+  background: radial-gradient(ellipse at 50% -10%, var(--notte-3) 0%, transparent 60%), var(--notte);
+}
+.squizz-pieno-testa { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 1.05rem; color: var(--giallo); }
+.squizz-pieno-testa .quiz-conto { font-size: 1.8rem; }
+.squizz-prossima { color: var(--testo); font-size: 1rem; }
+.squizz-pieno-domanda { flex: none; max-height: 36%; overflow: hidden; display: grid; align-content: center; }
+.squizz-pieno-domanda .quiz-domanda { margin: 0; font-size: clamp(1.05rem, 5vw, 1.5rem); line-height: 1.3; }
+.squizz-pieno-domanda .quiz-domanda.lore .domanda-verso { font-size: clamp(1rem, 4.6vw, 1.35rem); }
+.squizz-tasti { flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: repeat(4, 1fr); gap: 8px; }
+.squizz-tasti li { min-height: 0; display: flex; }
+.squizz-tasti .quiz-opzione { min-height: 0; height: 100%; font-size: clamp(1rem, 4.6vw, 1.3rem); line-height: 1.2; padding: 6px 12px; }
+.squizz-tasti .quiz-opzione.lunga { font-size: clamp(0.9rem, 4vw, 1.1rem); }
+.squizz-tasti .quiz-opzione .testo { flex: 1; overflow: hidden; }
+.squizz-tasti .quiz-opzione.selezionata { outline: 4px dashed var(--oro); outline-offset: -4px; filter: brightness(1.2); }
+.squizz-tasti .quiz-opzione.scelta { outline: 5px solid var(--oro); outline-offset: -5px; }
+.squizz-tasti.telecomando { grid-template-rows: 1fr 1fr; grid-template-columns: 1fr 1fr; gap: 12px; }
+.squizz-tasti.telecomando .quiz-opzione { justify-content: center; }
+.squizz-tasti.telecomando .lettera { width: auto; height: auto; background: none; font-size: 30vw; line-height: 1; -webkit-text-stroke: 3px #000; }
+.squizz-pieno-piede { flex: none; display: grid; gap: 6px; text-align: center; }
+.squizz-pieno-piede > button { padding: 8px; }
+.squizz-pieno-centro { flex: 1; display: grid; align-content: center; gap: 14px; text-align: center; }
+.squizz-mia { display: flex; align-items: center; gap: 12px; justify-content: center; font-size: 1.3rem; font-weight: 700; padding: 14px; border-radius: 12px; border: 2px solid #000; margin: 0; }
+.squizz-mia.o0 { background: #c0392b; } .squizz-mia.o1 { background: #2471a3; } .squizz-mia.o2 { background: #b7950b; } .squizz-mia.o3 { background: #1e8449; }
+.squizz-pieno-esito { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.squizz-pieno-esito .quiz-opzioni { gap: 6px; }
+.squizz-pieno-esito .quiz-opzioni.esito li { padding: 6px 8px; }
+.squizz-pieno-esito .quiz-domanda.piccola { margin: 0; }
+.squizz-verdetto { margin: 0; text-align: center; font-size: 1.1rem; padding: 8px; border-radius: 10px; }
+.squizz-verdetto.ok { background: #1e8449; color: #fff; font-weight: 700; }
+.squizz-levette { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.squizz-levette button { flex: 1; min-width: 140px; background: var(--notte-2); color: var(--testo-tenue); padding: 10px; font-size: 0.95rem; }
+.squizz-levette button.acceso { background: var(--oro); color: #111; }
+.squizz-levette.compatte { margin-top: 0; flex-wrap: nowrap; }
+.squizz-levette.compatte button { min-width: 0; padding: 6px; font-size: 0.85rem; }
+
+/* Regia dello Squizz: comandi su una riga */
+.squizz-comandi { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.squizz-comandi > button, .squizz-comandi select { padding: 8px 10px; font-size: 1rem; }
+.squizz-comandi select, .regia .squizz-comandi select { width: auto; flex: none; border-radius: 10px; border: 2px solid #000; background: var(--notte-2); color: #fff; font: inherit; font-weight: 700; }
+.squizz-comandi .primario { font-size: 1.1rem; }
+.squizz-tipi { display: flex; gap: 4px; }
+.squizz-tipo { padding: 8px 10px; background: var(--notte-2); color: #fff; white-space: nowrap; }
+.squizz-tipo small { color: var(--testo-tenue); font-weight: 400; }
+.squizz-tipo.scelto { background: var(--oro); color: #111; }
+.squizz-tipo.scelto small { color: #333; }
+.squizz-filoni { position: relative; }
+.squizz-filoni summary { cursor: pointer; padding: 8px 10px; border-radius: 10px; border: 2px solid #000; background: var(--notte-2); font-weight: 700; white-space: nowrap; list-style: none; }
+.squizz-filoni summary::after { content: ' ▾'; }
+.squizz-filoni-lista { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; display: grid; gap: 4px; padding: 8px 10px; min-width: 280px; background: var(--notte-2); border: 2px solid #000; border-radius: 10px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
+.squizz-filoni-lista label { display: flex; gap: 8px; align-items: center; padding: 6px 2px; white-space: nowrap; }
+.squizz-filoni-lista input { width: 20px; height: 20px; }
+.squizz-comandi button.acceso { background: #1e8449; }
+.squizz-altro { margin-left: auto; }
+.squizz-altro-riga { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.squizz-altro-riga button { padding: 6px 10px; font-size: 0.9rem; }
+.squizz-stato { display: grid; gap: 4px; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 6px; }
+.squizz-stato-testa { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.squizz-stato-testa .quiz-conto { font-size: 1.4rem; }
+.squizz-stato-testa button { padding: 6px 10px; font-size: 1rem; }
+.squizz-stato .quiz-domanda.piccola { margin: 0; }
+
+/* TV: serie, prossima e rivelazione su due metà */
+.tv-quiz-serie { color: var(--testo-tenue); }
+.tv-quiz-prossima { font-size: 2.4vw; color: var(--testo); }
+.tv-quiz.rivelazione { height: 100vh; min-height: 0; grid-template-rows: auto 1fr; overflow: hidden; }
+.tv-quiz-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; min-height: 0; }
+.tv-quiz-sinistra { display: grid; align-content: start; gap: 2vh; min-height: 0; }
+.tv-quiz-domanda.piccola { font-size: 2.2vw; margin: 0; }
+.tv-quiz-domanda.verso.piccola { font-size: 2vw; }
+.tv-quiz-domanda.lore { font-size: 2.8vw; }
+.tv-quiz-domanda.lore.piccola { font-size: 1.8vw; }
+.tv-quiz-opzioni.colonna { grid-template-columns: 1fr; gap: 1.4vh; }
+.tv-quiz-opzioni.colonna li { padding: 1.6vh 1.2vw; font-size: 1.8vw; }
+.tv-quiz-opzioni.colonna li .lettera { width: 3.4vw; height: 3.4vw; font-size: 2vw; }
+.tv-quiz-destra { display: grid; grid-template-rows: 1fr 1fr; gap: 2.5vh; min-height: 0; }
+.tv-quiz-pannello { min-height: 0; overflow: hidden; background: rgba(19, 40, 90, 0.75); border: 3px solid #000; border-radius: 18px; padding: 1.6vh 1.4vw; }
+.tv-quiz-pannello h2 { font-weight: 400; font-size: 2.2vw; color: var(--giallo); margin: 0 0 1vh; }
+.tv-quiz-pannello .marker { font-size: 1.8vw; }
+.tv-quiz-pannello ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6vh; }
+.tv-quiz-pannello li { display: flex; justify-content: space-between; gap: 1vw; font-size: 1.7vw; font-weight: 700; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 0.4vh; }
+.tv-quiz-pannello li .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
