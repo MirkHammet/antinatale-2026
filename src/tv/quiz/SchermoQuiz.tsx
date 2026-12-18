@@ -36,7 +36,7 @@ export default function SchermoQuiz() {
         {NOMI_TIPO[round.tipo]}
         {serie?.attiva && <span className="tv-quiz-serie"> · {serie.fatte} di {serie.totale}</span>}
       </span>
-      {aperto && <span className="quiz-conto tv">{rimasti}</span>}
+      {aperto && <span className="quiz-conto tv-conto">{rimasti}</span>}
       {!aperto && prossima !== null && <span className="anton tv-quiz-prossima">{prossima > 0 ? `Prossima tra ${prossima}` : 'Arriva la prossima…'}</span>}
     </div>
   )
