@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { useRicaricaSu } from './usaDati'
+import { urlFacce } from './grafica'
 
 // Dati del quiz condivisi da ospiti, regia e TV. Le regole (una risposta, soluzione nascosta, punti)
 // stanno nelle funzioni SQL della migrazione quiz: qui si legge e basta.
@@ -97,13 +98,13 @@ export function useRoundQuiz() {
 }
 
 // Classifica dei punti del quiz (dalla vista generale).
-export type RigaClassificaQuiz = { profilo_id: string; nome: string; soprannome: string | null; quiz: number }
+export type RigaClassificaQuiz = { profilo_id: string; nome: string; soprannome: string | null; foto_path: string | null; quiz: number }
 export function useClassificaQuiz(limite = 10): RigaClassificaQuiz[] {
   const [righe, setRighe] = useState<RigaClassificaQuiz[]>([])
   const carica = useCallback(async () => {
     const { data } = await supabase
       .from('classifica_generale')
-      .select('profilo_id, nome, soprannome, quiz')
+      .select('profilo_id, nome, soprannome, foto_path, quiz')
       .gt('quiz', 0)
       .order('quiz', { ascending: false })
       .limit(limite)
@@ -152,8 +153,12 @@ export function useMotoreQuiz(round: RoundQuiz | null, serie: SerieQuiz | null) 
   const acceso = round?.stato === 'aperto' || !!serie?.attiva
   useEffect(() => {
     if (!acceso) return
+    // Attenzione: le chiamate di supabase-js partono solo con then/await.
+    let inVolo = false
     const t = window.setInterval(() => {
-      supabase.rpc('quiz_tick')
+      if (inVolo) return
+      inVolo = true
+      supabase.rpc('quiz_tick').then(() => { inVolo = false }, () => { inVolo = false })
     }, 1000)
     return () => window.clearInterval(t)
   }, [acceso])
@@ -200,4 +205,17 @@ export function usePreferenza<T>(chiave: string, iniziale: T): [T, (v: T) => voi
     window.dispatchEvent(new CustomEvent(EVENTO_PREFERENZA, { detail: chiave }))
   }, [chiave])
   return [valore, imposta]
+}
+
+// URL firmati delle facce (bucket privato), per le classifiche con la foto.
+export function useFacce(percorsi: (string | null | undefined)[]): Record<string, string> {
+  const chiave = [...new Set(percorsi.filter(Boolean) as string[])].sort().join('|')
+  const [facce, setFacce] = useState<Record<string, string>>({})
+  useEffect(() => {
+    if (!chiave) return
+    let vivo = true
+    urlFacce(chiave.split('|')).then((f) => { if (vivo) setFacce(f) })
+    return () => { vivo = false }
+  }, [chiave])
+  return facce
 }
