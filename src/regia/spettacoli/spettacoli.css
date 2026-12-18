@@ -1,0 +1,11 @@
+.spettacoli-regia { display: contents; }
+.spett-avanza { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+.spett-avanza .anton { text-align: center; font-size: 1.05rem; }
+.spett-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.spett-lista li { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+.spett-lista li > .spett-modifica { grid-column: 1 / -1; }
+.spett-voce { text-align: left; background: var(--notte-3); color: #fff; padding: 8px 10px; }
+.spett-lista li.corrente .spett-voce { background: var(--oro); color: #111; }
+.spett-matita { padding: 6px 10px; }
+.spett-modifica { background: rgba(0, 0, 0, 0.25); padding: 8px; border-radius: 8px; }
+.spett-modifica label { display: grid; gap: 4px; font-size: 0.9rem; }

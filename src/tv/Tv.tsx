@@ -122,7 +122,7 @@ function Schermo({ motore }: { motore: Motore }) {
     document.body.classList.toggle('proiezione-attiva', proiezione)
   }, [proiezione])
 
-  const gioco = serata?.gioco_attivo as keyof typeof SCHERMI_TV | null | undefined
+  const gioco = serata?.gioco_attivo
   const SchermoGioco = gioco ? SCHERMI_TV[gioco] : undefined
 
   let contenuto
