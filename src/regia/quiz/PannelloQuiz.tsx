@@ -144,6 +144,7 @@ export default function PannelloQuiz() {
         </div>
       )}
 
+      <p className="nota">In Analità conta la posizione, non i punti grezzi (scala nella scheda 🏆 Analità).</p>
       {errore && <p className="errore">{errore}</p>}
       {serie?.errore && !serie.attiva && <p className="nota">Ultima serie finita: {serie.errore}</p>}
 
