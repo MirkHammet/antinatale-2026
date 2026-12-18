@@ -96,3 +96,19 @@ html { font-size: 14px; }
   .regia-scheda-nome { display: none; }
   .regia-schede { flex: 1; }
 }
+
+/* ------------------------------------------------ scaletta attiva, Dita */
+.selettore-scaletta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.selettore-scaletta.compatto button { min-height: 44px; padding: 4px 10px; font-size: 0.95rem; }
+.selettore-scaletta .errore { flex-basis: 100%; }
+.schede-scaletta { gap: 6px; flex-wrap: wrap; }
+.domanda-recap {
+  flex-basis: 100%; display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 3px solid var(--oro);
+  background: #2a0b0b; box-shadow: 0 0 24px rgba(245, 197, 66, 0.5); animation: lampeggia-recap 1s ease-in-out infinite alternate;
+}
+.domanda-recap .titolo-bangers { font-size: 2rem; margin: 0; }
+.domanda-recap p { margin: 0; }
+.domanda-recap .grande { flex: 1; min-height: 64px; font-size: 1.2rem; }
+@keyframes lampeggia-recap { from { box-shadow: 0 0 8px rgba(245, 197, 66, 0.3); } to { box-shadow: 0 0 28px rgba(245, 197, 66, 0.8); } }
+.interruttore { gap: 10px; align-items: center; }
+.interruttore input { width: 28px; height: 28px; flex: none; }

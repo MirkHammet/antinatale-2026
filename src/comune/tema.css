@@ -77,3 +77,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 .errore { color: #fff; background: var(--rosso); padding: 8px 12px; border-radius: 8px; margin: 0; font-weight: 600; }
 .vuoto { color: var(--testo-tenue); text-align: center; padding: 24px 8px; }
 .testo-brano { white-space: pre-line; font-size: 1.15rem; line-height: 1.55; }
+
+/* Testi: un verso per riga (TestoCanzone) e testi cumulativi delle Dita (TestoDita) */
+.testo-canzone .verso.vuoto { padding: 0; }
+.testo-brano .verso.vuoto { height: 0.7em; }
+.testo-dita .dito { padding: 8px 12px; border-left: 4px solid transparent; border-radius: 8px; opacity: 0.55; transition: opacity 0.3s; }
+.testo-dita .dito-titolo { font-family: 'Bangers', Impact, sans-serif; letter-spacing: 1px; color: var(--oro); margin: 4px 0; font-weight: normal; }
+.testo-dita .dito-attivo { opacity: 1; border-left-color: var(--oro); background: rgba(245, 197, 66, 0.1); }

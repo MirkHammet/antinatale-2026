@@ -1,24 +1,29 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { formattaTempo, type StatoPlayer } from '../comune/player'
+import TestoCanzone from '../comune/TestoCanzone'
+import TestoDita from '../comune/TestoDita'
 import type { Corrente } from './motore'
 
 // Titolo, album e testo grande del brano in corso. Il testo si adatta allo schermo intero, su più colonne,
 // senza scorrere: niente sincronizzazione, ma tutto sotto gli occhi.
 export default function SchermoBrano({ corrente, stato }: { corrente: Extract<Corrente, { tipo: 'brano' }>; stato: StatoPlayer }) {
-  const { brano, album, testo, versione } = corrente
+  const { brano, album, testo, versione, dita } = corrente
   const avanzamento = stato.durata_s ? Math.min(1, stato.posizione_s / stato.durata_s) : 0
   return (
     <div className="tv-brano">
       <header className="tv-brano-testa">
-        <h1 className="titolo-bangers tv-titolo">{brano.titolo}</h1>
+        <h1 className="titolo-bangers tv-titolo">{dita ? `Dita dei San Culamo · ${brano.titolo}` : brano.titolo}</h1>
         <p className="tv-sottotitolo anton">
           {brano.gruppo}
           {album ? ` · ${album.titolo}` : ''}
           {album?.anno ? ` (${album.anno})` : ''}
           {versione.tipo === 'live' ? ' · LIVE' : ''}
+          {dita && dita.numero < dita.fino ? ` · recap fino al Dito ${dita.fino}` : ''}
         </p>
       </header>
-      {testo ? <TestoAdattato testo={testo} /> : <div className="tv-senza-testo marker">Niente testo per questo: improvvisate, maiali!</div>}
+      {dita ? (
+        <div className="tv-testo-contenitore"><TestoDita testi={dita.testi} numero={dita.numero} className="tv-dita" /></div>
+      ) : testo ? <TestoAdattato testo={testo} /> : <div className="tv-senza-testo marker">Niente testo per questo: improvvisate, maiali!</div>}
       <footer className="tv-brano-piede">
         <span>{stato.in_riproduzione ? '▶' : '⏸ PAUSA'}</span>
         <span>{formattaTempo(stato.posizione_s)}</span>
@@ -35,7 +40,6 @@ function TestoAdattato({ testo }: { testo: string }) {
   const interno = useRef<HTMLDivElement>(null)
   const [misura, setMisura] = useState({ colonne: 1, px: 40, aCapo: true })
   const [dimensioni, setDimensioni] = useState(0)
-  const righe = useMemo(() => testo.trim().split(/\r?\n/), [testo])
 
   useLayoutEffect(() => {
     const ro = new ResizeObserver(() => setDimensioni((d) => d + 1))
@@ -84,9 +88,8 @@ function TestoAdattato({ testo }: { testo: string }) {
 
   return (
     <div className="tv-testo-contenitore" ref={contenitore}>
-      <div className={`tv-testo ${misura.aCapo ? 'a-capo' : ''}`} ref={interno} style={{ columnCount: misura.colonne, fontSize: misura.px }}>
-        {righe.map((r, i) => <div key={i} className={r.trim() ? 'verso' : 'verso vuoto'}>{r.trim() || '\u00a0'}</div>)}
-      </div>
+      <TestoCanzone testo={testo} className={`tv-testo ${misura.aCapo ? 'a-capo' : ''}`} ref={interno}
+        style={{ columnCount: misura.colonne, fontSize: misura.px }} />
     </div>
   )
 }

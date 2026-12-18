@@ -1,6 +1,8 @@
 import { supabase } from '../comune/supabase'
 import { CANALE_PLAYER, EVENTO_STATO, type StatoPlayer, type VistaTv } from '../comune/player'
-import type { Album, Brano, Proiezione, Versione, VoceScaletta } from '../comune/tipi'
+import type { Album, Brano, DitaStato, ListaScaletta, Proiezione, Versione, VoceScaletta } from '../comune/tipi'
+import { NUMERO_DITA, numeroDito, scegliVersione } from '../comune/versioni'
+import type { TestoDito } from '../comune/TestoDita'
 
 // Motore del player: suona brani (anche in più parti), estratti del quiz e proiezioni sul Mac collegato alla TV,
 // esegue i comandi della regia da comandi_regia e tiene aggiornata la riga serata.
@@ -17,8 +19,12 @@ export type Corrente =
       album: Album | null
       testo: string | null
       scalettaId: number | null
+      /** Durante una Dita (singola o recap): Dito in riproduzione, fin dove arriva e testi dal primo fino a lì. */
+      dita: InfoDita | null
     }
   | { tipo: 'proiezione'; proiezione: Proiezione }
+
+export type InfoDita = { numero: number; fino: number; testi: TestoDito[] }
 
 export type Istantanea = {
   corrente: Corrente | null
@@ -33,6 +39,7 @@ const PAUSA_TRA_BRANI_PREDEFINITA_S = 10
 const COMANDI_SCADUTI_MS = 60_000
 const FADE_MS = 300
 const CHIAVE_IMPOSTAZIONI = 'antinatale-player-impostazioni'
+const ATTESA_RECAP_MS = 10_000
 
 export function urlMedia(percorso: string): string {
   return '/media/' + percorso.split('/').map(encodeURIComponent).join('/')
@@ -73,6 +80,14 @@ export class Motore {
   private finePausa: number | null = null
   private prossimoTitolo: string | null = null
 
+  // Dita: Dito ancora da suonare nella sequenza in corso (recap), fin dove arriva, voce della scaletta dell'intervallo.
+  private codaDita: number[] = []
+  private ditaFino: number | null = null
+  private ditaScalettaId: number | null = null
+  private testiDita: TestoDito[] = []
+  // Domanda "Recap delle Dita?" in attesa di risposta dalla regia (10 s, poi parte senza recap).
+  private domandaDita: { scalettaId: number; timer: number } | null = null
+
   private eseguiti = new Set<number>()
   private codaComandi: Promise<void> = Promise.resolve()
   private ascoltatori = new Set<() => void>()
@@ -110,6 +125,7 @@ export class Motore {
   async avvia() {
     await this.caricaCatalogo()
     await supabase.from('serata').update({ in_riproduzione: false }).eq('id', 1)
+    await supabase.from('dita_stato').update({ domanda_scaletta_id: null, domanda_scade_il: null }).eq('id', 1)
 
     this.canaleComandi
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comandi_regia' }, (p) => this.accoda(p.new as Riga))
@@ -244,6 +260,10 @@ export class Motore {
       case 'vista':
         this.vista = (['auto', 'testo', 'classifica', 'logo'] as VistaTv[]).includes(a.vista as VistaTv) ? (a.vista as VistaTv) : 'auto'
         return this.notifica()
+      case 'dita':
+        return this.comandoDita(Boolean(a.recap), a.avanza !== false, typeof a.scaletta_id === 'number' ? a.scaletta_id : null)
+      case 'scaletta_attiva':
+        return this.cambiaScaletta(a.lista === 'intervallo' ? 'intervallo' : 'principale', Boolean(a.subito))
       case 'ricarica':
         window.setTimeout(() => window.location.reload(), 300)
         return
@@ -256,15 +276,9 @@ export class Motore {
   }
 
   // ------------------------------------------------------------------ brani
+  /** Versione automatica: la live se c'è (regola unica in src/comune/versioni.ts, la stessa che mostra la regia). */
   scegliVersione(branoId: string): Versione | null {
-    const tutte = (this.versioniPerBrano.get(branoId) ?? []).filter((v) => v.tipo !== 'karaoke' as string)
-    if (!tutte.length) return null
-    const brano = this.brani.get(branoId)
-    return (
-      tutte.find((v) => v.tipo === 'studio' && v.album_id === brano?.album_id) ??
-      tutte.find((v) => v.tipo === 'studio') ??
-      tutte[0]
-    )
+    return scegliVersione(this.versioniPerBrano.get(branoId) ?? [], this.brani.get(branoId)?.album_id)
   }
 
   private introPer(versione: Versione): Parte[] {
@@ -276,15 +290,19 @@ export class Motore {
     return []
   }
 
-  private async suona(o: { branoId?: string; versioneId?: number; scalettaId?: number; conIntro: boolean }) {
-    let { branoId, versioneId } = o
+  private async suona(o: { branoId?: string; versioneId?: number; scalettaId?: number; conIntro: boolean; dita?: { numero: number; fino: number } }): Promise<void> {
+    let { branoId, versioneId, conIntro } = o
     const scalettaId = o.scalettaId ?? null
     if (scalettaId != null && !branoId) {
-      const { data } = await supabase.from('scaletta').select('brano_id, versione_id').eq('id', scalettaId).single()
+      const { data } = await supabase.from('scaletta').select('brano_id, versione_id, tipo, lista').eq('id', scalettaId).single()
       if (!data) throw new Error('Voce della scaletta non trovata')
-      branoId = data.brano_id
+      if (data.tipo === 'dita') return this.intervalloDita(scalettaId)
+      branoId = data.brano_id ?? undefined
       versioneId = versioneId ?? data.versione_id ?? undefined
+      if (data.lista === 'intervallo') conIntro = false // scaletta secondaria: niente intro staccate
     }
+    if (!o.dita) this.annullaDita()
+    this.annullaDomandaDita()
     let versione = versioneId != null ? this.versioni.get(versioneId) ?? null : null
     if (!versione && versioneId != null) {
       await this.caricaCatalogo()
@@ -307,12 +325,13 @@ export class Motore {
     const principali: Parte[] = versione.parti?.length
       ? versione.parti.map((p) => ({ percorso: p.percorso, durata_s: p.durata_s }))
       : [{ percorso: versione.percorso, durata_s: versione.durata_s }]
-    this.parti = [...(o.conIntro ? this.introPer(versione) : []), ...principali]
+    this.parti = [...(conIntro ? this.introPer(versione) : []), ...principali]
     this.indiceParte = 0
     this.corrente = {
       tipo: 'brano', brano, versione,
       album: this.album.get(versione.album_id ?? brano.album_id ?? '') ?? null,
       testo: null, scalettaId,
+      dita: o.dita ? { ...o.dita, testi: this.testiDita } : null,
     }
     if (this.vista === 'testo' || this.vista === 'classifica') this.vista = 'auto'
     try {
@@ -339,6 +358,7 @@ export class Motore {
         this.corrente = { ...this.corrente, testo: data?.testo ?? null }
       }
     }
+    if (!o.dita) supabase.from('dita_stato').update({ fino_a: null }).eq('id', 1).not('fino_a', 'is', null).then(() => undefined)
     this.aggiornaProssimo()
     this.notifica()
   }
@@ -365,18 +385,25 @@ export class Motore {
       this.corrente = null
       this.video.removeAttribute('src')
       await supabase.from('serata').update({ media_tipo: null, proiezione_id: null }).eq('id', 1)
+    } else if (this.codaDita.length) {
+      // Recap delle Dita: i Dito vanno di fila, senza pausa.
+      await this.suonaProssimoDito().catch((e) => this.avvisa(e.message))
     } else {
       // Fine del brano: la TV mostra la classifica e, se l'automatico è acceso, dopo una pausa parte il prossimo.
+      const finito = this.corrente?.tipo === 'brano' ? this.corrente.scalettaId : null
       this.corrente = null
       this.parti = []
+      this.annullaDita()
       if (this.auto) {
-        const prossimo = await this.trovaVicino(+1)
+        const prossimo = await this.trovaVicino(+1, finito)
         if (prossimo) {
           this.finePausa = Date.now() + this.pausaBrani * 1000
-          this.timerPausa = window.setTimeout(() => {
+          this.timerPausa = window.setTimeout(async () => {
             this.timerPausa = null
             this.finePausa = null
-            this.suona({ scalettaId: prossimo.id, conIntro: true }).catch((e) => this.avvisa(e.message))
+            // Si ricalcola adesso: nel frattempo la regia può aver cambiato scaletta (principale/intervallo).
+            const p = (await this.trovaVicino(+1, finito).catch(() => null)) ?? prossimo
+            this.suona({ scalettaId: p.id, conIntro: true }).catch((e) => this.avvisa(e.message))
           }, this.pausaBrani * 1000)
         }
       }
@@ -390,25 +417,41 @@ export class Motore {
     this.finePausa = null
   }
 
-  /** Voce della scaletta prima (-1) o dopo (+1) quella corrente; senza riferimento, la prima non ancora suonata. */
-  private async trovaVicino(verso: 1 | -1): Promise<VoceScaletta | null> {
-    const { data } = await supabase.from('scaletta').select('id, posizione, brano_id, versione_id, suonato_il').order('posizione').order('id')
+  /**
+   * Voce della scaletta attiva (principale o intervallo) prima (-1) o dopo (+1) quella corrente; se la corrente non è
+   * in quella lista, la prima non ancora suonata (così cambiando scaletta si riparte da dove era rimasta).
+   * L'intervallo ricomincia da capo quando finisce.
+   */
+  private async trovaVicino(verso: 1 | -1, riferimento?: number | null): Promise<VoceScaletta | null> {
+    const { data: s } = await supabase.from('serata').select('scaletta_id, scaletta_attiva').eq('id', 1).single()
+    const attiva: ListaScaletta = s?.scaletta_attiva === 'intervallo' ? 'intervallo' : 'principale'
+    const { data } = await supabase.from('scaletta').select('id, posizione, brano_id, versione_id, suonato_il, tipo, lista')
+      .eq('lista', attiva).order('posizione').order('id')
     const lista = (data as VoceScaletta[]) ?? []
-    const { data: s } = await supabase.from('serata').select('scaletta_id').eq('id', 1).single()
-    const rif = (this.corrente?.tipo === 'brano' ? this.corrente.scalettaId : null) ?? s?.scaletta_id ?? null
+    const rif = riferimento ?? (this.corrente?.tipo === 'brano' ? this.corrente.scalettaId : null) ?? s?.scaletta_id ?? null
     const i = rif != null ? lista.findIndex((v) => v.id === rif) : -1
-    if (i >= 0) return lista[i + verso] ?? null
-    return verso === 1 ? lista.find((v) => !v.suonato_il) ?? null : null
+    let trovata = i >= 0 ? lista[i + verso] ?? null : verso === 1 ? lista.find((v) => !v.suonato_il) ?? null : null
+    if (!trovata && verso === 1 && attiva === 'intervallo' && lista.length) {
+      await supabase.from('scaletta').update({ suonato_il: null }).eq('lista', 'intervallo').not('suonato_il', 'is', null)
+      trovata = lista[0]
+    }
+    return trovata
+  }
+
+  private titoloVoce(v: VoceScaletta): string | null {
+    if (v.tipo === 'dita') return '🖕 Dita dei San Culamo'
+    return this.brani.get(v.brano_id ?? '')?.titolo ?? null
   }
 
   private async aggiornaProssimo() {
-    const p = await this.trovaVicino(+1)
-    this.prossimoTitolo = p ? this.brani.get(p.brano_id)?.titolo ?? null : null
+    const p = this.codaDita.length ? null : await this.trovaVicino(+1)
+    this.prossimoTitolo = this.codaDita.length ? `Dito ${this.codaDita[0]}` : p ? this.titoloVoce(p) : null
     this.notifica()
   }
 
   private async prossimo() {
     this.annullaPausa()
+    if (this.codaDita.length) return this.suonaProssimoDito()
     const p = await this.trovaVicino(+1)
     if (!p) {
       await this.stop()
@@ -423,6 +466,114 @@ export class Motore {
     const p = await this.trovaVicino(-1)
     if (!p) return this.cerca(0)
     await this.suona({ scalettaId: p.id, conIntro: true })
+  }
+
+  // ------------------------------------------------------------------ scaletta attiva
+  /** Principale ↔ intervallo: il brano in corso finisce (o si salta subito) e si riparte da dove quella scaletta era rimasta. */
+  private async cambiaScaletta(lista: ListaScaletta, subito: boolean) {
+    const { error } = await supabase.from('serata').update({ scaletta_attiva: lista }).eq('id', 1)
+    if (error) throw new Error(error.message)
+    if (subito) {
+      this.annullaDita()
+      return this.prossimo()
+    }
+    await this.aggiornaProssimo()
+  }
+
+  // ------------------------------------------------------------------ Dita dei San Culamo
+  private async leggiDita(): Promise<DitaStato> {
+    const { data, error } = await supabase.from('dita_stato').select('*').eq('id', 1).single()
+    if (error || !data) throw new Error('Stato delle Dita non trovato')
+    return data as DitaStato
+  }
+
+  /** Arrivato a un intervallo Dita della scaletta: chiede il recap alla regia (se l'interruttore è acceso) o parte subito. */
+  private async intervalloDita(scalettaId: number): Promise<void> {
+    this.annullaPausa()
+    const st = await this.leggiDita()
+    if (st.prossimo > NUMERO_DITA) {
+      // Dita finite: l'intervallo si salta.
+      await supabase.from('scaletta').update({ suonato_il: new Date().toISOString() }).eq('id', scalettaId)
+      this.avvisa('Le Dita sono finite: salto l\'intervallo')
+      const p = await this.trovaVicino(+1, scalettaId)
+      if (p) return this.suona({ scalettaId: p.id, conIntro: true })
+      return
+    }
+    if (!st.chiedi_recap) return this.avviaDita(false, true, scalettaId)
+    // In attesa della risposta il brano in corso (se c'è) si ferma.
+    this.audio.pause()
+    this.annullaDomandaDita()
+    const timer = window.setTimeout(() => {
+      if (this.domandaDita?.scalettaId !== scalettaId) return
+      this.avviaDita(false, true, scalettaId).catch((e) => this.avvisa(e.message))
+    }, ATTESA_RECAP_MS)
+    this.domandaDita = { scalettaId, timer }
+    await supabase.from('dita_stato').update({
+      domanda_scaletta_id: scalettaId, domanda_scade_il: new Date(Date.now() + ATTESA_RECAP_MS).toISOString(),
+    }).eq('id', 1)
+    this.prossimoTitolo = `Dito ${st.prossimo}`
+    this.notifica()
+  }
+
+  private async comandoDita(recap: boolean, avanza: boolean, scalettaId: number | null) {
+    if (scalettaId != null && this.domandaDita?.scalettaId !== scalettaId) {
+      throw new Error('Troppo tardi: le Dita sono già partite senza recap')
+    }
+    await this.avviaDita(recap, avanza, scalettaId ?? null)
+  }
+
+  /** avanza: il prossimo Dito (recap = dal primo fino a lui), poi avanza; senza avanzare: recap fino all'ultimo suonato. */
+  private async avviaDita(recap: boolean, avanza: boolean, scalettaId: number | null) {
+    this.annullaDomandaDita()
+    const st = await this.leggiDita()
+    let fino: number
+    if (avanza) {
+      fino = st.prossimo
+      if (fino > NUMERO_DITA) throw new Error('Le Dita sono finite: sono già stati suonati tutti e 14')
+      const { error } = await supabase.from('dita_stato').update({ prossimo: fino + 1, fino_a: fino }).eq('id', 1)
+      if (error) throw new Error(error.message)
+    } else {
+      fino = Math.min(NUMERO_DITA, st.prossimo - 1)
+      if (fino < 1) throw new Error('Nessun Dito ancora suonato: niente da ricapitolare')
+      await supabase.from('dita_stato').update({ fino_a: fino }).eq('id', 1)
+    }
+    await this.caricaTestiDita(fino)
+    const da = recap ? 1 : fino
+    this.codaDita = Array.from({ length: fino - da + 1 }, (_, i) => da + i)
+    this.ditaFino = fino
+    this.ditaScalettaId = scalettaId
+    await this.suonaProssimoDito()
+  }
+
+  private async suonaProssimoDito() {
+    const numero = this.codaDita.shift()
+    if (numero == null || this.ditaFino == null) return
+    await this.suona({ branoId: `dito-${numero}`, scalettaId: this.ditaScalettaId ?? undefined, conIntro: false, dita: { numero, fino: this.ditaFino } })
+  }
+
+  private async caricaTestiDita(fino: number) {
+    const ids = Array.from({ length: fino }, (_, i) => `dito-${i + 1}`)
+    const testoDi = new Map<number, string | null>()
+    const idTesti = ids.map((id) => this.brani.get(id)?.testo_id).filter((x): x is string => !!x)
+    if (idTesti.length) {
+      const { data } = await supabase.from('testi').select('id, testo').in('id', idTesti)
+      const perId = new Map(((data as { id: string; testo: string }[]) ?? []).map((t) => [t.id, t.testo]))
+      for (const id of ids) testoDi.set(numeroDito(id)!, perId.get(this.brani.get(id)?.testo_id ?? '') ?? null)
+    }
+    this.testiDita = ids.map((id) => ({ numero: numeroDito(id)!, testo: testoDi.get(numeroDito(id)!) ?? null }))
+  }
+
+  private annullaDita() {
+    this.codaDita = []
+    this.ditaFino = null
+    this.ditaScalettaId = null
+  }
+
+  private annullaDomandaDita() {
+    if (!this.domandaDita) return
+    clearTimeout(this.domandaDita.timer)
+    this.domandaDita = null
+    supabase.from('dita_stato').update({ domanda_scaletta_id: null, domanda_scade_il: null }).eq('id', 1).then(() => undefined)
   }
 
   // ------------------------------------------------------------------ trasporto
@@ -458,6 +609,8 @@ export class Motore {
 
   private async stop() {
     this.annullaPausa()
+    this.annullaDita()
+    this.annullaDomandaDita()
     this.fermaEstratto()
     this.audio.pause()
     this.video.pause()
@@ -662,6 +815,7 @@ export class Motore {
       pausa_brani_s: this.pausaBrani,
       vista: this.vista,
       prossimo: this.prossimoTitolo,
+      dita: c?.tipo === 'brano' && c.dita ? { numero: c.dita.numero, fino: c.dita.fino } : null,
       pausa_tra_brani_s: this.finePausa ? Math.max(0, Math.ceil((this.finePausa - Date.now()) / 1000)) : null,
       errore: this.errore,
       inviato_il: Date.now(),
