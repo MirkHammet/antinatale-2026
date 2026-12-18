@@ -125,14 +125,79 @@ export function useSecondiRimasti(scade: string | null | undefined, attivo: bool
   return Math.max(0, Math.ceil((new Date(scade).getTime() - ora) / 1000))
 }
 
-// Regia e TV chiudono da sole il round alla scadenza (la funzione è idempotente).
-export function useChiusuraAutomatica(round: RoundQuiz | null) {
+// Serie di round in corso (riga unica quiz_serie).
+export type SerieQuiz = {
+  attiva: boolean
+  tipo: 'brano' | 'verso' | 'lore' | 'misto'
+  filoni: string[]
+  totale: number
+  fatte: number
+  tempo_s: number
+  pausa_s: number
+  errore: string | null
+}
+export function useSerieQuiz(): SerieQuiz | null {
+  const [serie, setSerie] = useState<SerieQuiz | null>(null)
+  const carica = useCallback(async () => {
+    const { data } = await supabase.from('quiz_serie').select('*').eq('id', 1).maybeSingle()
+    setSerie((data as SerieQuiz | null) ?? null)
+  }, [])
+  useRicaricaSu(['quiz_serie'], carica)
+  return serie
+}
+
+// Motore dello Squizz: regia e TV chiamano quiz_tick ogni secondo mentre c'è un round aperto o una serie.
+// La funzione chiude il round scaduto e, finita la pausa, lancia il prossimo (idempotente, con lock nel DB).
+export function useMotoreQuiz(round: RoundQuiz | null, serie: SerieQuiz | null) {
+  const acceso = round?.stato === 'aperto' || !!serie?.attiva
   useEffect(() => {
-    if (!round || round.stato !== 'aperto') return
-    const attesa = Math.max(0, new Date(round.scade_il).getTime() - Date.now()) + 1500
-    const t = window.setTimeout(() => {
-      supabase.rpc('quiz_chiudi', { round_id: round.id })
-    }, attesa)
-    return () => window.clearTimeout(t)
-  }, [round?.id, round?.stato, round?.scade_il])
+    if (!acceso) return
+    const t = window.setInterval(() => {
+      supabase.rpc('quiz_tick')
+    }, 1000)
+    return () => window.clearInterval(t)
+  }, [acceso])
+}
+
+// Secondi alla prossima domanda della serie (dopo la chiusura del round), per TV e telefoni.
+export function useProssimaTra(round: RoundQuiz | null, serie: SerieQuiz | null): number | null {
+  const attiva = !!serie?.attiva && round?.stato !== 'aperto' && !!round?.chiuso_il && serie.fatte < serie.totale
+  const fine = attiva ? new Date(round!.chiuso_il!).getTime() + serie!.pausa_s * 1000 : null
+  const [ora, setOra] = useState(() => Date.now())
+  useEffect(() => {
+    if (!attiva) return
+    const t = window.setInterval(() => setOra(Date.now()), 250)
+    return () => window.clearInterval(t)
+  }, [attiva])
+  if (!fine) return null
+  return Math.max(0, Math.ceil((fine - ora) / 1000))
+}
+
+// Preferenza salvata sul dispositivo (localStorage), condivisa tra i componenti che usano la stessa chiave.
+const EVENTO_PREFERENZA = 'antinatale-preferenza'
+function leggiPreferenza<T>(chiave: string, iniziale: T): T {
+  try {
+    const v = localStorage.getItem(chiave)
+    return v === null ? iniziale : (JSON.parse(v) as T)
+  } catch {
+    return iniziale
+  }
+}
+export function usePreferenza<T>(chiave: string, iniziale: T): [T, (v: T) => void] {
+  const [valore, setValore] = useState<T>(() => leggiPreferenza(chiave, iniziale))
+  useEffect(() => {
+    const aggiorna = (e: Event) => {
+      if ((e as CustomEvent<string>).detail === chiave) setValore(leggiPreferenza(chiave, iniziale))
+    }
+    window.addEventListener(EVENTO_PREFERENZA, aggiorna)
+    return () => window.removeEventListener(EVENTO_PREFERENZA, aggiorna)
+    // iniziale è un valore semplice: basta la chiave
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chiave])
+  const imposta = useCallback((v: T) => {
+    setValore(v)
+    try { localStorage.setItem(chiave, JSON.stringify(v)) } catch { /* niente */ }
+    window.dispatchEvent(new CustomEvent(EVENTO_PREFERENZA, { detail: chiave }))
+  }, [chiave])
+  return [valore, imposta]
 }
