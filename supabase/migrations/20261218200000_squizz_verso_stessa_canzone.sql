@@ -1,7 +1,7 @@
 -- Squizz "Completa il verso": una delle tre sbagliate è un altro verso della stessa canzone (non quello giusto),
 -- le altre due vengono da altre canzoni. Cambia solo la scelta delle sbagliate; il resto di quiz_lancia è identico.
--- Nota: la mescolanza delle opzioni (v_altre[1:v_corretta] || giusta || ...) non dipende dall'ordine, quindi la
--- sbagliata della stessa canzone finisce in posizione casuale.
+-- Nota: le tre sbagliate si mescolano (array_agg ... order by random()) prima di inserire la giusta in posizione
+-- casuale, così la sbagliata della stessa canzone non sta sempre nello stesso punto.
 
 create or replace function private.quiz_lancia(p_tipo text, p_durata_s numeric, p_tempo_s int)
 returns bigint
@@ -72,7 +72,8 @@ begin
 
     -- Una sbagliata è un altro verso della STESSA canzone (non quello giusto, non quello della domanda):
     -- chi la conosce deve scegliere tra due versi plausibili. Le altre due vengono da altre canzoni.
-    select array_agg(t.riga) into v_altre from (
+    -- "order by random()" nell'array_agg: senza, la sbagliata della stessa canzone starebbe sempre prima delle altre.
+    select array_agg(t.riga order by random()) into v_altre from (
       select u.riga from (
       select z.riga, 0 as priorita from (
         select v.riga
