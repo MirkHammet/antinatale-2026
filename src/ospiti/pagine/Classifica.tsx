@@ -3,14 +3,13 @@ import { supabase } from '../../comune/supabase'
 import { useRicaricaSu } from '../../comune/usaDati'
 import { urlFacce } from '../../comune/grafica'
 import Preservativo from '../../comune/Preservativo'
+import { conSegno, useAnalita, vociAnalita } from '../../comune/analita'
 import type { Peso } from '../../comune/tipi'
 
 type RigaBrano = { brano_id: string; punti: number; voti: number; ori: number; argenti: number; brani: { titolo: string; gruppo: string } | null }
 type VotoBrano = { palese: boolean; profilo_id: string | null; nome: string | null; soprannome: string | null; foto_path: string | null; peso: Peso; quanti: number }
 const TIPO = { 1: 'bianco', 3: 'argento', 5: 'oro' } as const
 const NOME_PESO = { 1: ['normale', 'normali'], 3: ['argento', 'argento'], 5: ['oro', 'oro'] } as const
-
-type RigaGenerale = { profilo_id: string; nome: string; soprannome: string | null; foto_path: string | null; totale: number }
 
 export default function Classifica() {
   const [vista, setVista] = useState<'brani' | 'generale'>('brani')
@@ -119,32 +118,40 @@ function DettaglioVoti({ branoId, versione }: { branoId: string; versione: strin
 }
 
 function ClassificaGenerale() {
-  const [righe, setRighe] = useState<RigaGenerale[] | null>(null)
-  const [facce, setFacce] = useState<Record<string, string>>({})
-  const carica = useCallback(async () => {
-    const { data } = await supabase
-      .from('classifica_generale')
-      .select('profilo_id, nome, soprannome, foto_path, totale')
-      .order('totale', { ascending: false })
-      .order('nome')
-    const lista = (data as RigaGenerale[]) ?? []
-    setRighe(lista)
-    setFacce(await urlFacce(lista.map((r) => r.foto_path ?? '')))
-  }, [])
-  useRicaricaSu(['punti', 'profili'], carica)
+  const { righe, facce } = useAnalita()
+  const [aperto, setAperto] = useState<string | null>(null)
 
   if (!righe) return <p className="vuoto">Carico...</p>
   return (
     <div>
       <h2 className="sezione">Classifica dell'Analità</h2>
+      <p className="nota">Tocca un nome per vedere i punti gioco per gioco. Nel Squizz conta la posizione, non i punti grezzi.</p>
       {righe.map((r, i) => {
         const foto = r.foto_path ? facce[r.foto_path] : undefined
+        const su = aperto === r.profilo_id
         return (
-          <div key={r.profilo_id} className={`riga-classifica con-faccia podio-${i + 1}`}>
-            <div className="pos">{i + 1}</div>
-            {foto ? <img className="faccina" src={foto} alt="" loading="lazy" /> : <div className="faccina vuota" aria-hidden="true">😈</div>}
-            <div className="titolo">{r.soprannome ? `${r.nome} "${r.soprannome}"` : r.nome}</div>
-            <div className="punti">{r.totale}</div>
+          <div key={r.profilo_id} className={`blocco-brano ${su ? 'aperto' : ''}`}>
+            <button
+              className={`riga-classifica riga-tocco con-faccia podio-${i + 1}`}
+              aria-expanded={su}
+              onClick={() => setAperto(su ? null : r.profilo_id)}
+            >
+              <div className="pos">{i + 1}</div>
+              {foto ? <img className="faccina" src={foto} alt="" loading="lazy" /> : <div className="faccina vuota" aria-hidden="true">😈</div>}
+              <div className="titolo">{r.soprannome ? `${r.nome} "${r.soprannome}"` : r.nome}</div>
+              <div className="punti">{r.totale}</div>
+            </button>
+            {su && (
+              <div className="dettaglio-voti">
+                {vociAnalita(r).map((v) => (
+                  <div key={v.id} className="votante per-gioco">
+                    <div className="faccina vuota" aria-hidden="true">{v.emoji}</div>
+                    <span className="nome">{v.nome}{v.nota && <small>{v.nota}</small>}</span>
+                    <span className="valore">{conSegno(v.punti)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )
       })}

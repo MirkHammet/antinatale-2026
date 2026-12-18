@@ -6,6 +6,7 @@ import PannelloQuiz from '../quiz/PannelloQuiz'
 import PannelloRuota from '../ruota/PannelloRuota'
 import PannelloPresenze from '../presenze/PannelloPresenze'
 import PannelloIngresso from '../biglietti/PannelloIngresso'
+import PannelloAnalita from '../analita/PannelloAnalita'
 
 // Registro dei pannelli di regia aggiunti dai sotto task (player, tombola, quiz, ruota). Una riga a testa.
 // emoji: icona della scheda nella barra in alto (il nome resta come etichetta per l'accessibilità).
@@ -17,6 +18,7 @@ export const PANNELLI_REGIA: PannelloRegia[] = [
   { id: 'tombola', nome: 'Trombola', emoji: '🎱', Componente: PannelloTombola },
   { id: 'quiz', nome: 'Squizz', emoji: '❓', Componente: PannelloQuiz },
   { id: 'ruota', nome: 'Rota del Porcoddio', emoji: '🎡', Componente: PannelloRuota },
+  { id: 'analita', nome: 'Analità', emoji: '🏆', Componente: PannelloAnalita },
   { id: 'presenze', nome: 'Presenze', emoji: '👥', Componente: PannelloPresenze },
   { id: 'ingresso', nome: 'Ingresso', emoji: '🎟️', Componente: PannelloIngresso },
 ]

@@ -1,17 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { supabase } from '../comune/supabase'
-import { urlFacce } from '../comune/grafica'
+import { conSegno, useAnalita, vociAnalita, type RigaAnalita } from '../comune/analita'
 import { useRicaricaSu } from '../comune/usaDati'
 import type { StatoPlayer } from '../comune/player'
 
 type RigaBrano = { brano_id: string; punti: number; voti: number; brani: { titolo: string; gruppo: string } | null }
-type RigaGenerale = { profilo_id: string; nome: string; soprannome: string | null; foto_path: string | null; totale: number }
 
 // Tra un brano e l'altro: classifica della setlist (39 brani su 3 colonne) e classifica generale dei giochi (una colonna).
 export default function SchermoClassifica({ stato }: { stato: StatoPlayer }) {
   const [brani, setBrani] = useState<RigaBrano[]>([])
-  const [persone, setPersone] = useState<RigaGenerale[]>([])
-  const [facce, setFacce] = useState<Record<string, string>>({})
+  const { righe, facce } = useAnalita()
+  const persone = (righe ?? []).slice(0, 13)
 
   const caricaBrani = useCallback(async () => {
     const { data } = await supabase
@@ -23,21 +22,7 @@ export default function SchermoClassifica({ stato }: { stato: StatoPlayer }) {
       .limit(39)
     setBrani((data as unknown as RigaBrano[]) ?? [])
   }, [])
-  const caricaPersone = useCallback(async () => {
-    const { data } = await supabase
-      .from('classifica_generale')
-      .select('profilo_id, nome, soprannome, foto_path, totale')
-      .order('totale', { ascending: false })
-      .order('nome')
-      .limit(13)
-    setPersone((data as RigaGenerale[]) ?? [])
-  }, [])
   useRicaricaSu(['classifica_brani'], caricaBrani)
-  useRicaricaSu(['punti', 'profili'], caricaPersone)
-
-  useEffect(() => {
-    urlFacce(persone.map((p) => p.foto_path ?? '')).then(setFacce)
-  }, [persone])
 
   return (
     <div className="tv-classifica">
@@ -60,14 +45,14 @@ export default function SchermoClassifica({ stato }: { stato: StatoPlayer }) {
           </ol>
         </section>
         <section>
-          <h2 className="sezione">🏆 Classifica dei giochi</h2>
+          <h2 className="sezione">🏆 Analità</h2>
           {persone.length === 0 && <p className="vuoto">Ancora nessun iscritto</p>}
           <ol className="tv-lista persone">
             {persone.map((r, i) => (
               <li key={r.profilo_id} className={`podio-${i + 1}`}>
                 <span className="pos">{i + 1}</span>
                 {r.foto_path && facce[r.foto_path] ? <img className="faccia" src={facce[r.foto_path]} alt="" /> : <span className="faccia vuota">😈</span>}
-                <span className="nome">{r.nome}{r.soprannome && <small>“{r.soprannome}”</small>}</span>
+                <span className="nome">{r.nome}<small>{dettaglio(r)}</small></span>
                 <span className="punti">{r.totale}</span>
               </li>
             ))}
@@ -76,4 +61,12 @@ export default function SchermoClassifica({ stato }: { stato: StatoPlayer }) {
       </div>
     </div>
   )
+}
+
+// Sotto il nome: soprannome e punti dei giochi in cui ha fatto qualcosa (Squizz con posizione).
+function dettaglio(r: RigaAnalita): string {
+  const giochi = vociAnalita(r)
+    .filter((v) => v.punti !== 0)
+    .map((v) => `${v.emoji} ${conSegno(v.punti)}${v.id === 'quiz' && r.quiz_posizione ? ` (${r.quiz_posizione}°)` : ''}`)
+  return [r.soprannome ? `“${r.soprannome}”` : '', ...giochi].filter(Boolean).join(' · ')
 }
