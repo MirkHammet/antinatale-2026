@@ -52,3 +52,26 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
   classifiche per 10 secondi e poi parte il prossimo.
 - TV: proiezione a tutto schermo > schermo del gioco attivo (`SCHERMI_TV[serata.gioco_attivo]`) > vista scelta dalla regia >
   testo del brano in corso > classifiche.
+
+## Rota del Porcoddio e pila dei gadget
+
+- 12 spicchi (`ruota_spicchi`): 4 premio, uno per piatto di stampa (`piatto` bianco, marrone, rosa, blu, colore dello
+  spicchio = colore del piatto), 4 penitenza, 4 punti (+10, −5, +5, −10), alternati. Se un piatto è esaurito il suo
+  spicchio vale (e si disegna come) penitenza: lo calcolano `private.ruota_esegui` e `spicchiEffettivi` in `src/comune/ruota.ts`.
+- Pila unica dei gadget: `ruota_premi` (18 statuine, `quantita` 1, `piatto`, `etichetta`). I rimasti (`ruota_premi_stato`)
+  tolgono i premi della Rota (`ruota_giri` non annullati) e le assegnazioni degli altri giochi (`gadget_assegnati`).
+  Gli altri giochi (Trombola, Torneo, Squizz) chiamano dalle loro funzioni security definer
+  `private.gadget_estrai(gioco, riferimento, profilo_id)`: pezzo a caso (qualunque piatto), lock unico sulla pila
+  (`private.gadget_blocca_pila`), idempotente per `(gioco, riferimento)`, `null` se la pila è vuota.
+  La regia annulla con `gadget_annulla(id)` (il pezzo torna nella pila) e può darne uno a mano con `gadget_assegna`.
+- Esito di un giro: `private.ruota_esegui` (premio con probabilità 25/40/60/100% al giro 1/2/3/4+, spicchio premio a caso
+  tra i piatti non esauriti, poi un pezzo di quel piatto; altrimenti penitenza o punti). Penitenze con `extra`:
+  `ospite` (la Rota sceglie un partecipante da imitare), `san_culamo` (un brano tra i San Culamo più votati in scaletta);
+  il dettaglio finisce in `ruota_giri.extra`.
+- Modalità singola: la regia abilita un ospite (`ruota_abilita`), lui gira (`ruota_gira`) finché non vince.
+- Modalità libera (`ruota_stato.libera`, `ruota_libera(bool)` dalla regia): ogni partecipante senza premio vede la leva e
+  chiama `ruota_gira_libera(p_richiesta uuid, p_forza)`. Ogni giro è un turno a sé (`ruota_turni.libero`); la probabilità
+  cresce coi giri senza premio di quell'ospite. Lock sulla riga `ruota_stato`: un giro alla volta, gli altri ricevono
+  "Qualcuno sta girando, aspetta". La ruota resta occupata almeno 9 s e finché la TV non chiama `ruota_giro_finito(giro)`
+  (al massimo 20 s); `ruota_sblocca()` dalla regia la libera subito. Lo stesso `p_richiesta` restituisce sempre lo stesso
+  giro (doppio tocco, nuovo tentativo dopo un errore di rete).

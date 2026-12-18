@@ -7,6 +7,35 @@ export type Spicchio = {
   punti: number | null
   colore: string
   attivo: boolean
+  piatto: Piatto | null
+  esaurito?: boolean // spicchio premio col piatto finito: si disegna e vale come penitenza
+}
+
+export type Piatto = 'bianco' | 'marrone' | 'rosa' | 'blu'
+export const PIATTI: { id: Piatto; nome: string; emoji: string }[] = [
+  { id: 'bianco', nome: 'Piatto bianco', emoji: '⚪' },
+  { id: 'marrone', nome: 'Piatto marrone', emoji: '🟤' },
+  { id: 'rosa', nome: 'Piatto rosa', emoji: '🩷' },
+  { id: 'blu', nome: 'Piatto blu', emoji: '🔵' },
+]
+
+// Stato della modalità libera (riga unica ruota_stato).
+export type StatoLibera = {
+  libera: boolean
+  giro_id: number | null
+  girato_il: string | null
+  finito_il: string | null
+}
+
+// Gadget della pila condivisa vinto in un altro gioco (Trombola, Torneo, Squizz, regia).
+export type GadgetAssegnato = {
+  id: number
+  gioco: string
+  riferimento: string | null
+  profilo_id: string | null
+  premio_id: number
+  creato_il: string
+  annullato_il: string | null
 }
 
 export type Turno = {
@@ -15,6 +44,7 @@ export type Turno = {
   stato: 'in_corso' | 'concluso' | 'annullato'
   creato_il: string
   concluso_il: string | null
+  libero: boolean
 }
 
 export type Giro = {
@@ -31,6 +61,7 @@ export type Giro = {
   forza: number
   creato_il: string
   premio_annullato_il: string | null
+  extra: string | null
 }
 
 export type PremioStato = {
@@ -42,6 +73,10 @@ export type PremioStato = {
   attivo: boolean
   assegnati: number
   rimasti: number
+  piatto: Piatto | null
+  etichetta: string | null
+  assegnati_ruota: number
+  assegnati_altri: number
 }
 
 export type Penitenza = { id: number; testo: string; attiva: boolean }
@@ -49,6 +84,35 @@ export type Penitenza = { id: number; testo: string; attiva: boolean }
 // Quanto dura l'animazione sulla TV: il telefono svela l'esito solo dopo. Il database rifiuta un nuovo giro
 // prima di 9 secondi dal precedente.
 export const DURATA_GIRO_MS = 7500
+
+// Nella modalità libera la ruota resta occupata almeno 9 s dopo un giro e al massimo 20 s se la TV non conferma.
+export const LIBERA_MIN_MS = 9000
+export const LIBERA_MAX_MS = 20000
+
+// Spicchi come vanno disegnati adesso: uno spicchio premio col piatto esaurito diventa penitenza.
+export function spicchiEffettivi(spicchi: Spicchio[], premi: Map<number, PremioStato>): Spicchio[] {
+  const attivi = [...premi.values()].filter((p) => p.attivo)
+  return spicchi.map((s) => {
+    if (s.tipo !== 'premio') return s
+    const disponibile = attivi.some((p) => p.rimasti > 0 && (!s.piatto || p.piatto === s.piatto))
+    return disponibile ? s : { ...s, esaurito: true, etichetta: 'PENITENZA', colore: '#e0201b' }
+  })
+}
+
+// Pezzi rimasti per piatto (tutta la pila: Rota e altri giochi).
+export function rimastiPerPiatto(premi: Map<number, PremioStato>): Record<string, number> {
+  const r: Record<string, number> = {}
+  for (const p of premi.values()) if (p.attivo) r[p.piatto ?? 'altro'] = (r[p.piatto ?? 'altro'] ?? 0) + p.rimasti
+  return r
+}
+
+export function nuovoIdRichiesta(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
+  })
+}
 
 export const PROBABILITA = [0.25, 0.4, 0.6, 1]
 export function probabilitaGiro(numero: number): number {
@@ -64,13 +128,15 @@ export function descriviEsito(
   if (g.tipo === 'premio') {
     const p = g.premio_id ? premi.get(g.premio_id) : undefined
     if (g.premio_annullato_il) return { titolo: 'PREMIO ANNULLATO', dettaglio: `${p?.nome ?? 'Il premio'} è tornato in palio.` }
-    return { titolo: `${p?.emoji ?? '🎁'} HAI VINTO!`, dettaglio: p?.nome ?? 'Un premio' }
+    const piatto = PIATTI.find((x) => x.id === p?.piatto)
+    return { titolo: `${p?.emoji ?? '🎁'} HAI VINTO!`, dettaglio: (p?.nome ?? 'Un premio') + (piatto ? ` (${piatto.nome.toLowerCase()})` : '') }
   }
   if (g.tipo === 'punti') {
     const n = g.punti ?? 0
     return { titolo: n >= 0 ? `+${n} PUNTI` : `${n} PUNTI`, dettaglio: n >= 0 ? 'Culo sfacciato.' : 'Dio ti ha visto.' }
   }
   const pen = g.penitenza_id ? penitenze.get(g.penitenza_id) : undefined
-  return { titolo: '😈 PENITENZA', dettaglio: pen?.testo ?? 'La decide il gruppo.' }
+  const testo = pen?.testo ?? 'La decide il gruppo.'
+  return { titolo: '😈 PENITENZA', dettaglio: g.extra ? `${testo}\n${g.extra}` : testo }
 }
 

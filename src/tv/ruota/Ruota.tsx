@@ -26,6 +26,14 @@ export function angoloPerGiro(spicchi: Spicchio[], giro: Giro): number {
   return -((i + 0.5 + scarto(giro.id)) * a)
 }
 
+// Testo scuro sugli spicchi chiari (piatto bianco, rosa), bianco bordato sugli altri.
+function coloreChiaro(hex: string): boolean {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)
+  if (!m) return false
+  const [r, g, b] = m.slice(1).map((x) => parseInt(x, 16))
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150
+}
+
 const facile = (t: number) => 1 - Math.pow(1 - t, 4)
 
 let audio: AudioContext | null = null
@@ -110,7 +118,7 @@ export default function Ruota({ spicchi, giro, anima }: { spicchi: Spicchio[]; g
           const [x1, y1] = punto(i * a, R)
           const [x2, y2] = punto((i + 1) * a, R)
           const [tx, ty] = punto((i + 0.5) * a, R * 0.62)
-          const chiaro = s.tipo === 'premio'
+          const chiaro = coloreChiaro(s.colore)
           return (
             <g key={s.id}>
               <path d={`M${R},${R} L${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2} Z`} fill={s.colore} stroke="#000" strokeWidth="5" />
