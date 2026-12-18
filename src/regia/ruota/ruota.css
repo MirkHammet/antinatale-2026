@@ -7,3 +7,6 @@
 .pannello-ruota details { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 8px; }
 .pannello-ruota summary { cursor: pointer; font-size: 1.1rem; padding: 6px 0; }
 .pannello-ruota .registro li.spenta span { opacity: 0.45; text-decoration: line-through; }
+.ruota-libera { display: grid; gap: 8px; padding: 10px; border: 2px solid var(--oro); border-radius: 12px; }
+.ruota-libera .ruota-interruttore { display: flex; gap: 10px; align-items: center; font-size: 1.3rem; }
+.ruota-libera .ruota-interruttore input { width: 28px; height: 28px; }

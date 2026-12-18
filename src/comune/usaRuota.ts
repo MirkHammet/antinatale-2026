@@ -1,11 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { useRicaricaSu } from './usaDati'
-import { DURATA_GIRO_MS, type Giro, type Penitenza, type PremioStato, type Spicchio, type Turno } from './ruota'
+import {
+  DURATA_GIRO_MS, LIBERA_MAX_MS, LIBERA_MIN_MS, spicchiEffettivi,
+  type Giro, type Penitenza, type PremioStato, type Spicchio, type StatoLibera, type Turno,
+} from './ruota'
 
 export type StatoRuota = {
   pronto: boolean
-  spicchi: Spicchio[]
+  spicchi: Spicchio[] // come vanno disegnati ora (spicchio premio col piatto esaurito = penitenza)
+  libera: StatoLibera | null
+  // modalità libera: la ruota è occupata da un giro (contato da quando il giro è arrivato su questo dispositivo)
+  occupata: boolean
   turno: Turno | null // il turno in corso, o l'ultimo concluso
   giriTurno: Giro[] // giri del turno mostrato, in ordine
   ultimoGiro: Giro | null
@@ -31,6 +37,9 @@ export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoR
   const [vincitori, setVincitori] = useState<Set<string>>(new Set())
   const [pronto, setPronto] = useState(false)
   const [animazione, setAnimazione] = useState(false)
+  const [libera, setLibera] = useState<StatoLibera | null>(null)
+  const [, setTic] = useState(0)
+  const arrivoGiro = useRef<Map<number, number>>(new Map()) // giro → quando è arrivato qui (performance.now)
   const visti = useRef<Set<number> | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const ultimaRichiesta = useRef(0)
@@ -38,13 +47,14 @@ export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoR
   const carica = useCallback(async () => {
     // più eventi Realtime arrivano insieme: vale solo la risposta dell'ultima richiesta
     const richiesta = ++ultimaRichiesta.current
-    const [sp, tu, pr, pe, pf, vi] = await Promise.all([
+    const [sp, tu, pr, pe, pf, vi, st] = await Promise.all([
       supabase.from('ruota_spicchi').select('*').eq('attivo', true).order('ordine'),
       supabase.from('ruota_turni').select('*').order('id', { ascending: false }).limit(1).maybeSingle(),
       supabase.from('ruota_premi_stato').select('*').order('id'),
       supabase.from('ruota_penitenze').select('id, testo, attiva'),
       supabase.from('profili').select('id, nome, soprannome, foto_path'),
       supabase.from('ruota_giri').select('profilo_id').eq('tipo', 'premio').is('premio_annullato_il', null),
+      supabase.from('ruota_stato').select('libera, giro_id, girato_il, finito_il').eq('id', 1).maybeSingle(),
     ])
     const t = (tu.data as Turno | null) ?? null
     let giri: Giro[] = []
@@ -54,6 +64,7 @@ export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoR
     }
     if (richiesta !== ultimaRichiesta.current) return
     setSpicchi((sp.data as Spicchio[]) ?? [])
+    setLibera((st.data as StatoLibera | null) ?? null)
     setVincitori(new Set(((vi.data as { profilo_id: string }[]) ?? []).map((v) => v.profilo_id)))
     setTurno(t)
     setGiriTurno(giri)
@@ -68,13 +79,14 @@ export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoR
       visti.current = new Set(giri.map((g) => g.id))
     } else if (ultimo && !visti.current.has(ultimo.id)) {
       visti.current.add(ultimo.id)
-      avviaAnimazione()
+      avviaAnimazione(ultimo.id)
     }
     setPronto(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  function avviaAnimazione() {
+  function avviaAnimazione(giroId?: number) {
+    if (giroId && !arrivoGiro.current.has(giroId)) arrivoGiro.current.set(giroId, performance.now())
     setAnimazione(true)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setAnimazione(false), DURATA_GIRO_MS + ritardoMs)
@@ -90,7 +102,7 @@ export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoR
         visti.current.add(g.id)
         setGiriTurno((prima) =>
           prima.length && prima[0].turno_id === g.turno_id ? [...prima.filter((x) => x.id !== g.id), g] : [g])
-        avviaAnimazione()
+        avviaAnimazione(g.id)
       })
       .subscribe()
     return () => {
@@ -100,10 +112,35 @@ export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoR
   }, [])
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
-  useRicaricaSu(['ruota_turni', 'ruota_giri', 'ruota_premi'], carica)
+  useRicaricaSu(['ruota_turni', 'ruota_giri', 'ruota_premi', 'ruota_stato', 'gadget_assegnati', 'ruota_penitenze'], carica)
+
+  // Modalità libera: occupata almeno 9 s dal giro, poi finché la TV non conferma (al massimo 20 s).
+  // Il tempo si conta da quando il giro è arrivato qui; un giro trovato già al caricamento usa l'orario del server.
+  let occupata = false
+  if (libera?.giro_id) {
+    let arrivo = arrivoGiro.current.get(libera.giro_id)
+    if (arrivo === undefined) {
+      const fa = libera.girato_il ? Date.now() - Date.parse(libera.girato_il) : Infinity
+      arrivo = performance.now() - Math.min(Math.max(fa, 0), LIBERA_MAX_MS * 3)
+      arrivoGiro.current.set(libera.giro_id, arrivo)
+    }
+    const trascorso = performance.now() - arrivo
+    occupata = trascorso < LIBERA_MIN_MS || (!libera.finito_il && trascorso < LIBERA_MAX_MS)
+  }
+  useEffect(() => {
+    if (!occupata) return
+    const t = window.setInterval(() => setTic((x) => x + 1), 500)
+    return () => window.clearInterval(t)
+  }, [occupata])
+
+  // Durante l'animazione lo spicchio resta com'era: se il premio appena vinto esaurisce il piatto,
+  // lo spicchio diventa penitenza solo a ruota ferma.
+  const effettivi = useMemo(() => spicchiEffettivi(spicchi, premi), [spicchi, premi])
+  const congelati = useRef<Spicchio[]>([])
+  if (!animazione || congelati.current.length !== effettivi.length) congelati.current = effettivi
 
   return {
-    pronto, spicchi, turno, giriTurno, ultimoGiro: giriTurno[giriTurno.length - 1] ?? null,
+    pronto, spicchi: congelati.current, libera, occupata, turno, giriTurno, ultimoGiro: giriTurno[giriTurno.length - 1] ?? null,
     premi, penitenze, nomi, vincitori, animazione, ricarica: carica,
   }
 }
