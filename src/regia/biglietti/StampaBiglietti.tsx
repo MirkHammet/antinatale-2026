@@ -109,7 +109,8 @@ export default function StampaBiglietti({ biglietti, persone, chiudi }: {
 
 function Campo({ e, v, oro, largo }: { e: string; v: string; oro?: boolean; largo?: boolean }) {
   return (
-    <div className={`bf-campo${largo ? ' largo' : ''}`}>
+    // testi lunghi (tre bevande) rimpiccioliti per stare su una riga
+    <div className={`bf-campo${largo ? ' largo' : ''}${v.length > 46 ? ' lunghissimo' : v.length > 36 ? ' lungo' : ''}`}>
       <i>{e}</i>
       <b className={oro ? 'bf-oro' : undefined}>{v}</b>
     </div>
