@@ -1,50 +1,62 @@
-.regia { padding: 12px; max-width: 1100px; margin: 0 auto; }
-.regia-testa { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.pannelli { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-.pannello { background: rgba(19, 40, 90, 0.9); border: 2px solid #000; border-radius: 14px; padding: 14px; display: grid; gap: 10px; align-content: start; }
-.sezione { font-family: 'Anton', Impact, sans-serif; font-weight: 400; letter-spacing: 1px; margin: 0; }
-.modulo-regia { display: grid; gap: 8px; }
-.registro { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+/* La regia gira sul tablet in orizzontale: scala tutto un po' più piccola delle app ospiti (questo foglio è solo della regia). */
+html { font-size: 14px; }
+.regia { padding: 8px 10px; max-width: 1600px; margin: 0 auto; }
+.regia input, .regia select, .regia textarea { font-size: 14px; padding: 8px 10px; }
+.regia button { padding: 8px 12px; }
+.regia .primario { font-size: 1.15rem; }
+.pannelli { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+.pannello { background: rgba(19, 40, 90, 0.9); border: 2px solid #000; border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.sezione { font-family: 'Anton', Impact, sans-serif; font-weight: 400; letter-spacing: 1px; margin: 0; font-size: 1.35rem; }
+.modulo-regia { display: grid; gap: 6px; }
+.registro { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
 .registro li { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .registro button { padding: 6px 10px; font-size: 0.8rem; }
 
-/* ------------------------------------------------ schede e mini player (tablet) */
-.regia-testa { position: sticky; top: 0; z-index: 5; background: rgba(11, 26, 58, 0.95); padding: 8px 0; gap: 10px; }
-.regia-schede { display: flex; gap: 6px; overflow-x: auto; flex: 1; justify-content: center; }
-.regia-schede a { white-space: nowrap; padding: 10px 14px; border-radius: 10px; border: 2px solid #000; background: var(--notte-2); color: #fff; text-decoration: none; font-weight: 700; }
-.regia-schede a.attiva { background: var(--oro); color: #111; }
+/* ------------------------------------------------ barra in alto e mini player, sempre visibili */
+.regia-fissa { position: sticky; top: 0; z-index: 5; background: rgba(11, 26, 58, 0.96); padding-bottom: 8px; margin: 0 -10px 2px; padding-inline: 10px; }
+.regia-testa { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.regia-logo { font-size: 1.6rem; text-shadow: 2px 2px 0 var(--rosso); -webkit-text-stroke: 1px #000; margin: 0; flex: none; }
+/* flex-start, non center: con il centrato le prime schede finivano fuori dallo scroll, sotto la scritta REGIA */
+.regia-schede { display: flex; gap: 4px; overflow-x: auto; flex: 0 1 auto; min-width: 0; scrollbar-width: none; }
+.regia-schede a {
+  flex: none; display: grid; place-items: center; min-width: 50px; height: 46px; padding: 0 6px;
+  border-radius: 10px; border: 2px solid #000; background: var(--notte-2); text-decoration: none; font-size: 1.6rem; line-height: 1;
+}
+.regia-schede a.attiva { background: var(--oro); box-shadow: 0 0 0 2px var(--oro-scuro); }
+.regia-scheda-nome { flex: 1; min-width: 0; font-family: 'Anton', Impact, sans-serif; letter-spacing: 1px; color: var(--oro); font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.regia .regia-esci { flex: none; min-width: 50px; height: 46px; padding: 0 6px; font-size: 1.4rem; }
 .mini-player {
-  position: sticky; top: 64px; z-index: 4; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-  background: #050d20; border: 2px solid #000; border-radius: 14px; padding: 8px 12px; margin-bottom: 12px;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  background: #050d20; border: 2px solid #000; border-radius: 12px; padding: 6px 10px;
 }
 .mini-info { display: grid; gap: 2px; min-width: 200px; flex: 1; }
 .mini-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini-info .spento { color: var(--rosso); }
 .mini-info small { color: var(--testo-tenue); }
-.mini-barra { height: 6px; background: rgba(255, 255, 255, 0.15); border-radius: 6px; overflow: hidden; }
+.mini-barra { height: 5px; background: rgba(255, 255, 255, 0.15); border-radius: 6px; overflow: hidden; }
 .mini-barra > div { height: 100%; background: var(--fuoco); }
 .mini-tasti { display: flex; gap: 6px; align-items: center; }
-.mini-tasti button { min-width: 54px; min-height: 50px; font-size: 1.3rem; padding: 6px 10px; }
+.regia .mini-tasti button { min-width: 50px; min-height: 44px; font-size: 1.2rem; padding: 4px 8px; }
 .mini-volume { min-width: 32px; text-align: center; font-variant-numeric: tabular-nums; }
 .mini-errore { flex-basis: 100%; }
 
 /* ------------------------------------------------ player */
 .pannello-largo { grid-column: 1 / -1; }
 .ora-in-onda { display: grid; gap: 2px; }
-.ora-in-onda strong { font-size: 1.4rem; }
+.ora-in-onda strong { font-size: 1.3rem; }
 .ora-in-onda small { color: var(--testo-tenue); }
 .tempi { text-align: right; font-variant-numeric: tabular-nums; }
 .trasporto { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.trasporto button { display: grid; justify-items: center; gap: 2px; font-size: 1.8rem; min-height: 76px; padding: 8px 4px; }
+.regia .trasporto button { display: grid; justify-items: center; gap: 2px; font-size: 1.6rem; min-height: 64px; padding: 6px 4px; }
 .trasporto button small { font-size: 0.75rem; font-family: system-ui, sans-serif; letter-spacing: 0; }
-.trasporto .grande { font-size: 2.4rem; }
+.regia .trasporto .grande { font-size: 2rem; }
 .viste { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.viste button { min-height: 56px; font-size: 1rem; }
+.regia .viste button { min-height: 48px; font-size: 1rem; }
 .riga.spazio { justify-content: space-between; }
 .riga.a-capo { flex-wrap: wrap; }
 .registro li.spenta { opacity: 0.55; }
 .registro li .primario { padding: 8px 14px; font-size: 1.1rem; }
-input[type='range'] { padding: 0; border: none; background: transparent; height: 36px; }
+.regia input[type='range'] { padding: 0; border: none; background: transparent; height: 32px; }
 
 /* ------------------------------------------------ scaletta */
 .risultati li { flex-wrap: wrap; background: var(--notte-2); border-radius: 10px; padding: 6px 8px; }
@@ -63,5 +75,9 @@ input[type='range'] { padding: 0; border: none; background: transparent; height:
 @media (max-width: 600px) {
   .scaletta li { grid-template-columns: 34px 1fr; }
   .scaletta .azioni { grid-column: 1 / -1; justify-content: flex-end; }
-  .mini-player { top: 58px; }
+}
+@media (max-width: 600px) {
+  .regia input, .regia select, .regia textarea { font-size: 16px; } /* sotto i 16px iOS zooma al tocco */
+  .regia-scheda-nome { display: none; }
+  .regia-schede { flex: 1; }
 }
