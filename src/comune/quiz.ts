@@ -58,15 +58,23 @@ export function useRoundQuiz() {
   const [soluzione, setSoluzione] = useState<SoluzioneQuiz | null>(null)
   const [risposte, setRisposte] = useState<RispostaQuiz[]>([])
   const [pronto, setPronto] = useState(false)
+  const [tentativo, setTentativo] = useState(0)
 
   const carica = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('quiz_round')
       .select('*')
       .neq('stato', 'annullato')
       .order('id', { ascending: false })
       .limit(1)
       .maybeSingle()
+    // Se la richiesta fallisce (timeout, rete) si tiene lo stato di prima: meglio una schermata vecchia di un secondo
+    // che una schermata vuota nel mezzo di una domanda. Il prossimo evento realtime riprova.
+    if (error) {
+      setPronto(true)
+      window.setTimeout(() => setTentativo((n) => n + 1), 2000)
+      return
+    }
     const r = (data as RoundQuiz | null) ?? null
     if (!r) {
       setRound(null)
@@ -88,12 +96,12 @@ export function useRoundQuiz() {
         .order('tempo_ms'),
     ])
     setRound(r)
-    setSoluzione((s.data as unknown as SoluzioneQuiz | null) ?? null)
-    setRisposte((q.data as unknown as RispostaQuiz[]) ?? [])
+    if (!s.error) setSoluzione((s.data as unknown as SoluzioneQuiz | null) ?? null)
+    if (!q.error) setRisposte((q.data as unknown as RispostaQuiz[]) ?? [])
     setPronto(true)
   }, [])
 
-  useRicaricaSu(['quiz_round', 'quiz_risposte'], carica)
+  useRicaricaSu(['quiz_round', 'quiz_risposte'], carica, [tentativo])
   return { round, soluzione, risposte, pronto, ricarica: carica }
 }
 
@@ -140,8 +148,8 @@ export type SerieQuiz = {
 export function useSerieQuiz(): SerieQuiz | null {
   const [serie, setSerie] = useState<SerieQuiz | null>(null)
   const carica = useCallback(async () => {
-    const { data } = await supabase.from('quiz_serie').select('*').eq('id', 1).maybeSingle()
-    setSerie((data as SerieQuiz | null) ?? null)
+    const { data, error } = await supabase.from('quiz_serie').select('*').eq('id', 1).maybeSingle()
+    if (!error) setSerie((data as SerieQuiz | null) ?? null)
   }, [])
   useRicaricaSu(['quiz_serie'], carica)
   return serie
