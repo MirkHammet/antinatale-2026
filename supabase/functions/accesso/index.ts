@@ -1,4 +1,5 @@
 // Funzione edge "accesso": crea il profilo di un ospite (nome + password + codice invito).
+// Con codice_invito vuoto in impostazioni le iscrizioni sono chiuse: nessun profilo nuovo (dal 18/12 sera).
 // Il login vero e proprio lo fa il client con signInWithPassword sull'email derivata dal nome.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4'
 
@@ -75,13 +76,20 @@ Deno.serve(async (req) => {
   if (errImp) return risposta(500, { errore: 'server', messaggio: 'Impostazioni non leggibili' })
   const valori = Object.fromEntries((imp ?? []).map((r) => [r.chiave, r.valore]))
 
-  if (!valori.codice_invito || invito !== valori.codice_invito) {
-    return risposta(403, { errore: 'invito', messaggio: 'Serve il link di invito che ti ha mandato Mirko' })
-  }
-
+  // Prima il nome esistente: chi ha già il profilo e sbaglia la password deve leggere che la password è sbagliata.
   const { data: esistente } = await admin.from('profili').select('id').eq('slug', slug).maybeSingle()
   if (esistente) {
     return risposta(409, { errore: 'esiste', messaggio: 'Questo nome esiste già: la password non è giusta' })
+  }
+
+  if (!valori.codice_invito) {
+    return risposta(403, {
+      errore: 'chiuse',
+      messaggio: 'Le iscrizioni sono chiuse: possono entrare solo i profili già creati. Controlla di aver scritto il nome come la prima volta.',
+    })
+  }
+  if (invito !== valori.codice_invito) {
+    return risposta(403, { errore: 'invito', messaggio: 'Serve il link di invito che ti ha mandato Mirko' })
   }
 
   const email = emailDaSlug(slug)
