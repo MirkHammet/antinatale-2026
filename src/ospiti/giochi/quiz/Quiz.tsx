@@ -18,7 +18,7 @@ export default function Quiz() {
   const { profilo } = useSessione()
   const { round, soluzione, risposte, pronto } = useRoundQuiz()
   const serie = useSerieQuiz()
-  const classifica = useClassificaQuiz(10)
+  const classifica = useClassificaQuiz(20)
   const [chiusoDa, setChiusoDa] = useState<number | null>(null)
   const mia = risposte.find((r) => r.profilo_id === profilo?.id) ?? null
 
