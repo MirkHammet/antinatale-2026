@@ -26,7 +26,8 @@
 .tv-quiz-testa { display: flex; align-items: center; gap: 2vw; }
 .tv-quiz-testa .titolo-bangers.piccolo { font-size: 4vw; }
 .tv-quiz-tipo { font-size: 2.6vw; color: var(--giallo); flex: 1; }
-.quiz-conto.tv { font-size: 5vw; min-width: 9vw; }
+/* non ".tv": nella TV .tv è il contenitore a tutto schermo (position: fixed; inset: 0) */
+.quiz-conto.tv-conto { font-size: 5vw; min-width: 9vw; }
 .tv-quiz-barra { height: 1.4vh; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; }
 .tv-quiz-barra > div { height: 100%; background: var(--fuoco); transition: width 0.25s linear; }
 .tv-quiz-domanda { font-size: 4vw; text-align: center; margin: 1vh 0; white-space: pre-line; }
