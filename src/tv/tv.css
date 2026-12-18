@@ -84,3 +84,11 @@ body.proiezione-attiva .video-tv { display: block; }
 .tv-spie .ko { color: var(--rosso); opacity: 1; }
 .tv-avvisi { position: absolute; left: 2vw; right: 2vw; bottom: 8vh; z-index: 26; display: grid; gap: 1vh; font-size: 2.6vh; }
 .tv-aiuto { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 27; width: min(90vw, 1200px); font-size: 2.6vh; }
+
+/* ------------------------------------------------ Dita dei San Culamo (testi cumulativi) */
+.tv-dita { height: 100%; overflow: hidden; font-size: 4.2vh; line-height: 1.3; font-weight: 600; padding: 0 6vw; }
+.tv-dita .dito { padding: 1vh 2vw; margin-bottom: 1.5vh; border-left-width: 0.6vh; }
+.tv-dita .dito-titolo { font-size: 4.6vh; margin: 0 0 0.6vh; }
+.tv-dita .dito-attivo { font-size: 1.15em; }
+.tv-dita .testo-brano { font-size: inherit; line-height: inherit; }
+.tv-dita .verso { text-shadow: 0 0.3vh 0.6vh rgba(0, 0, 0, 0.8); }

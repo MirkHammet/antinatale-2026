@@ -44,12 +44,44 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
   All'avvio i comandi più vecchi di 60 secondi vengono scartati. Comandi: `play {brano_id | versione_id | scaletta_id}`,
   `play_pausa`, `pausa`, `riprendi`, `stop`, `prossimo`, `precedente`, `volume {valore | delta}`, `cerca {posizione_s | delta_s}`,
   `proiezione {proiezione_id}`, `estratto {versione_id, percorso, inizio_s, durata_s, round_id}`, `auto {attivo}`, `pausa_brani {secondi}`,
-  `vista {auto | testo | classifica | logo}`, `ricarica`, `rileggi_proiezioni` (tipi in `src/comune/player.ts`).
+  `vista {auto | testo | classifica | logo}`, `ricarica`, `rileggi_proiezioni`, `dita {recap, avanza, scaletta_id?}`,
+  `scaletta_attiva {lista: principale | intervallo, subito?}` (tipi in `src/comune/player.ts`).
 - L'estratto del quiz non tocca `serata.brano_id`: la risposta resta segreta. Mette in pausa il brano in corso.
 - Il player aggiorna `serata` (media, brano, versione, `scaletta_id`, `in_riproduzione`, `iniziato_il`) e manda ogni secondo
   lo stato istantaneo (posizione, volume, prossimo) in broadcast sul canale Realtime `player-antinatale`, senza scrivere nel database.
 - `scaletta`: creata dalla classifica del voto, riordinata dalla regia. Con l'automatico acceso, a fine brano la TV mostra le
-  classifiche per 10 secondi e poi parte il prossimo.
+  classifiche per 10 secondi e poi parte il prossimo. Due liste (`scaletta.lista`): `principale` (dal voto, con gli
+  intervalli Dita) e `intervallo` (giochi, sigarette, cena). Il player segue `serata.scaletta_attiva`; cambiando lista si
+  riparte dalla prima voce non suonata di quella lista, quindi l'intervallo non consuma la principale. L'intervallo
+  non ha Dita né intro staccate e ricomincia da capo quando finisce (si azzerano i suoi `suonato_il`).
+  "Crea dalla classifica" (scheda Scaletta) rifà la principale con i primi N votati (N scelto in regia, 60 di default,
+  ricordato sul tablet) e un intervallo Dita ogni 3 brani, poi rifà l'intervallo: tutte le canzoni votabili che non sono
+  nella principale, prima le votate in ordine di classifica, poi le altre mescolate. "Rigenera l'intervallo" rifà solo quello.
+- Versione automatica (`versione_id` null, `play {brano_id}`): la live se c'è, poi lo studio dello stesso album, poi uno
+  studio qualsiasi, poi la prima; mai karaoke. Regola unica in `src/comune/versioni.ts` (player e regia). Intro staccate
+  solo se hanno lo stesso album della versione scelta (quindi niente intro sulle live). Il testo segue la versione
+  (`versioni.testo_id`, poi `brani.testo_id`). Lo Squizz sceglie le sue versioni da sé.
+
+## Dita dei San Culamo
+
+- I 14 Dito sono i brani `dito-1` ... `dito-14` (tipo `intermezzo`, non votabili: restano fuori dai versi dello Squizz,
+  che prende solo `tipo = 'canzone'`). Testi in `testi` con id `dito-N`, collegati da `brani.testo_id`; finché Mirko non
+  li carica contengono "Testo in arrivo".
+- Caricare i testi: `/mnt/project-files/contenuti/dita-testi.md` (una sezione `## Dito N` a testa), poi
+  `python3 /mnt/project-files/contenuti/carica-dita.py dita-testi.md > dita.sql` ed eseguire `dita.sql` col connettore
+  (sono `update public.testi set testo = ... where id = 'dito-N'`). Attenzione: `importa-catalogo` riscrive
+  `brani.testo_id` dal JSON; se si reimporta il catalogo, rilanciare
+  `update public.brani set testo_id = id where id ~ '^dito-([1-9]|1[0-4])$'`.
+- Stato nella riga unica `dita_stato` (Realtime): `prossimo` (1-14, 15 = finite), `chiedi_recap`, `fino_a` (fin dove
+  arriva la Dita in corso, per i testi cumulativi), `domanda_scaletta_id`/`domanda_scade_il` (pop-up di recap in regia).
+- Una voce `scaletta.tipo = 'dita'` (brano_id null) non ha un Dito fisso: quando il player ci arriva prende `prossimo`.
+  Con "Chiedi il recap" acceso scrive la domanda in `dita_stato` e la regia mostra "Recap delle Dita?" (nel mini player,
+  da qualunque scheda) con 10 s: Sì = comando `dita {recap: true, avanza: true, scaletta_id}`, dal Dito 1 fino al nuovo
+  di fila; No o nessuna risposta = solo il nuovo. Dita finite: l'intervallo si salta.
+- Scheda di regia 🖕 Dita: stato, interruttore del recap, "Fai partire il Dito N" / "Recap fino al Dito N" (avanzano),
+  "Solo recap" (fino all'ultimo suonato, non avanza), cambio del prossimo Dito.
+- Durante una Dita la TV (`SchermoBrano`) e la pagina Live mostrano i testi dal Dito 1 fino a `fino_a`, con quello in
+  riproduzione evidenziato (`src/comune/TestoDita.tsx`). Tutti i testi passano da `src/comune/TestoCanzone.tsx`.
 - TV: proiezione a tutto schermo > schermo del gioco attivo (`SCHERMI_TV[serata.gioco_attivo]`) > vista scelta dalla regia >
   testo del brano in corso > classifiche.
 

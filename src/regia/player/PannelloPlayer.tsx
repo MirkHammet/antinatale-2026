@@ -5,6 +5,7 @@ import { useRicaricaSu, useSerata } from '../../comune/usaDati'
 import type { Proiezione } from '../../comune/tipi'
 import { useComando, useStatoPlayer } from './usaPlayer'
 import Cursore from './Cursore'
+import SelettoreScaletta from './SelettoreScaletta'
 
 const VISTE: { id: VistaTv; nome: string }[] = [
   { id: 'auto', nome: 'Automatica' },
@@ -71,6 +72,7 @@ export default function PannelloPlayer() {
           </button>
           <button className="pericolo" onClick={() => invia('stop')}>⏹ Stop</button>
         </div>
+        <SelettoreScaletta />
         <div className="pausa-brani">
           <span>Pausa tra i brani</span>
           {PAUSE.map((sec) => (

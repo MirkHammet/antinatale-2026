@@ -51,16 +51,34 @@ export type Serata = {
   in_riproduzione: boolean
   gioco_attivo: string | null
   scaletta_id: number | null
+  /** Scaletta da cui il player prende il prossimo brano. */
+  scaletta_attiva: ListaScaletta
   iniziato_il: string | null
   aggiornato_il: string
 }
 
+export type ListaScaletta = 'principale' | 'intervallo'
+
 export type VoceScaletta = {
   id: number
   posizione: number
-  brano_id: string
+  /** null solo per gli intervalli Dita (tipo 'dita'): il Dito lo sceglie il player al momento. */
+  brano_id: string | null
   versione_id: number | null
   suonato_il: string | null
+  tipo: 'brano' | 'dita'
+  lista: ListaScaletta
+}
+
+/** Riga unica dita_stato: prossimo Dito (15 = finite), recap, Dita in corso, domanda di recap in attesa. */
+export type DitaStato = {
+  id: number
+  prossimo: number
+  chiedi_recap: boolean
+  fino_a: number | null
+  domanda_scaletta_id: number | null
+  domanda_scade_il: string | null
+  aggiornato_il: string
 }
 
 export type Proiezione = {

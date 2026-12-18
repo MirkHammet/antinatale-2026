@@ -15,6 +15,13 @@ export type Comando =
   | { comando: 'auto'; argomenti: { attivo: boolean } }
   | { comando: 'pausa_brani'; argomenti: { secondi: number } }
   | { comando: 'vista'; argomenti: { vista: VistaTv } }
+  /**
+   * Dita dei San Culamo. avanza=true: suona il prossimo Dito (con recap: dal primo fino a lui) e fa avanzare i successivi;
+   * avanza=false: solo recap fino all'ultimo suonato. scaletta_id: risposta alla domanda "Recap delle Dita?" di quell'intervallo.
+   */
+  | { comando: 'dita'; argomenti: { recap: boolean; avanza: boolean; scaletta_id?: number } }
+  /** Cambia scaletta (principale o intervallo): a fine brano, o subito se subito=true. */
+  | { comando: 'scaletta_attiva'; argomenti: { lista: 'principale' | 'intervallo'; subito?: boolean } }
 
 export type NomeComando = Comando['comando']
 
@@ -35,6 +42,8 @@ export type StatoPlayer = {
   pausa_brani_s?: number
   vista: VistaTv
   prossimo: string | null
+  /** Dita in corso: Dito in riproduzione e fin dove arriva (testi cumulativi). */
+  dita?: { numero: number; fino: number } | null
   /** Secondi al prossimo brano quando è partito il conto alla rovescia tra un brano e l'altro. */
   pausa_tra_brani_s: number | null
   errore: string | null

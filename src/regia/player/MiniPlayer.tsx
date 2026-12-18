@@ -1,6 +1,8 @@
 import { formattaTempo } from '../../comune/player'
 import { useComando, useStatoPlayer } from './usaPlayer'
 import Cursore from './Cursore'
+import SelettoreScaletta from './SelettoreScaletta'
+import DomandaRecap from '../dita/DomandaRecap'
 
 // Barra sempre visibile in cima alla regia: cosa suona e i tasti essenziali, da qualunque scheda.
 export default function MiniPlayer() {
@@ -34,7 +36,9 @@ export default function MiniPlayer() {
           quandoRilasci={(v) => invia('volume', { valore: v / 100 })} />
         <span className="mini-volume-numero">{stato ? Math.round(stato.volume * 100) : '–'}</span>
       </div>
+      <SelettoreScaletta compatto />
       {(errore || stato?.errore) && <p className="errore mini-errore">{errore ?? stato?.errore}</p>}
+      <DomandaRecap />
     </div>
   )
 }
