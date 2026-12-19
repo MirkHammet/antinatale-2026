@@ -141,3 +141,30 @@ mostra il totale e il dettaglio per gioco. Le scale stanno in un posto solo: `pr
 | Trombola | ambo 5, terno 10, quaterna 15, cinquina 25, tombola 50 (`tombola_valori`, un vincitore per premio e partita) | 5-105 per partita |
 | Rota del Porcoddio | +5, +10, -5, -10 per spicchio | tipico tra -20 e +30 |
 | Punti a mano | liberi dalla regia | - |
+
+## Spettacoli in TV (pagelle, dashboard, Ultima Cena, torneo)
+
+Meccanismo unico per le schermate a tutto schermo pilotate dalla regia (scheda 🎭 Spettacoli, `src/regia/spettacoli/`).
+
+- `serata.gioco_attivo` vale `pagelle`, `dashboard`, `ultima_cena` (o `torneo`): la TV mostra lo schermo registrato in
+  `src/tv/giochi/registro.ts` (codice in `src/tv/spettacoli/`). "Chiudi" rimette `gioco_attivo` a null solo se è uno
+  spettacolo. L'app ospiti ignora i valori che non sono suoi giochi (`src/ospiti/pagine/Giochi.tsx`).
+- `public.spettacolo` (riga unica, in realtime, letta e scritta solo dallo staff): `tipo`, `passo` (slide, profilo o fase),
+  `dati` jsonb, `aggiornato_il`. Funzioni comuni in `src/comune/spettacoli.ts`: `avviaSpettacolo(tipo, dati, passo)`,
+  `aggiornaSpettacolo({ passo, dati })`, `chiudiSpettacolo()`, hook `useSpettacolo()`. La TV riparte da capo a ogni
+  cambio di `aggiornato_il`.
+- Un nuovo spettacolo (es. il torneo): aggiungi l'id a `SPETTACOLI` in `src/comune/spettacoli.ts`, una riga nel registro TV
+  e i suoi comandi nella scheda Spettacoli (o in una scheda di regia sua), usando `passo`/`dati` per lo stato.
+
+| Spettacolo | `passo` | `dati` | Dati |
+| --- | --- | --- | --- |
+| `pagelle` | 0 copertina, 1..n profili in ordine di biglietto, n+1 chiusura | | `profili_pagelle` (solo staff) |
+| `dashboard` | indice della slide (`SLIDE_DASHBOARD`) | | rpc `spettacolo_dashboard()` (solo staff, aggregati dal vivo) + `spettacolo_testi` (`dashboard.<slide>`, `dashboard.raccomandazioni.N`) |
+| `ultima_cena` | | `{ fase: 'posa' \| 'scatto', conto: secondi, immagine }` | bucket privato `grafica`, `ultima-cena/ultima-cena-2026.jpg` |
+
+- Pagelle e testi della dashboard li scrive Claude: script rieseguibili (`insert ... on conflict do update`) in
+  `/mnt/project-files/contenuti/pagelle.sql` e `dashboard-testi.sql`, mai nel repo. Si correggono anche dalla regia (✏️).
+- Ultima Cena: fotomontaggio e script in `/mnt/project-files/ultima-cena/`; il conto alla rovescia lo fa la TV da quando
+  riceve il comando (niente orologi da sincronizzare); flash e otturatore (WebAudio) in TV. La funzione edge
+  `grafica-serata` (token `impostazioni.token_import`, solo da riga di comando) dà gli URL firmati delle facce dei
+  partecipanti e carica immagini in `grafica/ultima-cena/` o `grafica/spettacoli/`.
