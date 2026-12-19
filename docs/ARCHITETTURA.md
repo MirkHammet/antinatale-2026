@@ -171,6 +171,7 @@ Meccanismo unico per le schermate a tutto schermo pilotate dalla regia (scheda �
 | `pagelle` | 0 copertina, 1..n profili in ordine di biglietto, n+1 chiusura | | `profili_pagelle` (solo staff) |
 | `dashboard` | indice della slide (`SLIDE_DASHBOARD`) | | rpc `spettacolo_dashboard()` (solo staff, aggregati dal vivo) + `spettacolo_testi` (`dashboard.<slide>`, `dashboard.raccomandazioni.N`) |
 | `ultima_cena` | | `{ fase: 'posa' \| 'scatto', conto: secondi, immagine }` | bucket privato `grafica`, `ultima-cena/ultima-cena-2026.jpg` |
+| `torneo` | | | tabelle `torneo_*` (vedi "Torneo del picchiaduro"); lo avvia la scheda 🥊 Torneo |
 
 - Pagelle e testi della dashboard li scrive Claude: script rieseguibili (`insert ... on conflict do update`) in
   `/mnt/project-files/contenuti/pagelle.sql` e `dashboard-testi.sql`, mai nel repo. Si correggono anche dalla regia (✏️).
@@ -178,3 +179,23 @@ Meccanismo unico per le schermate a tutto schermo pilotate dalla regia (scheda �
   riceve il comando (niente orologi da sincronizzare); flash e otturatore (WebAudio) in TV. La funzione edge
   `grafica-serata` (token `impostazioni.token_import`, solo da riga di comando) dà gli URL firmati delle facce dei
   partecipanti e carica immagini in `grafica/ultima-cena/` o `grafica/spettacoli/`.
+
+## Torneo del picchiaduro
+
+Eliminazione diretta; il gioco gira sul Mac di Mirko, l'app tiene iscritti, tabellone, vincitori, punti e gadget.
+
+- Iscritti: tutti i partecipanti (`presenze.partecipa`); `torneo_iscritti` tiene solo le eccezioni (regia: `torneo_iscrivi`).
+- `torneo_genera(p_forza)` (regia): ordina per arrivo (inizio, prima di cena, dopo cena; a caso dentro ogni gruppo), crea un
+  tabellone da 2^k con i primi incontri per chi arriva prima e i bye ai più tardivi (incontri con `bye`, vincitore già segnato).
+  Ogni generazione apre una nuova `torneo_stato.edizione` (le righe vecchie restano). Con risultati già segnati serve
+  `p_forza` (doppio tocco in regia): punti e gadget dell'edizione vecchia vengono tolti.
+- `torneo_vince(incontro, vincitore | null)` (regia): segna o annulla; rifiuta se l'incontro dopo ha già un risultato.
+  I turni dopo si riempiono da soli (`private.torneo_propaga`); la finale per il 3° posto (`posizione = 0` nell'ultimo turno,
+  si gioca prima della finale) prende i perdenti delle semifinali. Prossimo incontro = il primo con due giocatori e senza
+  vincitore, in ordine di turno e posizione.
+- `private.torneo_esito`: col vincitore della finale estrae il gadget (`gadget_estrai('torneo', 'torneo:<edizione>', ...)`);
+  a podio completo scrive i punti in `punti` con `gioco = 'picchiaduro'`, `riferimento = torneo:<edizione>:<posizione>`,
+  scala `private.punti_scala('torneo')` (70/45/25). Se un annullamento cambia il podio, punti e gadget si rifanno.
+- Schermi: regia `src/regia/torneo/`, TV `src/tv/torneo/` (spettacolo `torneo`: prossimo incontro + tabellone, poi il
+  campione con il gadget), ospiti `src/ospiti/giochi/torneo/` (sola lettura: quando tocca a te). Tabellone comune in
+  `src/comune/Tabellone.tsx`, dati in `src/comune/torneo.ts`.

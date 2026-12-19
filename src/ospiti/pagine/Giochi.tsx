@@ -6,8 +6,8 @@ import { useSerata } from '../../comune/usaDati'
 export default function Giochi() {
   const serata = useSerata()
   const [scelto, setScelto] = useState<string | null>(null)
-  // gioco_attivo può valere anche uno spettacolo della TV (pagelle, dashboard, ultima_cena, torneo): qui conta solo
-  // se è un gioco degli ospiti.
+  // gioco_attivo può valere anche uno spettacolo della TV (pagelle, dashboard, ultima_cena): qui conta solo
+  // se è un gioco degli ospiti. Il torneo è sia spettacolo TV sia scheda (sola lettura) per gli ospiti.
   const attivo = GIOCHI_OSPITE.some((g) => g.id === serata?.gioco_attivo) ? serata!.gioco_attivo : null
   const id = scelto ?? attivo ?? GIOCHI_OSPITE[0]?.id ?? null
   const gioco = GIOCHI_OSPITE.find((g) => g.id === id)

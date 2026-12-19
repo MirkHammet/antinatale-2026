@@ -1,0 +1,11 @@
+/* Scheda 🥊 Torneo della regia (tablet in orizzontale). */
+.torneo-prossimo { display: grid; gap: 8px; padding: 10px; border: 2px solid var(--oro); border-radius: 12px; background: rgba(245, 197, 66, 0.08); }
+.torneo-prossimo .marker { margin: 0; color: var(--oro); }
+.torneo-sfida-lato { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; }
+.torneo-vince { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 72px; font-size: 1.4rem; }
+.torneo-vince img, .torneo-vince span { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #000; display: grid; place-items: center; font-size: 1.6rem; }
+.torneo-esito { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); }
+.torneo-esito .nota { flex: 1 1 220px; }
+.torneo-iscritti { display: flex; flex-wrap: wrap; gap: 6px; }
+.torneo-iscritti button { padding: 10px 12px; background: var(--notte-2); color: var(--testo-tenue); font-weight: 600; }
+.torneo-iscritti button.attivo { background: var(--notte-3); color: #fff; border-color: var(--oro); }
