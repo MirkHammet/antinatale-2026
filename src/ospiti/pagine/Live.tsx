@@ -4,12 +4,15 @@ import { useSerata } from '../../comune/usaDati'
 import { numeroDito } from '../../comune/versioni'
 import TestoCanzone from '../../comune/TestoCanzone'
 import TestoDita, { type TestoDito } from '../../comune/TestoDita'
+import { useBestemmie } from '../../comune/subliminali'
 
 type Corrente = {
   titolo: string
   gruppo: string
   album: string | null
   testo: string | null
+  /** Id del testo: seme delle bestemmie subliminali. */
+  testoId: string | null
   /** Durante le Dita: Dito in riproduzione e testi dal primo fino a quello arrivato. */
   dita: { numero: number; testi: TestoDito[] } | null
 }
@@ -31,6 +34,7 @@ async function caricaDita(numero: number): Promise<TestoDito[]> {
 export default function Live() {
   const serata = useSerata()
   const [corrente, setCorrente] = useState<Corrente | null>(null)
+  const bestemmie = useBestemmie()
 
   useEffect(() => {
     if (!serata?.brano_id || serata.media_tipo !== 'brano') {
@@ -54,7 +58,7 @@ export default function Live() {
       const testo = !dita && testoId ? (await supabase.from('testi').select('testo').eq('id', testoId).single()).data?.testo ?? null : null
       if (vivo && b) {
         const album = (b.album as unknown as { titolo: string } | null)?.titolo ?? null
-        setCorrente({ titolo: b.titolo, gruppo: b.gruppo, album, testo, dita })
+        setCorrente({ titolo: b.titolo, gruppo: b.gruppo, album, testo, testoId, dita })
         if (!dita) window.scrollTo({ top: 0 })
       }
     })()
@@ -81,7 +85,8 @@ export default function Live() {
     <section>
       <h2 className="sezione">{corrente.titolo}</h2>
       <p className="nota">{corrente.gruppo}{corrente.album ? ` · ${corrente.album}` : ''}</p>
-      {corrente.testo ? <TestoCanzone testo={corrente.testo} className="testo-brano" /> : <p className="vuoto">Per questo brano non c’è il testo: improvvisa.</p>}
+      {corrente.testo ? <TestoCanzone testo={corrente.testo} className="testo-brano"
+        subliminale={corrente.testoId ? { seme: corrente.testoId, bestemmie } : undefined} /> : <p className="vuoto">Per questo brano non c’è il testo: improvvisa.</p>}
     </section>
   )
 }
