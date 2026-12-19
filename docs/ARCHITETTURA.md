@@ -84,10 +84,10 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
   riproduzione evidenziato (`src/comune/TestoDita.tsx`). Tutti i testi passano da `src/comune/TestoCanzone.tsx`.
 - Bestemmie subliminali (solo pagina Live dei telefoni, mai TV né Dita): `TestoCanzone` con la prop `subliminale`
   (`src/comune/subliminali.ts`). Una riga vuota singola su 5 tra le strofe (almeno 1 se ce n'è una), al massimo 2
-  per canzone; nei testi senza righe vuote (quasi due su tre) una riga sottile aggiunta ogni 12 versi, al massimo 2. Scelta
+  per canzone; nei testi senza righe vuote (quasi due su tre) una riga aggiunta ogni 12 versi, al massimo 2. Scelta
   deterministica col seme = id del testo. Le bestemmie arrivano dalla rpc `subliminali()` (bestemmie preferite dei
-  profili con biglietto + voci attive "bestemmia" della Trombola), mai dal repo. Il testo resta nella riga vuota
-  (altezza invariata) con un colore che stacca dallo sfondo del 5% circa (`tema.css`, `.verso.subliminale`).
+  profili con biglietto + voci attive di `subliminali_bestemmie`, prese dai testi dei San Culamo e caricate via SQL),
+  mai dal repo. La bestemmia ha la stessa dimensione dei versi, con un colore che stacca dallo sfondo del 5% circa (`tema.css`, `.verso.subliminale`).
 - TV: proiezione a tutto schermo > schermo del gioco attivo (`SCHERMI_TV[serata.gioco_attivo]`) > vista scelta dalla regia >
   testo del brano in corso > classifiche.
 

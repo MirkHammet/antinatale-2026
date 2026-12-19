@@ -5,8 +5,8 @@ import { righeSubliminali, type Subliminale } from './subliminali'
 // schermo) e la pagina Live dei telefoni, anche dentro i testi cumulativi delle Dita.
 // Punto unico per ritocchi comuni ai testi (es. le bestemmie subliminali del blocco E, solo sui telefoni).
 // `subliminale` (solo pagina Live dei telefoni): in qualche riga vuota compare una bestemmia quasi del colore dello
-// sfondo, dentro l'altezza della riga vuota, così altezza e scorrimento del testo non cambiano. Nei testi senza righe
-// vuote si aggiunge una riga sottile (alta come una riga vuota) tra due versi.
+// sfondo, al posto della riga vuota, alla stessa dimensione del testo. Nei testi senza righe vuote si aggiunge una riga
+// tra due versi.
 export default function TestoCanzone({ testo, className, style, ref, subliminale }: {
   testo: string
   subliminale?: Subliminale
@@ -29,5 +29,5 @@ export default function TestoCanzone({ testo, className, style, ref, subliminale
 }
 
 function Nascosta({ testo }: { testo: string }) {
-  return <div className="verso vuoto subliminale"><span className={testo.length > 40 ? 'lunga' : undefined}>{testo}</span></div>
+  return <div className="verso vuoto subliminale"><span>{testo}</span></div>
 }
