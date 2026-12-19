@@ -55,7 +55,8 @@ function tic() {
   }
 }
 
-export default function Ruota({ spicchi, giro, anima }: { spicchi: Spicchio[]; giro: Giro | null; anima: boolean }) {
+export default function Ruota({ spicchi, giro, anima, immagini = {} }:
+  { spicchi: Spicchio[]; giro: Giro | null; anima: boolean; immagini?: Record<number, string> }) {
   const gruppo = useRef<SVGGElement>(null)
   const angolo = useRef(0)
   const giroMostrato = useRef<number | null>(null)
@@ -117,7 +118,11 @@ export default function Ruota({ spicchi, giro, anima }: { spicchi: Spicchio[]; g
         {spicchi.map((s, i) => {
           const [x1, y1] = punto(i * a, R)
           const [x2, y2] = punto((i + 1) * a, R)
-          const [tx, ty] = punto((i + 0.5) * a, R * 0.62)
+          const foto = s.premioId ? immagini[s.id] : undefined
+          // con la statuina in palio: foto verso il bordo, scritta piccola verso il centro
+          const [tx, ty] = punto((i + 0.5) * a, foto ? R * 0.4 : R * 0.62)
+          const [fx, fy] = punto((i + 0.5) * a, R * 0.71)
+          const lato = 190
           const chiaro = coloreChiaro(s.colore)
           return (
             <g key={s.id}>
@@ -125,9 +130,13 @@ export default function Ruota({ spicchi, giro, anima }: { spicchi: Spicchio[]; g
               <text x={tx} y={ty} transform={`rotate(${(i + 0.5) * a - 90} ${tx} ${ty})`}
                 textAnchor="middle" dominantBaseline="central" className="ruota-etichetta"
                 fill={chiaro ? '#111' : '#fff'} stroke={chiaro ? 'none' : '#000'} strokeWidth="3" paintOrder="stroke"
-                fontSize={s.etichetta.length > 6 ? 54 : 86}>
+                fontSize={foto ? 38 : s.etichetta.length > 6 ? 54 : 86}>
                 {s.etichetta}
               </text>
+              {foto && (
+                <image href={foto} x={fx - lato / 2} y={fy - lato / 2} width={lato} height={lato}
+                  transform={`rotate(${(i + 0.5) * a} ${fx} ${fy})`} preserveAspectRatio="xMidYMid meet" />
+              )}
             </g>
           )
         })}

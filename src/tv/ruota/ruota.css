@@ -18,3 +18,5 @@
 .tv-ruota-storia { margin: 0; padding: 0; list-style: none; font-size: 1.6vw; color: var(--testo-tenue); }
 .tv-ruota-premi { margin: 0; color: var(--testo-tenue); font-size: 1.4vw; }
 @keyframes esito-entra { from { transform: scale(0.4) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.tv-ruota-premio { display: grid; grid-template-columns: 16vw 1fr; gap: 1.5vw; align-items: center; }
+.tv-ruota-premio img { width: 16vw; height: 16vw; object-fit: contain; filter: drop-shadow(0 0 1.5vw rgba(0, 0, 0, 0.5)); }

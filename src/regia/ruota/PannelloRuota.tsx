@@ -40,7 +40,10 @@ export default function PannelloRuota() {
     return !error
   }
 
-  const haPremio = new Set(vincite.map((v) => v.profilo_id))
+  // il giro non ancora annunciato dalla TV resta coperto anche qui (il tablet lo vedono tutti)
+  const pendenteId = r.pendente?.id
+  const vinciteVisibili = vincite.filter((v) => v.id !== pendenteId)
+  const haPremio = new Set(vinciteVisibili.map((v) => v.profilo_id))
   const nome = (id: string) => {
     const p = r.nomi.get(id)
     return p ? p.soprannome || p.nome : '?'
@@ -72,7 +75,7 @@ export default function PannelloRuota() {
           <>
             <p className="nota">
               {r.occupata ? `Sta girando ${r.turno ? nome(r.turno.profilo_id) : 'qualcuno'}: leva bloccata per tutti.` : 'Leva libera: il primo che tira gira.'}
-              {' '}Chi ha già il premio non vede la leva.
+              {' '}Chi ha già il premio gira solo per penitenze e punti.
             </p>
             <button className="secondario" onClick={() => esegui(supabase.rpc('ruota_sblocca'))}>Sblocca la ruota</button>
           </>
@@ -107,6 +110,7 @@ export default function PannelloRuota() {
       {libera && ultimiGiri.length > 0 && (
         <ul className="registro">
           {ultimiGiri.map((g) => {
+            if (g.id === pendenteId) return <li key={g.id}><span>{nome(g.profilo_id)} ({g.numero}° giro): sta girando...</span></li>
             const e = descriviEsito(g, r.premi, r.penitenze)
             return <li key={g.id}><span>{nome(g.profilo_id)} ({g.numero}° giro): {e.titolo}: {e.dettaglio}</span></li>
           })}
@@ -117,6 +121,7 @@ export default function PannelloRuota() {
         <ul className="registro">
           {!inCorso && <li className="nota">Ultimo turno: {nome(r.turno.profilo_id)}</li>}
           {r.giriTurno.map((g) => {
+            if (g.id === pendenteId) return <li key={g.id}><span>{g.numero}. sta girando...</span></li>
             const e = descriviEsito(g, r.premi, r.penitenze)
             return <li key={g.id}><span>{g.numero}. {e.titolo}: {e.dettaglio}</span></li>
           })}
@@ -126,7 +131,7 @@ export default function PannelloRuota() {
 
       <details>
         <summary className="anton">Gadget ({rimasti} rimasti: {PIATTI.map((p) => `${p.emoji} ${perPiatto[p.id] ?? 0}`).join(' ')})</summary>
-        <p className="nota">Pila unica per tutti i giochi: Rota (per piatto), Trombola, Torneo e Squizz (a caso).</p>
+        <p className="nota">Pila unica per tutti i giochi: la Rota estrae per serie (spicchio), Trombola, Torneo e Squizz a caso.</p>
         <Premi premi={premi} esegui={esegui} />
         {gadget.length > 0 && (
           <ul className="registro">
@@ -142,9 +147,9 @@ export default function PannelloRuota() {
             ))}
           </ul>
         )}
-        {vincite.length > 0 && (
+        {vinciteVisibili.length > 0 && (
           <ul className="registro">
-            {vincite.map((v) => (
+            {vinciteVisibili.map((v) => (
               <li key={v.id}>
                 <span>Rota: {nome(v.profilo_id)}: {r.premi.get(v.premio_id ?? 0)?.nome}</span>
                 <button className="secondario"

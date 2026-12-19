@@ -92,7 +92,7 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
 
 ## Rota del Porcoddio e pila dei gadget
 
-- 12 spicchi (`ruota_spicchi`): 4 premio, uno per piatto di stampa (`piatto` bianco, marrone, rosa, blu, colore dello
+- 12 spicchi (`ruota_spicchi`): 4 premio, uno per serie (colonna `piatto` bianco, marrone, rosa, blu, colore dello
   spicchio = colore del piatto), 4 penitenza, 4 punti (+10, −5, +5, −10), alternati. Se un piatto è esaurito il suo
   spicchio vale (e si disegna come) penitenza: lo calcolano `private.ruota_esegui` e `spicchiEffettivi` in `src/comune/ruota.ts`.
 - Pila unica dei gadget: `ruota_premi` (18 statuine, `quantita` 1, `piatto`, `etichetta`). I rimasti (`ruota_premi_stato`)
@@ -101,24 +101,20 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
   `private.gadget_estrai(gioco, riferimento, profilo_id)`: pezzo a caso (qualunque piatto), lock unico sulla pila
   (`private.gadget_blocca_pila`), idempotente per `(gioco, riferimento)`, `null` se la pila è vuota.
   La regia annulla con `gadget_annulla(id)` (il pezzo torna nella pila) e può darne uno a mano con `gadget_assegna`.
-- Esito di un giro: `private.ruota_esegui` (premio con probabilità 25/40/60/100% al giro 1/2/3/4+, spicchio premio a caso
-  tra i piatti non esauriti, poi un pezzo di quel piatto; altrimenti penitenza o punti). Penitenze con `extra`:
+- Esito di un giro: `private.ruota_esegui`, ruota imparziale (19/12): ogni spicchio attivo ha la stessa probabilità.
+  Spicchio premio di una serie con pezzi = premio, cioè la statuina in palio su quello spicchio (`ruota_stato.in_palio`,
+  `{"<spicchio_id>": premio_id}`, rimescolata da `private.ruota_rimescola_palio` a ogni giro annunciato); serie esaurita =
+  penitenza. Chi ha già vinto gira tra gli spicchi senza premio disponibile. Penitenze con `extra`:
   `ospite` (la Rota sceglie un partecipante da imitare), `san_culamo` (un brano tra i San Culamo più votati in scaletta);
   il dettaglio finisce in `ruota_giri.extra`.
-- Immagini dei gadget: `ruota_premi.immagine` = `gadget/<slug>.webp` nel bucket privato `grafica` (anteprime delle statuine,
-  caricate con la funzione edge `carica-grafica`, protetta da `token_import`). Componente comune `src/comune/Gadget.tsx`
-  (`SchedaGadget`, `CAMPI_GADGET` per gli embed `gadget:gadget_id (...)`).
-- Trombola: `tombola_valori.gadget` dice quali premi danno anche un gadget (ambo, terno, quaterna, cinquina; la trombola no,
-  vale 100 punti). Trigger su `tombola_premi`: dopo l'insert estrae il gadget (`riferimento = tombola:<partita>:<tipo>`) e scrive
-  `gadget_id` o `gadget_esaurito`; dopo il delete (annullamento o "Azzera tutto") lo annulla e il pezzo torna nella pila.
-- Squizz: `quiz_concludi()` dalla regia ferma la serie, rifiuta se c'è una domanda ancora aperta, congela la classifica grezza
-  in `quiz_esito.classifica`, decreta il vincitore (a sorte tra i primi a pari merito, `sorteggiato`), estrae il gadget
-  (`riferimento = squizz:<n>`) e porta la TV sullo Squizz (schermata di fine). Non scrive punti. Finché `quiz_esito.concluso`
-  un trigger su `quiz_round` rifiuta i round nuovi; `quiz_riapri()` annulla il gadget e riapre.
+- Nell'app i piatti di stampa si chiamano serie: 💩 Merda (marrone), 🥛 Sperma (bianco), 🧿 Gonorrea (blu),
+  🩷 Majin cappella (rosa) (`PIATTI` in `src/comune/ruota.ts`). Anteprime in `grafica/gadget/<slug>.webp` (`ruota_premi.immagine`),
+  caricate con la funzione edge `carica-grafica`.
+- Niente spoiler: un giro resta "pendente" finché la TV non chiama `ruota_giro_finito` (al massimo 20 s). `useRuota` nasconde
+  il suo premio ovunque (rimasti, vincitori, esito sul telefono, registro in regia) e congela gli spicchi.
 - Modalità singola: la regia abilita un ospite (`ruota_abilita`), lui gira (`ruota_gira`) finché non vince.
-- Modalità libera (`ruota_stato.libera`, `ruota_libera(bool)` dalla regia): ogni partecipante senza premio vede la leva e
-  chiama `ruota_gira_libera(p_richiesta uuid, p_forza)`. Ogni giro è un turno a sé (`ruota_turni.libero`); la probabilità
-  cresce coi giri senza premio di quell'ospite. Lock sulla riga `ruota_stato`: un giro alla volta, gli altri ricevono
+- Modalità libera (`ruota_stato.libera`, `ruota_libera(bool)` dalla regia): ogni partecipante vede la leva (anche chi ha
+  già vinto) e chiama `ruota_gira_libera(p_richiesta uuid, p_forza)`. Ogni giro è un turno a sé (`ruota_turni.libero`). Lock sulla riga `ruota_stato`: un giro alla volta, gli altri ricevono
   "Qualcuno sta girando, aspetta". La ruota resta occupata almeno 9 s e finché la TV non chiama `ruota_giro_finito(giro)`
   (al massimo 20 s); `ruota_sblocca()` dalla regia la libera subito. Lo stesso `p_richiesta` restituisce sempre lo stesso
   giro (doppio tocco, nuovo tentativo dopo un errore di rete).
