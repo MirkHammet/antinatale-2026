@@ -74,7 +74,8 @@ export type VoceScaletta = {
 export type DitaStato = {
   id: number
   prossimo: number
-  chiedi_recap: boolean
+  /** chiedi = pop-up Sì/No di 10 s in regia; sempre = recap senza chiedere; mai = solo il nuovo Dito. */
+  recap: 'chiedi' | 'sempre' | 'mai'
   fino_a: number | null
   domanda_scaletta_id: number | null
   domanda_scade_il: string | null

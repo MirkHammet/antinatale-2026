@@ -38,6 +38,60 @@ export default function Tabellone({ torneo, tv, mio, onScegli, onAnnulla }: {
   )
 }
 
+// Gironi di qualificazione: classifica (passano i primi 2) e amichevoli di ogni girone.
+export function Gironi({ torneo, tv, mio, onScegli, onAnnulla }: {
+  torneo: Torneo
+  tv?: boolean
+  mio?: string | null
+  onScegli?: (incontro: Incontro, vincitore: string) => void
+  onAnnulla?: (incontro: Incontro) => void
+}) {
+  const { stato, incontri, classifica, prossimo, giocatori, facce } = torneo
+  if (!stato?.gironi) return null
+  const ordine = ordineDiGioco(incontri)
+  const gironi = [...new Set(classifica.map((r) => r.girone))]
+  return (
+    <div className={`gironi ${tv ? 'in-tv' : ''}`}>
+      {gironi.map((g) => {
+        const righe = classifica.filter((r) => r.girone === g)
+        const completo = righe[0]?.completo
+        return (
+          <div key={g} className="girone">
+            <h3 className="anton">Girone {g}{completo ? ' ✔' : ''}</h3>
+            <ol className="girone-classifica">
+              {righe.map((r) => {
+                const gi = giocatori.get(r.profilo_id)
+                const foto = gi?.foto_path ? facce[gi.foto_path] : undefined
+                const passa = completo && r.posizione <= 2
+                return (
+                  <li key={r.profilo_id} className={`${passa ? 'passa' : ''} ${completo && !passa ? 'fuori' : ''} ${r.profilo_id === mio ? 'mio' : ''}`}>
+                    <span className="pos">{r.posizione}</span>
+                    {foto ? <img className="faccia" src={foto} alt="" /> : <span className="faccia vuota" aria-hidden="true">😈</span>}
+                    <span className="nome">{gi?.nome ?? '?'}</span>
+                    {completo && r.pari && <span title="pari: deciso dal sorteggio" aria-label="sorteggio">🎲</span>}
+                    <span className="vittorie">{r.vittorie} V</span>
+                  </li>
+                )
+              })}
+            </ol>
+            <div className="girone-incontri">
+              {incontri.filter((i) => i.girone === g).map((i) => (
+                <div key={i.id} className={`incontro ${prossimo?.id === i.id ? 'prossimo' : ''} ${i.vincitore ? 'deciso' : ''}`}>
+                  <small className="numero">#{ordine.get(i.id)}</small>
+                  <Lato torneo={torneo} incontro={i} id={i.giocatore1} mio={mio} onScegli={onScegli} />
+                  <Lato torneo={torneo} incontro={i} id={i.giocatore2} mio={mio} onScegli={onScegli} />
+                  {onAnnulla && i.vincitore && <button className="secondario annulla" onClick={() => onAnnulla(i)}>↩ Annulla</button>}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+      {!tv && <p className="nota gironi-nota">Passano ai quarti i primi 2 di ogni girone (A1-B2, C1-D2, B1-A2, D1-C2). A pari vittorie conta lo scontro diretto, poi il sorteggio 🎲.</p>}
+    </div>
+  )
+}
+
 function Lato({ torneo, incontro, id, mio, onScegli }: {
   torneo: Torneo
   incontro: Incontro

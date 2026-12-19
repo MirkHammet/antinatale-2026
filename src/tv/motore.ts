@@ -499,7 +499,8 @@ export class Motore {
       if (p) return this.suona({ scalettaId: p.id, conIntro: true })
       return
     }
-    if (!st.chiedi_recap) return this.avviaDita(false, true, scalettaId)
+    if (st.recap === 'mai') return this.avviaDita(false, true, scalettaId)
+    if (st.recap === 'sempre') return this.avviaDita(true, true, scalettaId)
     // In attesa della risposta il brano in corso (se c'è) si ferma.
     this.audio.pause()
     this.annullaDomandaDita()

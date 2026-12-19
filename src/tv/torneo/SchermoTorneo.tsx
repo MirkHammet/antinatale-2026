@@ -1,6 +1,6 @@
 import { SchedaGadget, gadgetValido } from '../../comune/Gadget'
-import Tabellone from '../../comune/Tabellone'
-import { nomeTurno, ordineDiGioco, useTorneo, type Torneo } from '../../comune/torneo'
+import Tabellone, { Gironi } from '../../comune/Tabellone'
+import { nomeIncontro, ordineDiGioco, qualificazioniFinite, useTorneo, type Torneo } from '../../comune/torneo'
 import '../../comune/quiz.css'
 import './torneo-tv.css'
 
@@ -37,7 +37,7 @@ export default function SchermoTorneo() {
         {prossimo ? (
           <div className="tv-torneo-prossimo">
             <span className="marker">
-              Tocca a: incontro #{ordineDiGioco(incontri).get(prossimo.id)} · {nomeTurno(prossimo.turno, stato.turni, prossimo.posizione)}
+              Tocca a: incontro #{ordineDiGioco(incontri).get(prossimo.id)} · {nomeIncontro(prossimo, stato.turni)}
             </span>
             <div className="torneo-sfida">{faccia(prossimo.giocatore1)}<span className="torneo-vs">VS</span>{faccia(prossimo.giocatore2)}</div>
           </div>
@@ -45,7 +45,9 @@ export default function SchermoTorneo() {
           <span className="marker tv-torneo-sotto">Abbiamo un campione! Manca solo il 3° posto.</span>
         ) : null}
       </div>
-      <div className="tv-torneo-tabellone"><Tabellone torneo={torneo} tv /></div>
+      <div className="tv-torneo-tabellone">
+        {qualificazioniFinite(incontri) ? <Tabellone torneo={torneo} tv /> : <Gironi torneo={torneo} tv />}
+      </div>
     </div>
   )
 }

@@ -72,13 +72,13 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
   (sono `update public.testi set testo = ... where id = 'dito-N'`). Attenzione: `importa-catalogo` riscrive
   `brani.testo_id` dal JSON; se si reimporta il catalogo, rilanciare
   `update public.brani set testo_id = id where id ~ '^dito-([1-9]|1[0-4])$'`.
-- Stato nella riga unica `dita_stato` (Realtime): `prossimo` (1-14, 15 = finite), `chiedi_recap`, `fino_a` (fin dove
+- Stato nella riga unica `dita_stato` (Realtime): `prossimo` (1-14, 15 = finite), `recap` (`chiedi` | `sempre` | `mai`; `chiedi_recap` non si usa più), `fino_a` (fin dove
   arriva la Dita in corso, per i testi cumulativi), `domanda_scaletta_id`/`domanda_scade_il` (pop-up di recap in regia).
 - Una voce `scaletta.tipo = 'dita'` (brano_id null) non ha un Dito fisso: quando il player ci arriva prende `prossimo`.
-  Con "Chiedi il recap" acceso scrive la domanda in `dita_stato` e la regia mostra "Recap delle Dita?" (nel mini player,
+  Con recap `sempre` parte il recap senza chiedere, con `mai` solo il nuovo Dito; con `chiedi` scrive la domanda in `dita_stato` e la regia mostra "Recap delle Dita?" (nel mini player,
   da qualunque scheda) con 10 s: Sì = comando `dita {recap: true, avanza: true, scaletta_id}`, dal Dito 1 fino al nuovo
   di fila; No o nessuna risposta = solo il nuovo. Dita finite: l'intervallo si salta.
-- Scheda di regia 🖕 Dita: stato, interruttore del recap, "Fai partire il Dito N" / "Recap fino al Dito N" (avanzano),
+- Scheda di regia 🖕 Dita: stato, recap Chiedi / Sempre / Mai, "Fai partire il Dito N" / "Recap fino al Dito N" (avanzano),
   "Solo recap" (fino all'ultimo suonato, non avanza), cambio del prossimo Dito.
 - Durante una Dita la TV (`SchermoBrano`) e la pagina Live mostrano i testi dal Dito 1 fino a `fino_a`, con quello in
   riproduzione evidenziato (`src/comune/TestoDita.tsx`). Tutti i testi passano da `src/comune/TestoCanzone.tsx`.
@@ -185,6 +185,12 @@ Eliminazione diretta; il gioco gira sul Mac di Mirko, l'app tiene iscritti, tabe
   tabellone da 2^k con i primi incontri per chi arriva prima e i bye ai più tardivi (incontri con `bye`, vincitore già segnato).
   Ogni generazione apre una nuova `torneo_stato.edizione` (le righe vecchie restano). Con risultati già segnati serve
   `p_forza` (doppio tocco in regia): punti e gadget dell'edizione vecchia vengono tolti.
+- Qualificazioni (più di 8 iscritti, fino a 16): `torneo_stato.gironi = 4`, il turno 1 sono 4 gironi all'italiana di
+  amichevoli (`torneo_incontri.girone` A-D, membri in `torneo_gironi`, riempiti in ordine di arrivo: l'ultimo girone ha
+  i tardivi). Classifica con la rpc `torneo_classifica(edizione)`: vittorie, poi scontri tra chi è a pari vittorie, poi
+  `torneo_gironi.sorteggio` (casuale, fissato alla generazione). A girone completo i primi 2 vanno ai quarti (turno 2):
+  A1-B2, C1-D2, B1-A2, D1-C2. Un risultato di girone si cambia finché i quarti di quel girone non sono giocati.
+  Con 8 o meno iscritti niente gironi: tabellone diretto (con i bye se servono).
 - `torneo_vince(incontro, vincitore | null)` (regia): segna o annulla; rifiuta se l'incontro dopo ha già un risultato.
   I turni dopo si riempiono da soli (`private.torneo_propaga`); la finale per il 3° posto (`posizione = 0` nell'ultimo turno,
   si gioca prima della finale) prende i perdenti delle semifinali. Prossimo incontro = il primo con due giocatori e senza
