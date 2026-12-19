@@ -4,6 +4,13 @@ import { useRicaricaSu } from '../../comune/usaDati'
 import { NUMERO_DITA } from '../../comune/versioni'
 import { useComando } from '../player/usaPlayer'
 import { useDitaStato } from './usaDita'
+import type { DitaStato } from '../../comune/tipi'
+
+const MODI_RECAP: { id: DitaStato['recap']; nome: string; spiega: string }[] = [
+  { id: 'chiedi', nome: 'Chiedi', spiega: 'a ogni intervallo compare il pop-up Sì/No per 10 s (senza risposta: niente recap)' },
+  { id: 'sempre', nome: 'Sempre', spiega: 'a ogni intervallo parte il recap dal Dito 1 al nuovo, senza chiedere' },
+  { id: 'mai', nome: 'Mai', spiega: 'a ogni intervallo parte solo il nuovo Dito, senza chiedere' },
+]
 
 // Scheda "Dita": i 14 Dito dei San Culamo negli intervalli della scaletta principale.
 export default function PannelloDita() {
@@ -19,7 +26,7 @@ export default function PannelloDita() {
   }, [])
   useRicaricaSu(['scaletta'], carica)
 
-  async function aggiorna(campi: { prossimo?: number; chiedi_recap?: boolean }) {
+  async function aggiorna(campi: { prossimo?: number; recap?: DitaStato['recap'] }) {
     const { error } = await supabase.from('dita_stato').update(campi).eq('id', 1)
     setErrore(error?.message ?? null)
   }
@@ -36,10 +43,13 @@ export default function PannelloDita() {
           <li><span>Prossimo</span><strong>{finite ? 'finite!' : `Dito ${dita.prossimo}`}</strong></li>
           <li><span>Intervalli Dita rimasti nella scaletta</span><strong>{rimasti}</strong></li>
         </ul>
-        <label className="riga interruttore">
-          <input type="checkbox" checked={dita.chiedi_recap} onChange={(e) => aggiorna({ chiedi_recap: e.target.checked })} />
-          <span>Chiedi il recap (pop-up Sì/No di 10 s a ogni intervallo; spento: parte subito senza recap)</span>
-        </label>
+        <div className="riga a-capo">
+          <span>Recap negli intervalli:</span>
+          {MODI_RECAP.map((m) => (
+            <button key={m.id} className={dita.recap === m.id ? 'primario' : 'secondario'} onClick={() => aggiorna({ recap: m.id })}>{m.nome}</button>
+          ))}
+        </div>
+        <p className="nota">{MODI_RECAP.find((m) => m.id === dita.recap)?.nome}: {MODI_RECAP.find((m) => m.id === dita.recap)?.spiega}.</p>
       </section>
 
       <section className="pannello">

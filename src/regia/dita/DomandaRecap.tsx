@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useComando } from '../player/usaPlayer'
 import { useDitaStato } from './usaDita'
 
-// Pop-up "Recap delle Dita?" quando il player arriva a un intervallo Dita con "Chiedi il recap" acceso.
+// Pop-up "Recap delle Dita?" quando il player arriva a un intervallo Dita con il recap su "Chiedi".
 // Conto alla rovescia di 10 s: senza risposta il player parte senza recap.
 export default function DomandaRecap() {
   const dita = useDitaStato()

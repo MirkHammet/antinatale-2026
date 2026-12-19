@@ -72,13 +72,13 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
   (sono `update public.testi set testo = ... where id = 'dito-N'`). Attenzione: `importa-catalogo` riscrive
   `brani.testo_id` dal JSON; se si reimporta il catalogo, rilanciare
   `update public.brani set testo_id = id where id ~ '^dito-([1-9]|1[0-4])$'`.
-- Stato nella riga unica `dita_stato` (Realtime): `prossimo` (1-14, 15 = finite), `chiedi_recap`, `fino_a` (fin dove
+- Stato nella riga unica `dita_stato` (Realtime): `prossimo` (1-14, 15 = finite), `recap` (`chiedi` | `sempre` | `mai`; `chiedi_recap` non si usa più), `fino_a` (fin dove
   arriva la Dita in corso, per i testi cumulativi), `domanda_scaletta_id`/`domanda_scade_il` (pop-up di recap in regia).
 - Una voce `scaletta.tipo = 'dita'` (brano_id null) non ha un Dito fisso: quando il player ci arriva prende `prossimo`.
-  Con "Chiedi il recap" acceso scrive la domanda in `dita_stato` e la regia mostra "Recap delle Dita?" (nel mini player,
+  Con recap `sempre` parte il recap senza chiedere, con `mai` solo il nuovo Dito; con `chiedi` scrive la domanda in `dita_stato` e la regia mostra "Recap delle Dita?" (nel mini player,
   da qualunque scheda) con 10 s: Sì = comando `dita {recap: true, avanza: true, scaletta_id}`, dal Dito 1 fino al nuovo
   di fila; No o nessuna risposta = solo il nuovo. Dita finite: l'intervallo si salta.
-- Scheda di regia 🖕 Dita: stato, interruttore del recap, "Fai partire il Dito N" / "Recap fino al Dito N" (avanzano),
+- Scheda di regia 🖕 Dita: stato, recap Chiedi / Sempre / Mai, "Fai partire il Dito N" / "Recap fino al Dito N" (avanzano),
   "Solo recap" (fino all'ultimo suonato, non avanza), cambio del prossimo Dito.
 - Durante una Dita la TV (`SchermoBrano`) e la pagina Live mostrano i testi dal Dito 1 fino a `fino_a`, con quello in
   riproduzione evidenziato (`src/comune/TestoDita.tsx`). Tutti i testi passano da `src/comune/TestoCanzone.tsx`.
