@@ -92,7 +92,7 @@ le regole; `classifica_brani` tiene i totali anonimi per la classifica live. Chi
 
 ## Rota del Porcoddio e pila dei gadget
 
-- 12 spicchi (`ruota_spicchi`): 4 premio, uno per piatto di stampa (`piatto` bianco, marrone, rosa, blu, colore dello
+- 12 spicchi (`ruota_spicchi`): 4 premio, uno per serie (colonna `piatto` bianco, marrone, rosa, blu, colore dello
   spicchio = colore del piatto), 4 penitenza, 4 punti (+10, −5, +5, −10), alternati. Se un piatto è esaurito il suo
   spicchio vale (e si disegna come) penitenza: lo calcolano `private.ruota_esegui` e `spicchiEffettivi` in `src/comune/ruota.ts`.
 - Pila unica dei gadget: `ruota_premi` (18 statuine, `quantita` 1, `piatto`, `etichetta`). I rimasti (`ruota_premi_stato`)
