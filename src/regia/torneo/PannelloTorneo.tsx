@@ -4,8 +4,8 @@ import { useRicaricaSu, useSerata } from '../../comune/usaDati'
 import { ARRIVI, type Arrivo } from '../../comune/presenze'
 import { avviaSpettacolo, chiudiSpettacolo } from '../../comune/spettacoli'
 import { SchedaGadget, gadgetValido } from '../../comune/Gadget'
-import Tabellone from '../../comune/Tabellone'
-import { nomeTurno, ordineDiGioco, useTorneo, type Incontro, type Torneo } from '../../comune/torneo'
+import Tabellone, { Gironi } from '../../comune/Tabellone'
+import { nomeIncontro, ordineDiGioco, useTorneo, type Incontro, type Torneo } from '../../comune/torneo'
 import './torneo.css'
 
 type Iscritto = { id: string; nome: string; arrivo: Arrivo | null; iscritto: boolean }
@@ -77,12 +77,15 @@ export default function PannelloTorneo() {
         )}
         <Esito torneo={torneo} />
         {stato?.edizione ? (
-          <Tabellone torneo={torneo} onScegli={scegli} onAnnulla={annulla} />
+          <>
+            <Gironi torneo={torneo} onScegli={scegli} onAnnulla={annulla} />
+            <Tabellone torneo={torneo} onScegli={scegli} onAnnulla={annulla} />
+          </>
         ) : null}
         {stato?.edizione ? (
           <p className="nota">
-            Tocca il nome di chi ha vinto. I turni dopo si riempiono da soli; un risultato si annulla solo finché l’incontro
-            dopo non è stato giocato. {prossimo ? '' : giocatori.size ? 'Nessun incontro da giocare adesso.' : ''}
+            Tocca il nome di chi ha vinto, in qualunque incontro pronto (non serve seguire l’ordine). I turni dopo si
+            riempiono da soli; un risultato si annulla solo finché l’incontro dopo non è stato giocato. {prossimo ? '' : giocatori.size ? 'Nessun incontro da giocare adesso.' : ''}
           </p>
         ) : null}
       </section>
@@ -98,7 +101,7 @@ function Prossimo({ torneo, scegli }: { torneo: Torneo; scegli: (i: Incontro, v:
   const totale = incontri.filter((i) => !i.bye).length
   return (
     <div className="torneo-prossimo">
-      <p className="marker">Prossimo: incontro #{numero} di {totale} · {nomeTurno(prossimo.turno, stato.turni, prossimo.posizione)}</p>
+      <p className="marker">Prossimo: incontro #{numero} di {totale} · {nomeIncontro(prossimo, stato.turni)}</p>
       <div className="torneo-sfida">
         {[prossimo.giocatore1!, prossimo.giocatore2!].map((id, n) => {
           const g = giocatori.get(id)
@@ -181,9 +184,9 @@ function Iscritti({ risultati, edizione, conferma, genera, setErrore }: {
         </button>
       </div>
       <p className="nota">
-        Tutti i partecipanti, in ordine di arrivo. Chi arriva dall’inizio gioca i primi incontri; chi arriva dopo
-        {quanti > 0 ? ' (i più tardivi passano il primo turno se il numero non è una potenza di 2)' : ''} gioca più tardi.
-        Togliere o aggiungere qualcuno vale dal prossimo “Genera”.
+        Tutti i partecipanti, in ordine di arrivo. {quanti > 8
+          ? 'Con più di 8 iscritti si parte con 4 gironi di amichevoli (i gironi si riempiono in ordine di arrivo, chi arriva dopo cena sta nell’ultimo) e ai quarti passano i primi 2 di ogni girone.'
+          : 'Chi arriva dall’inizio gioca i primi incontri, chi arriva dopo gioca più tardi.'} Togliere o aggiungere qualcuno vale dal prossimo “Genera”.
       </p>
       <div className="torneo-iscritti">
         {lista.map((r) => (

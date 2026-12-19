@@ -189,6 +189,12 @@ Eliminazione diretta; il gioco gira sul Mac di Mirko, l'app tiene iscritti, tabe
   tabellone da 2^k con i primi incontri per chi arriva prima e i bye ai più tardivi (incontri con `bye`, vincitore già segnato).
   Ogni generazione apre una nuova `torneo_stato.edizione` (le righe vecchie restano). Con risultati già segnati serve
   `p_forza` (doppio tocco in regia): punti e gadget dell'edizione vecchia vengono tolti.
+- Qualificazioni (più di 8 iscritti, fino a 16): `torneo_stato.gironi = 4`, il turno 1 sono 4 gironi all'italiana di
+  amichevoli (`torneo_incontri.girone` A-D, membri in `torneo_gironi`, riempiti in ordine di arrivo: l'ultimo girone ha
+  i tardivi). Classifica con la rpc `torneo_classifica(edizione)`: vittorie, poi scontri tra chi è a pari vittorie, poi
+  `torneo_gironi.sorteggio` (casuale, fissato alla generazione). A girone completo i primi 2 vanno ai quarti (turno 2):
+  A1-B2, C1-D2, B1-A2, D1-C2. Un risultato di girone si cambia finché i quarti di quel girone non sono giocati.
+  Con 8 o meno iscritti niente gironi: tabellone diretto (con i bye se servono).
 - `torneo_vince(incontro, vincitore | null)` (regia): segna o annulla; rifiuta se l'incontro dopo ha già un risultato.
   I turni dopo si riempiono da soli (`private.torneo_propaga`); la finale per il 3° posto (`posizione = 0` nell'ultimo turno,
   si gioca prima della finale) prende i perdenti delle semifinali. Prossimo incontro = il primo con due giocatori e senza
