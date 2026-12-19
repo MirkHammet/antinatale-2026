@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
 // Bestemmie subliminali (solo pagina Live dei telefoni, mai TV né Dita).
-// Le bestemmie arrivano dal DB (rpc subliminali: bestemmie preferite dei partecipanti + voci "bestemmia" della
-// Trombola), mai scritte nel repository. La scelta è deterministica per testo: stesso seme, stesse righe, stesse bestemmie.
+// Le bestemmie arrivano dal DB (rpc subliminali: bestemmie preferite dei partecipanti + tabella subliminali_bestemmie,
+// prese dai testi dei San Culamo), mai scritte nel repository. La scelta è deterministica per testo: stesso seme, stesse righe, stesse bestemmie.
 
 /** Una riga vuota su 5 tra le strofe, al massimo 2 per canzone. */
 const OGNI = 5
@@ -53,17 +53,17 @@ function generatore(seme: number) {
   }
 }
 
-/** Dove vanno le bestemmie: al posto di una riga vuota (`sostituisci`) o in una riga sottile aggiunta dopo un verso (`dopo`). */
+/** Dove vanno le bestemmie: al posto di una riga vuota (`sostituisci`) o in una riga aggiunta dopo un verso (`dopo`). */
 export type Posizioni = { sostituisci: Map<number, string>; dopo: Map<number, string> }
 
-/** Nei testi senza righe vuote (sono quasi due su tre): una bestemmia ogni tanti versi, in una riga sottile aggiunta. */
+/** Nei testi senza righe vuote (sono quasi due su tre): una bestemmia ogni tanti versi, in una riga aggiunta. */
 const VERSI_PER_RIGA = 12
 
 /**
  * Righe che ricevono una bestemmia. Candidate: righe vuote singole tra due versi (mai in testa o in coda, mai dentro un
  * gruppo di righe vuote), quindi due scelte non sono mai di fila. Quante: una ogni 5 candidate, almeno 1 se ce n'è una,
  * al massimo 2; una per ciascun tratto uguale del testo, così sono distanziate. Se il testo non ha righe vuote, la
- * bestemmia va in una riga sottile (alta come una riga vuota) tra due versi: una ogni 12 versi, al massimo 2.
+ * bestemmia va in una riga aggiunta tra due versi: una ogni 12 versi, al massimo 2.
  */
 export function righeSubliminali(righe: string[], { seme, bestemmie }: Subliminale): Posizioni {
   const pos: Posizioni = { sostituisci: new Map(), dopo: new Map() }
