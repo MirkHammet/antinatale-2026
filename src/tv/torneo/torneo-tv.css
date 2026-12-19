@@ -1,0 +1,19 @@
+/* TV: torneo del picchiaduro. */
+.tv-torneo { position: relative; z-index: 1; height: 100vh; padding: 2vh 3vw; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.5vh; overflow: hidden; }
+.tv-torneo-titolo { font-size: 8vw; margin-top: 22vh; text-align: center; }
+.tv-torneo-sotto { font-size: 3.4vh; text-align: center; }
+.tv-torneo-testa { display: flex; align-items: center; justify-content: space-between; gap: 3vw; }
+.tv-torneo-testa > .titolo-bangers { font-size: 5.5vh; line-height: 1; max-width: 26vw; }
+.tv-torneo-prossimo { display: grid; justify-items: center; gap: 0.6vh; flex: 1; }
+.tv-torneo-prossimo .marker { font-size: 2.8vh; color: var(--oro); }
+.tv-torneo .torneo-sfida { gap: 3vw; flex-wrap: nowrap; }
+.tv-torneo .torneo-sfidante { grid-auto-flow: column; align-items: center; gap: 1.2vw; }
+.tv-torneo .torneo-sfidante img, .tv-torneo .torneo-sfidante .vuota { width: 9vh; height: 9vh; border-width: 0.4vh; box-shadow: 0 0 0 0.4vh var(--oro), 0 0 4vh rgba(245, 197, 66, 0.5); font-size: 6vh; }
+.tv-torneo .torneo-sfidante .nome { font-size: 5vh; }
+.tv-torneo .torneo-vs { font-size: 7vh; }
+.tv-torneo-tabellone { min-height: 0; height: 100%; overflow: hidden; }
+.tv-torneo-podio { display: flex; justify-content: center; gap: 2vw; font-size: 4vh; font-family: 'Anton', Impact, sans-serif; }
+.tv-torneo-podio div { display: flex; gap: 1vw; padding: 1vh 2vw; border: 0.3vh solid #000; border-radius: 1.4vh; background: rgba(19, 40, 90, 0.9); }
+.tv-torneo-podio span { color: var(--oro); }
+.tv-torneo-podio .p1 { background: var(--oro); color: #111; }
+.tv-torneo-podio .p1 span { color: #111; }
