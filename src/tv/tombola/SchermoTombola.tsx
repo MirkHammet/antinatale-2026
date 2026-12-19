@@ -4,6 +4,7 @@ import { useRicaricaSu } from '../../comune/usaDati'
 import {
   ICONE_CATEGORIA, NOME_PREMIO, TESTO_STATO, TIPI_PREMIO, nomeDi, ora, useNuoviPremi, useTombola, type Premio,
 } from '../../comune/tombola'
+import { SchedaGadget, gadgetValido } from '../../comune/Gadget'
 import './tombola-tv.css'
 
 type Conteggio = { profilo_id: string; segnata_il: string | null; posizione: number; profili: { nome: string; soprannome: string | null } | null }
@@ -62,10 +63,14 @@ export default function SchermoTombola() {
           {TIPI_PREMIO.map((t) => {
             const p = premi.find((x) => x.tipo === t)
             const v = valori.find((x) => x.tipo === t)
+            const g = gadgetValido(p?.gadget)
             return (
               <div key={t} className={`tv-premio ${p ? 'vinto' : ''}`}>
                 <span className="tipo">{NOME_PREMIO[t]}</span>
-                <span className="chi">{p ? nomeDi(p.profili) : 'in palio'}</span>
+                <span className="chi">
+                  {p ? nomeDi(p.profili) : 'in palio'}
+                  {g ? <em> · 🎁 {g.ruota_premi?.etichetta ?? g.ruota_premi?.nome}</em> : !p && v?.gadget ? <em> + 🎁 gadget</em> : null}
+                </span>
                 <span className="pt">{p?.punti ?? v?.punti ?? '?'} pt</span>
               </div>
             )
@@ -98,6 +103,9 @@ export default function SchermoTombola() {
           <div className="titolo-bangers grande">{NOME_PREMIO[annuncio.tipo].toUpperCase()}!</div>
           <div className="anton chi">{nomeDi(annuncio.profili)}</div>
           <div className="marker">+{annuncio.punti} punti{annuncio.tombola_voci ? ` con «${annuncio.tombola_voci.testo}»` : ''}</div>
+          {gadgetValido(annuncio.gadget) && (
+            <div className="tv-annuncio-gadget"><SchedaGadget gadget={annuncio.gadget!} grande titolo="Si porta a casa" /></div>
+          )}
         </div>
       )}
     </div>

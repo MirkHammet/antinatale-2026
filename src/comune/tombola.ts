@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { useRicaricaSu } from './usaDati'
+import { CAMPI_GADGET, type GadgetVinto } from './Gadget'
 
 // Dati della Tombola Antinatale condivisi da telefono, regia e TV.
 
@@ -17,7 +18,8 @@ export type StatoTombola = {
   // false: gli ospiti non vedono (e non ricevono) la cartella finché la regia non la consegna
   cartelle_consegnate: boolean
 }
-export type Valore = { tipo: TipoPremio; soglia: number; punti: number }
+// gadget: il premio dà anche una statuina estratta a caso dalla pila condivisa (ambo, terno, quaterna, cinquina).
+export type Valore = { tipo: TipoPremio; soglia: number; punti: number; gadget: boolean }
 export type Premio = {
   tipo: TipoPremio
   profilo_id: string
@@ -25,6 +27,9 @@ export type Premio = {
   creato_il: string
   profili: { nome: string; soprannome: string | null } | null
   tombola_voci: { testo: string } | null
+  // gadget estratto con il premio (null se il premio non lo dà); gadget_esaurito = la pila era vuota
+  gadget: GadgetVinto | null
+  gadget_esaurito: boolean
 }
 export type Segnata = {
   profilo_id: string
@@ -64,7 +69,7 @@ export function useTombola(limiteRegistro = 40) {
   const carica = useCallback(async () => {
     const [s, v] = await Promise.all([
       supabase.from('tombola_stato').select('partita, stato, aggiornato_il, cartelle_consegnate').eq('id', 1).single(),
-      supabase.from('tombola_valori').select('tipo, soglia, punti').order('soglia'),
+      supabase.from('tombola_valori').select('tipo, soglia, punti, gadget').order('soglia'),
     ])
     const st = s.data as StatoTombola | null
     setStato(st)
@@ -73,7 +78,7 @@ export function useTombola(limiteRegistro = 40) {
     const [p, r] = await Promise.all([
       supabase
         .from('tombola_premi')
-        .select('tipo, profilo_id, punti, creato_il, profili (nome, soprannome), tombola_voci (testo)')
+        .select(`tipo, profilo_id, punti, creato_il, gadget_esaurito, profili (nome, soprannome), tombola_voci (testo), gadget:gadget_id (${CAMPI_GADGET})`)
         .eq('partita', st.partita)
         .order('creato_il'),
       supabase
@@ -90,7 +95,8 @@ export function useTombola(limiteRegistro = 40) {
   }, [limiteRegistro])
 
   // tombola_valori non è in Realtime (cambia di rado): si rilegge insieme al resto a ogni evento.
-  useRicaricaSu(['tombola_stato', 'tombola_premi', 'tombola_caselle'], carica)
+  // gadget_assegnati: la regia può annullare un gadget dalla Rota.
+  useRicaricaSu(['tombola_stato', 'tombola_premi', 'tombola_caselle', 'gadget_assegnati'], carica)
   return { stato, valori, premi, registro, caricato, ricarica: carica }
 }
 

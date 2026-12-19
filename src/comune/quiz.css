@@ -152,3 +152,21 @@
 .tv-quiz-pannello li .valore { flex: none; font-family: 'Anton', Impact, sans-serif; font-weight: 400; color: var(--giallo); }
 .tv-faccina { width: 5.2vh; height: 5.2vh; flex: none; border-radius: 50%; object-fit: cover; border: 0.25vh solid #000; box-shadow: 0 0 0 0.25vh var(--notte-3); background: var(--notte-3); }
 .tv-faccina.vuota { display: grid; place-items: center; font-size: 2.8vh; }
+
+/* Esito dello Squizz concluso */
+.squizz-esito-regia { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border: 3px solid #000; border-radius: 12px; background: rgba(245, 197, 66, 0.15); box-shadow: 0 0 0 2px var(--oro); }
+.quiz-esito { display: grid; gap: 10px; padding: 14px; margin-bottom: 16px; border: 3px solid #000; border-radius: 14px; background: rgba(19, 40, 90, 0.95); box-shadow: 0 0 0 2px var(--oro); text-align: center; }
+.quiz-esito .marker { font-size: 1.2rem; margin: 0; }
+.quiz-esito.mio { background: linear-gradient(160deg, #7a1410, #13285a); }
+
+.tv-squizz-fine { min-height: 100vh; padding: 3vh 4vw; display: grid; grid-template-rows: auto auto 1fr; gap: 2.5vh; text-align: center; position: relative; z-index: 1; }
+.tv-squizz-fine h1 { font-size: 9vh; margin: 0; }
+.tv-squizz-vince { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 4vw; }
+.tv-squizz-vincitore { display: grid; justify-items: center; gap: 1vh; }
+.tv-squizz-vincitore img, .tv-squizz-vincitore .vuota { width: 26vh; height: 26vh; border-radius: 50%; object-fit: cover; border: 0.6vh solid var(--oro); box-shadow: 0 0 6vh rgba(245, 197, 66, 0.6); background: #0b1a3a; display: grid; place-items: center; font-size: 14vh; }
+.tv-squizz-vincitore .nome { font-family: 'Anton', Impact, sans-serif; font-size: 7vh; color: var(--oro); line-height: 1; }
+.tv-squizz-vincitore .marker { font-size: 3.2vh; }
+.tv-squizz-podio { display: grid; grid-template-columns: repeat(auto-fill, minmax(28vw, 1fr)); gap: 1vh 2vw; align-content: start; text-align: left; font-size: 3.2vh; }
+.tv-squizz-podio div { display: grid; grid-template-columns: 3em 1fr auto; gap: 1vw; padding: 0.6vh 1vw; border: 0.3vh solid #000; border-radius: 1.2vh; background: rgba(19, 40, 90, 0.9); }
+.tv-squizz-podio .p1 { background: var(--oro); color: #111; }
+.tv-squizz-podio .pos, .tv-squizz-podio .pt { font-family: 'Anton', Impact, sans-serif; }

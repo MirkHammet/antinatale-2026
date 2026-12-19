@@ -55,3 +55,4 @@
 @media (min-width: 420px) {
   .casella { font-size: 0.8rem; min-height: 92px; }
 }
+.tombola-gadget { display: grid; gap: 10px; margin: 10px 0; }

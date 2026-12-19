@@ -3,11 +3,12 @@ import { createPortal } from 'react-dom'
 import { supabase } from '../../../comune/supabase'
 import { useSessione } from '../../../comune/sessione'
 import {
-  LETTERE, NOMI_TIPO, nomeDi, secondi, useClassificaQuiz, usePreferenza, useProssimaTra, useRoundQuiz, useSerieQuiz,
+  LETTERE, NOMI_TIPO, nomeDi, secondi, useClassificaQuiz, useEsitoQuiz, usePreferenza, useProssimaTra, useRoundQuiz, useSerieQuiz,
   type RispostaQuiz, type RoundQuiz, type SoluzioneQuiz,
 } from '../../../comune/quiz'
 import DomandaVerso from '../../../comune/DomandaVerso'
 import '../../../comune/quiz.css'
+import { SchedaGadget, gadgetValido } from '../../../comune/Gadget'
 
 // Squizz lato ospite. Durante un round (e subito dopo, per vedere com'è andata) il quiz occupa tutto lo schermo,
 // sopra le barre dell'app, senza scroll: domanda e 4 risposte sempre visibili.
@@ -19,6 +20,7 @@ export default function Quiz() {
   const { round, soluzione, risposte, pronto } = useRoundQuiz()
   const serie = useSerieQuiz()
   const classifica = useClassificaQuiz(20)
+  const esito = useEsitoQuiz()
   const [chiusoDa, setChiusoDa] = useState<number | null>(null)
   const mia = risposte.find((r) => r.profilo_id === profilo?.id) ?? null
 
@@ -29,14 +31,27 @@ export default function Quiz() {
 
   if (!pronto) return <p className="vuoto">Carico...</p>
 
+  const vinto = !!esito?.concluso && esito.vincitore_id === profilo?.id
+  const gadget = gadgetValido(esito?.gadget)
   return (
     <div className="quiz">
+      {esito?.concluso && (
+        <div className={`quiz-esito ${vinto ? 'mio' : ''}`} role="status">
+          <h2 className="sezione" style={{ margin: 0 }}>{vinto ? 'Hai vinto lo Squizz!' : 'Squizz finito'}</h2>
+          <p className="marker">
+            {vinto ? 'Sei il più fan di tutti, sfigato.' : `Vince ${esito.vincitore ? nomeDi(esito.vincitore) : '?'}`} con {esito.punti_vincitore} punti
+            {esito.sorteggiato ? ` (sorteggiato tra ${esito.pari_merito} a pari merito)` : ''}.
+          </p>
+          {gadget && <SchedaGadget gadget={gadget} titolo={vinto ? 'Il tuo gadget: ritiralo dalla regia' : 'Si porta a casa'} />}
+        </div>
+      )}
+
       {pieno && round && (
         <SchermoPieno round={round} soluzione={soluzione} risposte={risposte} mia={mia}
           prossimaSerie={serie} onChiudi={() => setChiusoDa(round.id)} />
       )}
 
-      {!round && <p className="vuoto marker">Lo Squizz non è ancora partito. Tieni il telefono in mano e le chiappe aperte.</p>}
+      {!round && !esito?.concluso && <p className="vuoto marker">Lo Squizz non è ancora partito. Tieni il telefono in mano e le chiappe aperte.</p>}
 
       {round && !pieno && (
         <div className="scheda quiz-attesa">
