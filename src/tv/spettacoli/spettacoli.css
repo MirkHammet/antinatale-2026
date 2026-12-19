@@ -1,0 +1,116 @@
+/* Spettacoli a tutto schermo sulla TV (1920×1080): pagelle, dashboard, Ultima Cena. Tutto in vh/vw. */
+.tv-spett { position: absolute; inset: 0; overflow: hidden; }
+.tv-spett-sopra { font-size: 3.4vh; }
+.tv-spett-titolone { font-size: 18vh; margin: 0; line-height: 1; text-align: center; }
+.tv-spett-sotto { font-size: 4.2vh; color: var(--giallo); text-align: center; margin: 1vh 0 0; }
+.tv-spett-contatore { position: absolute; right: 2vw; bottom: 2vh; font-size: 2.6vh; color: var(--testo-tenue); }
+
+/* ------------------------------------------------ pagelle */
+.tv-pagelle-copertina { display: grid; place-content: center; justify-items: center; gap: 1vh; }
+.tv-pagella {
+  display: grid; grid-template-columns: 42vh 1fr; gap: 4vw; align-items: center; padding: 6vh 6vw;
+  animation: tv-entra 0.5s ease-out;
+}
+.tv-pagella-faccia { position: relative; }
+.tv-pagella-faccia img, .tv-pagella-vuota {
+  width: 42vh; height: 42vh; border-radius: 50%; object-fit: cover; border: 0.8vh solid #000;
+  box-shadow: 0 0 0 0.8vh var(--oro), 0 2vh 5vh rgba(0, 0, 0, 0.6); background: var(--notte-3);
+}
+.tv-pagella-vuota { display: grid; place-items: center; font-size: 20vh; }
+.tv-pagella-numero {
+  position: absolute; left: -1vh; top: -1vh; background: var(--rosso); color: #fff; border: 0.4vh solid #000;
+  border-radius: 2vh; padding: 0.5vh 1.5vh; font-size: 4vh; transform: rotate(-8deg);
+}
+.tv-pagella-testo { display: grid; gap: 1.5vh; min-width: 0; }
+.tv-pagella-nome { font-size: 12vh; margin: 0; line-height: 1; text-align: left; }
+.tv-pagella-soprannome { font-size: 5vh; text-align: left; margin: 0; }
+.tv-pagella-voto {
+  justify-self: start; display: flex; align-items: center; gap: 2vw; padding: 1vh 3vw; border: 0.6vh solid #000;
+  border-radius: 2vh; background: #fff; color: #111; transform: rotate(-3deg);
+  animation: tv-timbro 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 0.6s both;
+}
+.tv-pagella-voto-etichetta { font-size: 4vh; color: #555; }
+.tv-pagella-voto-valore { font-size: 11vh; line-height: 1; -webkit-text-stroke: 0 !important; text-shadow: none !important; }
+.voto-alto .tv-pagella-voto-valore { color: #1f8a3c; }
+.voto-medio .tv-pagella-voto-valore { color: #b8860b; }
+.voto-basso .tv-pagella-voto-valore { color: var(--rosso); }
+.voto-assurdo { background: var(--oro); }
+.voto-assurdo .tv-pagella-voto-valore { color: #6a0dad; }
+.tv-pagella-commento {
+  font-size: 4.2vh; line-height: 1.35; margin: 1vh 0 0; font-weight: 600; max-width: 62vw;
+  animation: tv-entra 0.6s ease-out 1.2s both;
+}
+@keyframes tv-entra { from { opacity: 0; transform: translateY(3vh); } to { opacity: 1; transform: none; } }
+@keyframes tv-timbro { from { opacity: 0; transform: scale(3) rotate(-15deg); } to { opacity: 1; transform: scale(1) rotate(-3deg); } }
+
+/* ------------------------------------------------ dashboard: corporate storpiato */
+.tv-dash {
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 2vh; padding: 3vh 4vw;
+  background: linear-gradient(180deg, #eef2f8 0%, #dfe6f1 100%); color: #13285a; animation: tv-entra 0.4s ease-out;
+}
+.tv-dash-testa {
+  display: flex; justify-content: space-between; align-items: center; font-size: 2.4vh; color: #4b5d84;
+  border-bottom: 0.4vh solid #13285a; padding-bottom: 1vh;
+}
+.tv-dash-riservato-piccolo { color: var(--rosso); font-weight: 800; letter-spacing: 0.3vh; border: 0.25vh solid var(--rosso); padding: 0.2vh 1vh; transform: rotate(-3deg); }
+.tv-dash-titolo { font-size: 7vh; margin: 0; color: #0b1a3a; }
+.tv-dash-corpo { display: grid; gap: 3vw; min-height: 0; }
+.tv-dash-corpo.con-insight { grid-template-columns: 1fr 26vw; }
+.tv-dash-grafico { min-height: 0; display: grid; align-items: center; }
+.tv-dash-insight {
+  align-self: center; background: #0b1a3a; color: #fff; border-radius: 2vh; padding: 3vh 2vw; border-left: 1vh solid var(--oro);
+  box-shadow: 0 1.5vh 4vh rgba(11, 26, 58, 0.35);
+}
+.tv-dash-insight .anton { color: var(--oro); font-size: 2.8vh; letter-spacing: 0.3vh; }
+.tv-dash-insight p { font-size: 3.4vh; line-height: 1.35; margin: 1.5vh 0 0; }
+.tv-dash-piede { display: flex; justify-content: space-between; font-size: 1.9vh; color: #6b7a9c; border-top: 0.25vh solid #b8c3d8; padding-top: 1vh; }
+.tv-dash-due { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3vw; align-items: center; min-height: 0; }
+.tv-dash-sottotitolo { font-size: 3.4vh; margin: 0 0 1.5vh; color: #0b1a3a; }
+.tv-dash-numeri { display: grid; gap: 2vh 1.2vw; grid-template-columns: 1fr 1fr; }
+.tv-dash-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vh 2vw; }
+.tv-dash-kpi-scheda { background: #fff; border-radius: 1.6vh; padding: 2vh 1.5vw; box-shadow: 0 1vh 3vh rgba(11, 26, 58, 0.15); border-top: 0.8vh solid var(--oro); }
+.tv-dash-kpi-valore { font-size: 9vh; line-height: 1; color: #0b1a3a; }
+.tv-dash-kpi-valore.piccolo { font-size: 5vh; }
+.tv-dash-numeri .tv-dash-kpi-valore { font-size: 6vh; }
+.tv-dash-numeri .tv-dash-kpi-valore.piccolo { font-size: 4vh; }
+.tv-dash-numeri .tv-dash-kpi-scheda { padding: 1.6vh 1vw; }
+.tv-dash-kpi-nome { font-size: 2.8vh; font-weight: 700; margin-top: 0.8vh; }
+.tv-dash-kpi-delta { font-size: 2.2vh; color: #1f8a3c; margin-top: 0.5vh; font-weight: 600; }
+.tv-dash-kpi-delta.neg { color: var(--rosso); }
+.tv-dash-raccomandazioni { margin: 0; padding-left: 4vw; display: grid; gap: 2.2vh; font-size: 3.6vh; line-height: 1.3; align-content: center; }
+.tv-dash-raccomandazioni b { color: #b3001b; }
+.tv-dash-copertina { display: grid; place-content: center; justify-items: center; gap: 2vh; background: radial-gradient(ellipse at 50% 30%, #1d3a7a 0%, #0b1a3a 70%); color: #fff; }
+.tv-dash-azienda { font-size: 3vh; letter-spacing: 0.5vh; color: var(--oro); }
+.tv-dash-copertina-nota { font-size: 3.4vh; max-width: 60vw; text-align: center; margin: 1vh 0 0; }
+.tv-dash-riservato { margin-top: 3vh; font-size: 2.4vh; letter-spacing: 0.4vh; color: var(--rosso); border: 0.3vh solid var(--rosso); padding: 0.6vh 1.5vw; transform: rotate(-4deg); font-weight: 800; }
+
+/* grafici */
+.graf-torta { display: flex; align-items: center; gap: 3vw; justify-content: center; }
+.graf-etichetta-fetta { font-family: 'Anton', Impact, sans-serif; font-size: 15px; fill: #000; }
+.graf-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4vh; font-size: 3.2vh; font-weight: 600; }
+.graf-legenda span { display: inline-block; width: 2.6vh; height: 2.6vh; border-radius: 0.5vh; border: 0.25vh solid #000; margin-right: 1vw; vertical-align: -0.4vh; }
+.graf-legenda b { font-family: 'Anton', Impact, sans-serif; margin-left: 0.6vw; }
+.graf-barre { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2vh; }
+.graf-barre li { display: grid; grid-template-columns: minmax(0, 20vw) minmax(12vw, 1fr) auto; gap: 1vw; align-items: center; font-size: 2.8vh; }
+.graf-barre-nome { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+.graf-barre-traccia { height: 3.4vh; background: rgba(11, 26, 58, 0.08); border-radius: 0.8vh; overflow: hidden; }
+.graf-barre-valore { display: block; height: 100%; border-right: 0.3vh solid #000; animation: graf-cresce 0.9s ease-out; transform-origin: left; }
+.graf-barre-numero { font-family: 'Anton', Impact, sans-serif; font-weight: 400; }
+.tv-dash-due .graf-barre li { grid-template-columns: minmax(0, 11vw) minmax(8vw, 1fr) auto; font-size: 2.5vh; }
+@keyframes graf-cresce { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ------------------------------------------------ Ultima Cena */
+.tv-cena { background: #000; }
+.tv-cena-posa { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2vh; background: radial-gradient(ellipse at 50% 40%, var(--notte-3) 0%, var(--notte) 70%); z-index: 2; }
+.tv-cena-titolo { font-size: 11vh; margin: 0; text-align: center; max-width: 90vw; line-height: 1.05; }
+.tv-cena-conto { font-size: 30vh; line-height: 1; color: var(--oro); animation: tv-conto 1s ease-out; }
+@keyframes tv-conto { from { transform: scale(1.8); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+.tv-cena-foto {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0;
+  transform: scale(1); transition: opacity 1.6s ease-out;
+}
+.tv-cena-foto.visibile { opacity: 1; animation: tv-zoom-lento 40s ease-out forwards; }
+@keyframes tv-zoom-lento { from { transform: scale(1); } to { transform: scale(1.12); } }
+.tv-cena-flash { position: absolute; inset: 0; background: #fff; z-index: 5; animation: tv-flash 0.7s ease-out forwards; }
+@keyframes tv-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.tv-cena-manca { position: absolute; inset: 0; display: grid; place-content: center; font-size: 4vh; }

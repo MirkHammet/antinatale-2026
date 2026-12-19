@@ -81,6 +81,14 @@ button:disabled { opacity: 0.5; cursor: default; }
 /* Testi: un verso per riga (TestoCanzone) e testi cumulativi delle Dita (TestoDita) */
 .testo-canzone .verso.vuoto { padding: 0; }
 .testo-brano .verso.vuoto { height: 0.7em; }
+/* Bestemmie subliminali (solo Live sui telefoni): stanno dentro l'altezza della riga vuota (0.7em, overflow nascosto)
+   e hanno un colore che stacca dallo sfondo di circa il 4% di luminosità: invisibili a colpo d'occhio, leggibili se le cerchi. */
+.testo-canzone .verso.subliminale { overflow: hidden; }
+.testo-canzone .verso.subliminale > span {
+  display: block; font-size: 0.55em; line-height: 1.27; white-space: nowrap; overflow: hidden; text-overflow: clip;
+  color: rgba(255, 255, 255, 0.045); font-style: italic; text-align: center;
+}
+.testo-canzone .verso.subliminale > span.lunga { font-size: 0.45em; line-height: 1.55; letter-spacing: -0.2px; }
 .testo-dita .dito { padding: 8px 12px; border-left: 4px solid transparent; border-radius: 8px; opacity: 0.55; transition: opacity 0.3s; }
 .testo-dita .dito-titolo { font-family: 'Bangers', Impact, sans-serif; letter-spacing: 1px; color: var(--oro); margin: 4px 0; font-weight: normal; }
 .testo-dita .dito-attivo { opacity: 1; border-left-color: var(--oro); background: rgba(245, 197, 66, 0.1); }
