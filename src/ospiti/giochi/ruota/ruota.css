@@ -25,3 +25,4 @@
   100% { transform: translate(var(--dx), var(--dy)) scale(1.4); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .leva-molla, .leva-schizzo { animation-duration: 1.2s; } }
+.ruota-esito-foto { width: 70%; max-width: 260px; justify-self: center; }

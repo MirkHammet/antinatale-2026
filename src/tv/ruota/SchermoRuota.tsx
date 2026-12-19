@@ -4,6 +4,8 @@ import { urlFacce } from '../../comune/grafica'
 import { PIATTI, descriviEsito, rimastiPerPiatto } from '../../comune/ruota'
 import { useRuota } from '../../comune/usaRuota'
 import Ruota from './Ruota'
+import { useImmagineGadget } from '../../comune/Gadget'
+import { urlGrafica } from '../../comune/grafica'
 import './ruota.css'
 
 // Schermata TV della ruota (serata.gioco_attivo = 'ruota').
@@ -16,6 +18,19 @@ export default function SchermoRuota() {
   const esito = ultimo ? descriviEsito(ultimo, r.premi, r.penitenze) : null
   const rimasti = [...r.premi.values()].filter((p) => p.attivo).reduce((s, p) => s + p.rimasti, 0)
   const perPiatto = rimastiPerPiatto(r.premi)
+  const fotoPremio = useImmagineGadget(ultimo?.tipo === 'premio' ? r.premi.get(ultimo.premio_id ?? 0)?.immagine : null)
+
+  // anteprime delle statuine in palio, per gli spicchi (URL firmati, in memoria)
+  const [immagini, setImmagini] = useState<Record<number, string>>({})
+  const percorsi = r.spicchi.map((s) => (s.premioId ? `${s.id}:${r.premi.get(s.premioId)?.immagine ?? ''}` : '')).join('|')
+  useEffect(() => {
+    let vivo = true
+    const voci = r.spicchi.filter((s) => s.premioId && r.premi.get(s.premioId)?.immagine)
+    Promise.all(voci.map((s) => urlGrafica(r.premi.get(s.premioId!)!.immagine!).then((u) => [s.id, u] as const)))
+      .then((coppie) => { if (vivo) setImmagini(Object.fromEntries(coppie.filter((c): c is readonly [number, string] => !!c[1]))) })
+    return () => { vivo = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [percorsi])
 
   // Modalità libera: a ruota ferma la TV conferma la fine del giro, così la leva torna a tutti.
   // Vale anche dopo un ricaricamento della TV (giro rimasto aperto nel database).
@@ -39,7 +54,7 @@ export default function SchermoRuota() {
   return (
     <div className="tv-ruota">
       <div className="tv-ruota-sinistra">
-        <Ruota spicchi={r.spicchi} giro={ultimo} anima={r.animazione} />
+        <Ruota spicchi={r.spicchi} giro={ultimo} anima={r.animazione} immagini={immagini} />
       </div>
       <div className="tv-ruota-destra">
         <h1 className="titolo-bangers">ROTA DEL<br />PORCODDIO</h1>
@@ -70,7 +85,14 @@ export default function SchermoRuota() {
         {esito && ultimo && !r.animazione && (
           <div className={`tv-ruota-esito esito-${ultimo.tipo}`} key={ultimo.id}>
             <div className="titolo-bangers">{esito.titolo}</div>
-            <div className="tv-ruota-dettaglio">{esito.dettaglio}</div>
+            {ultimo.tipo === 'premio' && fotoPremio ? (
+              <div className="tv-ruota-premio">
+                <img src={fotoPremio} alt="" />
+                <div className="tv-ruota-dettaglio">{esito.dettaglio}</div>
+              </div>
+            ) : (
+              <div className="tv-ruota-dettaglio">{esito.dettaglio}</div>
+            )}
           </div>
         )}
 

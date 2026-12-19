@@ -8,14 +8,16 @@ import {
 
 export type StatoRuota = {
   pronto: boolean
-  spicchi: Spicchio[] // come vanno disegnati ora (spicchio premio col piatto esaurito = penitenza)
+  spicchi: Spicchio[] // come vanno disegnati ora (serie esaurita = penitenza, statuina in palio sugli spicchi premio)
   libera: StatoLibera | null
   // modalità libera: la ruota è occupata da un giro (contato da quando il giro è arrivato su questo dispositivo)
   occupata: boolean
+  // giro non ancora annunciato dalla TV: il suo esito resta nascosto ovunque (premi, rimasti, vincitori)
+  pendente: Giro | null
   turno: Turno | null // il turno in corso, o l'ultimo concluso
   giriTurno: Giro[] // giri del turno mostrato, in ordine
   ultimoGiro: Giro | null
-  premi: Map<number, PremioStato>
+  premi: Map<number, PremioStato> // come se il giro pendente non fosse ancora avvenuto
   penitenze: Map<number, Penitenza>
   nomi: Map<string, { nome: string; soprannome: string | null; foto_path: string | null }>
   vincitori: Set<string> // chi ha un premio valido: se gira, gira senza premio
@@ -26,7 +28,7 @@ export type StatoRuota = {
 }
 
 // Stato completo della ruota, seguito in Realtime. Lo usano telefono, regia e TV.
-// ritardoMs allunga l'animazione su questo dispositivo: il telefono svela l'esito dopo la TV.
+// Niente spoiler: l'esito di un giro si vede solo dopo che la TV lo ha annunciato (ruota_stato.finito_il).
 export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoRuota {
   const [spicchi, setSpicchi] = useState<Spicchio[]>([])
   const [turno, setTurno] = useState<Turno | null>(null)
@@ -54,7 +56,7 @@ export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoR
       supabase.from('ruota_penitenze').select('id, testo, attiva'),
       supabase.from('profili').select('id, nome, soprannome, foto_path'),
       supabase.from('ruota_giri').select('profilo_id').eq('tipo', 'premio').is('premio_annullato_il', null),
-      supabase.from('ruota_stato').select('libera, giro_id, girato_il, finito_il').eq('id', 1).maybeSingle(),
+      supabase.from('ruota_stato').select('libera, giro_id, girato_il, finito_il, in_palio').eq('id', 1).maybeSingle(),
     ])
     const t = (tu.data as Turno | null) ?? null
     let giri: Giro[] = []
@@ -117,6 +119,7 @@ export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoR
   // Modalità libera: occupata almeno 9 s dal giro, poi finché la TV non conferma (al massimo 20 s).
   // Il tempo si conta da quando il giro è arrivato qui; un giro trovato già al caricamento usa l'orario del server.
   let occupata = false
+  let inAttesa = false
   if (libera?.giro_id) {
     let arrivo = arrivoGiro.current.get(libera.giro_id)
     if (arrivo === undefined) {
@@ -125,22 +128,40 @@ export function useRuota({ ritardoMs = 0 }: { ritardoMs?: number } = {}): StatoR
       arrivoGiro.current.set(libera.giro_id, arrivo)
     }
     const trascorso = performance.now() - arrivo
-    occupata = trascorso < LIBERA_MIN_MS || (!libera.finito_il && trascorso < LIBERA_MAX_MS)
+    inAttesa = !libera.finito_il && trascorso < LIBERA_MAX_MS
+    occupata = trascorso < LIBERA_MIN_MS || inAttesa
   }
+  const pendente = inAttesa ? giriTurno.find((g) => g.id === libera?.giro_id) ?? null : null
   useEffect(() => {
     if (!occupata) return
     const t = window.setInterval(() => setTic((x) => x + 1), 500)
     return () => window.clearInterval(t)
   }, [occupata])
 
-  // Durante l'animazione lo spicchio resta com'era: se il premio appena vinto esaurisce il piatto,
-  // lo spicchio diventa penitenza solo a ruota ferma.
-  const effettivi = useMemo(() => spicchiEffettivi(spicchi, premi), [spicchi, premi])
+  // Finché la TV non annuncia, il premio del giro pendente è ancora "in palio" per tutti.
+  const premioNascosto = pendente?.tipo === 'premio' && !pendente.premio_annullato_il ? pendente.premio_id : null
+  const premiVisibili = useMemo(() => {
+    if (!premioNascosto || !premi.has(premioNascosto)) return premi
+    const m = new Map(premi)
+    const p = m.get(premioNascosto)!
+    m.set(premioNascosto, { ...p, rimasti: Math.min(p.rimasti + 1, p.quantita), assegnati: Math.max(p.assegnati - 1, 0), assegnati_ruota: Math.max(p.assegnati_ruota - 1, 0) })
+    return m
+  }, [premi, premioNascosto])
+  const vincitoriVisibili = useMemo(() => {
+    if (!premioNascosto || !pendente) return vincitori
+    const v = new Set(vincitori)
+    v.delete(pendente.profilo_id)
+    return v
+  }, [vincitori, premioNascosto, pendente])
+
+  // Mentre gira (e finché non è annunciato) lo spicchio resta com'era: statuina e colore cambiano a ruota ferma.
+  const effettivi = useMemo(() => spicchiEffettivi(spicchi, premiVisibili, libera?.in_palio ?? {}),
+    [spicchi, premiVisibili, libera?.in_palio])
   const congelati = useRef<Spicchio[]>([])
-  if (!animazione || congelati.current.length !== effettivi.length) congelati.current = effettivi
+  if ((!animazione && !pendente) || congelati.current.length !== effettivi.length) congelati.current = effettivi
 
   return {
-    pronto, spicchi: congelati.current, libera, occupata, turno, giriTurno, ultimoGiro: giriTurno[giriTurno.length - 1] ?? null,
-    premi, penitenze, nomi, vincitori, animazione, ricarica: carica,
+    pronto, spicchi: congelati.current, libera, occupata, pendente, turno, giriTurno, ultimoGiro: giriTurno[giriTurno.length - 1] ?? null,
+    premi: premiVisibili, penitenze, nomi, vincitori: vincitoriVisibili, animazione, ricarica: carica,
   }
 }
